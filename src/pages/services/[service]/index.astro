@@ -26,6 +26,7 @@ import { localServices } from '@/data/localServices';
 import { fitTitle } from '@/lib/seo';
 import { reviewsForService, pick } from '@/data/reviews';
 import { faqList } from '@/data/faq';
+import { faqOwner } from '@/lib/faqOwner';
 import { h1For, planFor } from '@/data/plan';
 import { landings } from '@/data/landing';
 import { faqSchema, serviceSchema } from '@/lib/schema';
@@ -37,7 +38,13 @@ export function getStaticPaths() {
 const { s } = Astro.props as { s: Service };
 const url = serviceHref(s.slug);
 const title = h1For(url, s.h1);
-const faqs = faqList(s.faq);
+/* The hub answers in full only the questions no answer page owns; the rest are one tap away in the answers list
+   below, so the same paragraph isn't printed on the hub, the answer page and the FAQ page. */
+const allFaqs = faqList(s.faq);
+const ownedHere = [...(planFor(url)?.faq_schema_owner_of ?? '').matchAll(/F(\d+)/g)].map((m) => Number(m[1])).filter((n) => !s.faq.includes(n));
+const keepFaqs = allFaqs.filter((f) => !faqOwner(f.n) || faqOwner(f.n) === url);
+let faqs = [...keepFaqs, ...faqList(ownedHere)];
+if (faqs.length < 3) faqs = [...faqs, ...allFaqs.filter((f) => !faqs.includes(f))].slice(0, 3);
 const matched = reviewsForService(s.reviewTags);
 const reviews0 = pick(matched, 6, { seed: s.slug.length * 7 });
 const featured = reviews0.find((r) => r.text.length >= 100 && r.text.length <= 320);
@@ -109,7 +116,7 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
   ) : k === 'film' ? (
     <Filmstrip keys={film} title="From recent jobs" avoid={onPage} max={4} tone="mist" />
   ) : k === 'who' ? (
-    <WhoComes url={url} />
+    !['window-cleaning', 'solar-panel-cleaning'].includes(s.slug) && <WhoComes url={url} avoidPhotos={[...onPage, second, ...whyRows.map((w) => w.photo), ...film.slice(0, 5)].filter(Boolean) as string[]} />
   ) : (
     <Ledger title="At a glance" tone="blue" rows={[
       { term: 'How it’s priced', body: s.pricing },

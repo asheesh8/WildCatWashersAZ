@@ -9,8 +9,8 @@ import Photo from './Photo.astro';
 import { reviews, displayName, placeLabel, hashSeed } from '@/data/reviews';
 import { vary } from '@/lib/vary';
 import { company } from '@/data/business';
-export interface Props { url: string; area?: string; avoid?: number[]; tone?: 'plain' | 'mist' }
-const { url, area, avoid = [], tone = 'plain' } = Astro.props;
+export interface Props { url: string; area?: string; avoid?: number[]; tone?: 'plain' | 'mist'; /** Photos already on the page: the crew photo is never one of them. */ avoidPhotos?: string[] }
+const { url, area, avoid = [], tone = 'plain', avoidPhotos = [] } = Astro.props;
 
 const [lead1, lead2] = company.crewLeaders;
 const facts = [
@@ -37,7 +37,9 @@ const from = local.length ? local : pool.filter((r) => r.area === 'Location not 
 const quote = from.length ? from[hashSeed(url + 'who') % from.length] : undefined;
 
 const photos = ['crew-yard-sign-arched-window', 'crew-yard-sign-patio', 'team-on-truck-desert', 'two-techs-front-window', 'award-az19-winner-2025'];
-const photo = photos[vary(url, photos.length, 'who-ph')];
+const start = vary(url, photos.length, 'who-ph');
+const rotated = [...photos.slice(start), ...photos.slice(0, start)];
+const photo = rotated.find((k) => !avoidPhotos.includes(k)) ?? rotated[0];
 /* Audience and commercial readers manage a building or a community, not just a house. */
 const property = /^\/(who-we-help|commercial)\//.test(url);
 const headings = property ? ['Who comes to your door', 'Who you’ll meet', 'Who shows up on site'] : ['Who comes to your door', 'Who you’ll meet', 'Who shows up at your house'];

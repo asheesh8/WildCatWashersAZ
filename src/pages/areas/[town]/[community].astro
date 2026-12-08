@@ -162,7 +162,7 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
     )
   ) : (
     <><ServiceMix details={c.reviewDetails} reviews={c.reviewDetails ? undefined : set.local} place={c.name} variant={f.mix} tone="sky" width="narrow" />
-    <Filmstrip keys={photos.gallery} title={filmTitle} max={3} avoid={f.hero === 'postcard' ? [] : photos.gallery.slice(0, f.hero === 'sky' ? 2 : f.hero === 'duo' ? 1 : 0)} /></>
+    <Filmstrip keys={photos.gallery} title={filmTitle} max={3} avoid={f.hero === 'postcard' ? [] : photos.gallery.slice(0, f.hero === 'sky' ? 2 : ['duo', 'band'].includes(f.hero) ? 1 : 0)} /></>
   ))}
 
   {c.sections && c.sections.length > 0 && (

@@ -7,6 +7,7 @@
 import Base from '@/layouts/Base.astro';
 import Hero from '@/components/f/Hero.astro';
 import QuickFacts from '@/components/lib/QuickFacts.astro';
+import { onTownHubs } from '@/lib/local';
 import { formatFor } from '@/lib/format';
 import HeroBrief from '@/components/r/HeroBrief.astro';
 import WhoComes from '@/components/r/WhoComes.astro';
@@ -61,7 +62,10 @@ const tagged = reviewsForService(s.reviewTags);
 /* Prefer reviews whose headline service is this one, so a solar page doesn't lead with a screen review. */
 const primary = tagged.filter((r) => s.reviewTags.includes(r.services[0]));
 const pool = primary.length >= 6 ? primary : tagged;
-const reviewPool = isCommercial && pool.filter((r) => !homey.test(r.text)).length >= 3 ? pool.filter((r) => !homey.test(r.text)) : pool;
+const reviewPool0 = isCommercial && pool.filter((r) => !homey.test(r.text)).length >= 3 ? pool.filter((r) => !homey.test(r.text)) : pool;
+/* A town hub's own six reviews stay on that hub where the pool allows. */
+const offHubs = reviewPool0.filter((r) => !onTownHubs().has(r.n));
+const reviewPool = offHubs.length >= 6 ? offHubs : reviewPool0;
 const set: ReviewSet = { local: [], localLabel: '', more: pick(reviewPool, 3, { seed: hashSeed(l.url) }), moreLabel: isCommercial ? 'From customers across Greater Tucson' : `${s.name} reviews from across Greater Tucson`, count: 0 };
 const pending = new Set(pendingUrls);
 const related = (d?.related ?? l.related).filter((h) => h !== l.url && planFor(h) && !pending.has(h)).map((h) => ({ href: h, label: guideByUrl.get(h)?.row.h1 ?? planFor(h)?.h1 ?? h })).slice(0, d?.related ? 8 : 5);

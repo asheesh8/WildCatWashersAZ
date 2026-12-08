@@ -22,7 +22,7 @@ import HeroTitle from '../r/HeroTitle.astro';
 import HeroLede from '../r/HeroLede.astro';
 import HeroCta from '../r/HeroCta.astro';
 import Icon from '../Icon.astro';
-import { hasImg, captionFor } from '@/data/media';
+import { hasImg, captionFor, ratioOf } from '@/data/media';
 import { proof, company, telHref } from '@/data/business';
 import type { Review } from '@/data/reviews';
 import { displayName, placeLabel } from '@/data/reviews';
@@ -49,8 +49,14 @@ export interface Props {
   flip?: boolean;
   track?: string;
   size?: 'xl' | 'lg' | 'md';
+  /** Guides: how the short answer is set (white card, navy card, ruled margin note, or plain large type). */
+  ans?: 'card' | 'navy' | 'rule' | 'plain';
+  /** Background of the opening: the look's own, white, or a flat deeper blue. */
+  tint?: 'own' | 'white' | 'deep';
+  /** Phones: the picture comes before the answer. */
+  photoFirst?: boolean;
 }
-const { title, crumbs, eyebrow, lede, answer, meta, photos = [], ctaHref, ctaLabel, cta = true, facts = [], factsTitle = 'Good to know', review, flip = false, track = 'format-hero', size = 'lg' } = Astro.props;
+const { title, crumbs, eyebrow, lede, answer, meta, photos = [], ctaHref, ctaLabel, cta = true, facts = [], factsTitle = 'Good to know', review, flip = false, track = 'format-hero', size = 'lg', ans = 'card', tint = 'own', photoFirst = false } = Astro.props;
 const shots = photos.filter((k) => k && hasImg(k));
 const baseFacts = [
   { term: 'How it’s quoted', body: 'Up front, by phone, in a few minutes.' },
@@ -61,6 +67,12 @@ const ticketFacts = (facts.length ? facts : baseFacts).slice(0, 4);
 let look: HeroLook = Astro.props.look;
 if (look === 'voice' && !review) look = 'ticket';
 if (['pane', 'band', 'duo', 'tall'].includes(look) && !shots.length) look = 'sky';
+/* band crops to a wide strip: it leads with a landscape photo, and a page with only upright ones gets the portrait look. */
+if (look === 'band') {
+  const wide = shots.findIndex((k) => ratioOf(k) >= 1.25);
+  if (wide > 0) shots.unshift(...shots.splice(wide, 1));
+  else if (wide < 0) look = 'tall';
+}
 /* A long review is cut at a sentence end and marked, never reworded. */
 let quote = review?.text ?? '';
 if (quote.length > 260) {
@@ -70,7 +82,7 @@ if (quote.length > 260) {
 }
 const cap = shots[0] ? captionFor(shots[0]) : '';
 ---
-<section class:list={['fh', `fh-${look}`, flip && 'is-flip', answer && 'has-answer']} data-hero={look}>
+<section class:list={['fh', `fh-${look}`, flip && 'is-flip', answer && 'has-answer', answer && ans !== 'card' && `fh-a-${ans}`, tint !== 'own' && `fh-t-${tint}`, photoFirst && 'is-photo-first']} data-hero={look} data-ans={answer ? ans : undefined} data-tint={tint}>
   <div class="wrap fh-grid">
     <div class="fh-copy">
       <Breadcrumbs items={crumbs} />
@@ -169,10 +181,8 @@ const cap = shots[0] ? captionFor(shots[0]) : '';
   @media (min-width: 1000px) {
     .fh-band .fh-grid { grid-template-columns: minmax(0, 1fr); align-items: start; }
     .fh-band .fh-copy { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); column-gap: clamp(2rem, 5vw, 5rem); }
-    .fh-band .fh-copy > :global(.crumbs), .fh-band .fh-copy > .fh-eyebrow, .fh-band .fh-copy > :global(.htitle) { grid-column: 1; }
-    .fh-band .fh-copy > :global(.hcta), .fh-band .fh-copy > :global(.hlede), .fh-band .fh-copy > .fh-proof, .fh-band .fh-copy > .fh-answer, .fh-band .fh-copy > .fh-meta { grid-column: 2; }
-    .fh-band .fh-copy > :global(.crumbs) { grid-row: 1; }
-    .fh-band .fh-copy > :global(.hlede), .fh-band .fh-copy > .fh-answer { grid-row: 1 / span 3; align-self: end; }
+    .fh-band .fh-copy > :global(*) { grid-column: 1; }
+    .fh-band .fh-copy > :global(.hlede), .fh-band .fh-copy > .fh-answer { grid-column: 2; grid-row: 1 / span 6; align-self: center; }
     .fh-band.is-flip .fh-media { order: 0; }
   }
 
@@ -237,6 +247,19 @@ const cap = shots[0] ? captionFor(shots[0]) : '';
   .fh-voice figcaption strong { font-family: var(--font-display); font-weight: 850; color: var(--navy); }
   .fh-voice figcaption strong + span::before, .fh-voice figcaption span + span::before { content: '\00a0\00a0·\00a0 '; opacity: .6; }
 
+  /* Answer settings and opening tints (format axes for guides). */
+  .fh-a-navy .fh-answer { background: var(--navy); border-color: var(--navy); }
+  .fh-a-navy .fh-answer p { color: #fff; }
+  .fh-a-rule .fh-answer, .fh-a-plain .fh-answer { grid-template-columns: minmax(0, 1fr); background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+  .fh-a-rule .fh-answer { border-left: 6px solid var(--blue); padding: .2rem 0 .2rem clamp(1rem, .8rem + 1vw, 1.5rem); }
+  .fh-a-rule .fh-ai, .fh-a-plain .fh-ai { display: none; }
+  .fh-a-plain .fh-answer p { font-size: clamp(1.22rem, 1.08rem + .6vw, 1.5rem); }
+  .fh-a-plain .fh-answer { border-top: 3px solid var(--navy); padding-top: 1rem; }
+  section.fh.fh-t-white { background: #fff; }
+  section.fh.fh-t-deep { background: var(--blue-200); }
+  section.fh.fh-t-deep .fh-eyebrow { color: var(--navy); }
+  section.fh.fh-t-deep .fh-meta { color: var(--ink-2); }
+
   @media (max-width: 999px) {
     /* Phones and tablets: title, action, picture, then the words. */
     .fh-copy { display: contents; }
@@ -248,6 +271,9 @@ const cap = shots[0] ? captionFor(shots[0]) : '';
     .has-answer .fh-grid > .fh-copy > .fh-answer { order: 0; }
     .has-answer .fh-media { order: 2; }
     .has-answer .fh-grid > .fh-copy > .fh-meta { order: 1; }
+    .has-answer.is-photo-first .fh-media { order: 0; }
+    .has-answer.is-photo-first .fh-grid > .fh-copy > .fh-answer { order: 1; }
+    .has-answer.is-photo-first .fh-grid > .fh-copy > .fh-meta { order: 2; }
     .fh-window { width: min(84%, 330px); }
     .fh-window :global(.ph-frame) { aspect-ratio: 1.15 !important; }
     .fh-band .fh-wide { align-self: stretch; }

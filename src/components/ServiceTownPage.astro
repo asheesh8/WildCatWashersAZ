@@ -47,7 +47,10 @@ const onWindowPage = new Set(
     ? base.local.filter((r) => r.services.some((x) => windowTags.includes(x))).slice(0, 6).map((r) => r.n)
     : [],
 );
-const localForService = base.local.filter((r) => r.services.some((x) => tags.includes(x)) && !onWindowPage.has(r.n));
+/* The town hub shows the first six of this list; this page leads with the others, so the hub's reviews stay the hub's. */
+const onHub = new Set(base.local.slice(0, 6).map((r) => r.n));
+const localForService0 = base.local.filter((r) => r.services.some((x) => tags.includes(x)) && !onWindowPage.has(r.n));
+const localForService = [...localForService0.filter((r) => !onHub.has(r.n)), ...localForService0.filter((r) => onHub.has(r.n))];
 const d = depthFor(url);
 /* Metro fill never borrows a review another page features as its local proof. */
 const proofElsewhere = new Set(Object.entries(depth).filter(([u]) => u !== url).flatMap(([, v]) => v.proof ?? []));

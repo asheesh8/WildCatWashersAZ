@@ -20,7 +20,7 @@ export type Picks = Record<string, string>;
 export type Format = { id: string; family: FamilyKey; n: number; picks: Picks };
 
 /** Axis weights: a different hero or running order changes a page more than a different FAQ layout. */
-const WEIGHT: Record<string, number> = { mix: 1.5, differs: 1.5, where: 1.5, hero: 3, order: 2.5, depth: 2, secs: 2, toc: 1.5, intro: 1.5, steps: 1.5, local: 1.5 };
+const WEIGHT: Record<string, number> = { mix: 1.5, differs: 1.5, where: 1.5, hero: 3, ans: 2.5, tint: 2, lead: 1.5, order: 2.5, depth: 2, secs: 2, toc: 1.5, intro: 1.5, steps: 1.5, local: 1.5 };
 
 export const FAMILIES = {
   /** Town pages (/areas/<town>/). */
@@ -78,6 +78,9 @@ export const FAMILIES = {
     code: 'GDE', size: 126, plan: ['answer', 'guide'],
     axes: {
       hero: ['article', 'pane', 'band', 'tall', 'sky', 'ticket'],
+      ans: ['card', 'navy', 'rule', 'plain'],
+      tint: ['own', 'white', 'deep'],
+      lead: ['words', 'photo'],
       secs: ['plain', 'numbered', 'ruled', 'cards'],
       toc: ['left', 'right', 'top', 'none'],
       fig: ['first', 'second', 'last'],
