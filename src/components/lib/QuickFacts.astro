@@ -57,5 +57,5 @@ const list = rows ?? [
   .qf-strip li { padding: 1rem 1.1rem; display: grid; gap: .2rem; border-right: 1px solid var(--line-strong); }
   .qf-strip li:last-child { border-right: 0; }
   .qf-strip .qf-ic { display: none; }
-  @media (max-width: 640px) { .qf-strip li { border-right: 0; border-bottom: 1px solid var(--line); } .qf-table th { width: 40%; } }
+  @media (max-width: 640px) { .qf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .qf-grid li { padding: .8rem .85rem; } .qf-grid .qf-v { font-size: 1.02rem; } .qf-grid .qf-l { font-size: .82rem; } .qf-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .qf-strip li { border-right: 0; border-bottom: 1px solid var(--line); } .qf-table th { width: 40%; } }
 </style>

@@ -57,4 +57,5 @@ const list = items.map((it) => {
   .cc-split li { padding: 1.2rem; border-radius: var(--radius); background: #fff; border: 1px solid var(--line); display: grid; gap: .7rem; align-content: start; }
   .cc-split li:first-child { grid-column: 1 / -1; background: var(--blue-50); border-color: var(--blue-200); }
   @media (min-width: 800px) { .cc-split li:first-child { grid-template-columns: auto minmax(0, 1fr); gap: 1.3rem; padding: 1.8rem; } .cc-split li:first-child .cc-t { font-size: 1.6rem; } .cc-split li:first-child .cc-b { font-size: 1.2rem; } }
+  @media (max-width: 640px) { .cc-cards li, .cc-split li { grid-template-columns: auto minmax(0, 1fr); display: grid; gap: .8rem; padding: 1rem; } .cc-ic { width: 44px; height: 44px; } .cc-numbered li { grid-template-columns: 3rem minmax(0, 1fr); } .cc-num { font-size: 1.8rem; } }
 </style>

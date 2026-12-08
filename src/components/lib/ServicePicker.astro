@@ -1,0 +1,50 @@
+---
+/**
+ * The six services as a chooser, from business.ts. `only` limits and orders; `notes` adds a per-page reason
+ * (e.g. town.emphasis[].why) so each page's version says something different.
+ * variant: grid (photo cards) · list (ruled rows with card line) · compact (name chips with short labels)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import { Image } from 'astro:assets';
+import { services, serviceHref } from '@/data/business';
+import { img, hasImg, altFor, focusFor } from '@/data/media';
+import type { Shell } from './shell';
+export interface Props extends Shell { only?: string[]; notes?: Record<string, string>; variant?: 'grid' | 'list' | 'compact' }
+const { only, notes = {}, variant = 'list', ...shell } = Astro.props;
+const list = only ? only.map((s) => services.find((x) => x.slug === s)!).filter(Boolean) : services;
+const ic: Record<string, string> = { 'window-cleaning': 'window', 'solar-panel-cleaning': 'panel', 'solar-panel-pigeon-proofing': 'bird', 'solar-screens': 'screen', 'screen-repair': 'wrench', 'pressure-washing': 'spray' };
+---
+<LxSection {...shell}>
+  <ul class:list={['sp2', `sp2-${variant}`]} role="list">{list.map((s) => (
+    <li><a href={serviceHref(s.slug)}>
+      {variant === 'grid' && hasImg(s.image) && <span class="sp2-img"><Image src={img(s.image)} alt={altFor(s.image)} widths={[360, 560]} sizes="(min-width: 900px) 30vw, 100vw" style={`object-position:${focusFor(s.image)}`} /></span>}
+      {variant !== 'grid' && <span class="sp2-ic"><LxIcon name={ic[s.slug] ?? 'sparkle'} size={variant === 'compact' ? 20 : 26} /></span>}
+      <span class="sp2-txt"><span class="sp2-n">{s.name}</span>{variant !== 'compact' && <span class="sp2-l">{notes[s.slug] ?? s.cardLine}</span>}</span>
+      {variant === 'list' && <LxIcon name="arrow" size={22} class="sp2-ar" />}
+    </a></li>
+  ))}</ul>
+</LxSection>
+<style>
+  .sp2 { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  a { text-decoration: none; color: inherit; }
+  .sp2-n { font-family: var(--font-display); font-weight: 850; color: var(--navy); font-size: 1.25rem; line-height: 1.2; }
+  .sp2-l { color: var(--ink-2); font-size: 1.03rem; line-height: 1.5; }
+  .sp2-txt { display: grid; gap: .25rem; }
+  .sp2-ic { flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--blue-100); color: var(--navy); display: grid; place-items: center; }
+  .sp2-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .sp2-grid a { display: grid; height: 100%; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-xs); }
+  .sp2-grid a:hover { border-color: var(--blue); }
+  .sp2-img { aspect-ratio: 4 / 3; overflow: hidden; }
+  .sp2-img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .sp2-grid .sp2-txt { padding: 1rem 1.2rem 1.2rem; }
+  .sp2-list { gap: 0; border-top: 2px solid var(--navy); }
+  .sp2-list a { display: flex; gap: 1.1rem; align-items: center; padding: 1.1rem .2rem; border-bottom: 1px solid var(--line-strong); }
+  .sp2-list .sp2-txt { flex: 1; }
+  .sp2-list :global(.sp2-ar) { color: var(--blue-700); flex: none; transition: transform .2s var(--ease); }
+  .sp2-list a:hover :global(.sp2-ar) { transform: translateX(4px); }
+  .sp2-compact { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .sp2-compact a { display: inline-flex; gap: .6rem; align-items: center; background: #fff; border: 1px solid var(--blue-200); border-radius: var(--radius-pill); padding: .35rem 1.1rem .35rem .4rem; min-height: 48px; }
+  .sp2-compact .sp2-ic { width: 38px; height: 38px; border-radius: 50%; }
+  .sp2-compact .sp2-n { font-size: 1.05rem; font-family: var(--font-body); }
+</style>

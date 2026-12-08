@@ -6,6 +6,8 @@ export type Shell = {
   eyebrow?: string; title?: string; intro?: string;
   align?: 'left' | 'center' | 'split';
   level?: 2 | 3; id?: string; bare?: boolean; class?: string; label?: string;
+  /** Phones (<760px): the section folds to its heading via Base.astro's data-mfold script. Needs a title. */
+  mfold?: boolean;
 };
 
 /** Review service labels (Doc 4) grouped into the six services, in site order. */

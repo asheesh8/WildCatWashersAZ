@@ -39,4 +39,5 @@ const { items, variant = 'columns', ...shell } = Astro.props;
   .pi-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .55rem; }
   .pi-chips li > * { display: inline-block; padding: .55rem 1.05rem; border-radius: var(--radius-pill); background: #fff; border: 1px solid var(--blue-200); font-weight: 700; color: var(--navy); font-size: 1.04rem; text-decoration: none; }
   .pi-chips a:hover { background: var(--blue-50); }
+  @media (max-width: 640px) { .pi-cards { gap: .6rem; } .pi-cards > div { padding: .85rem 1rem; } .pi-columns { gap: .9rem; } }
 </style>

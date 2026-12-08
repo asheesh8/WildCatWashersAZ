@@ -21,7 +21,7 @@ const span = (k: Mark) => (k.from === k.to ? M[k.from - 1] : `${M[k.from - 1]}â€
 <LxSection {...shell}>
   {variant === 'strip' && (
     <div class="ss" role="table" aria-label="Seasons by month">
-      <div class="ss-row ss-months" role="row">{M.map((m) => <span role="columnheader">{m}</span>)}</div>
+      <div class="ss-row ss-months" role="row">{M.map((m) => <span role="columnheader" aria-label={m}><span class="ss-full" aria-hidden="true">{m}</span><span class="ss-one" aria-hidden="true">{m[0]}</span></span>)}</div>
       {marks.map((k) => (
         <div class="ss-row" role="row" aria-label={`${k.label}: ${span(k)}`}>
           {M.map((_, i) => <span role="cell" class:list={['ss-cell', inRange(i + 1, k) && `on k-${k.kind ?? 'clean'}`]}></span>)}
@@ -39,8 +39,10 @@ const span = (k: Mark) => (k.from === k.to ? M[k.from - 1] : `${M[k.from - 1]}â€
 </LxSection>
 <style>
   .k-dust { --k: #d9a35f; } .k-pollen { --k: #8cc66d; } .k-arrive { --k: var(--blue); } .k-heat { --k: #f08a5d; } .k-clean { --k: var(--blue-600); }
-  .ss { display: grid; gap: .55rem; overflow-x: auto; }
-  .ss-row { display: grid; grid-template-columns: repeat(12, minmax(2.2rem, 1fr)); gap: 4px; position: relative; }
+  .ss { display: grid; gap: .55rem; }
+  .ss-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; position: relative; }
+  .ss-one { display: none; }
+  @media (max-width: 600px) { .ss-full { display: none; } .ss-one { display: inline; } .ss-row { gap: 2px; } .ss-cell { height: 30px !important; border-radius: 5px !important; } }
   .ss-months span { text-align: center; font-weight: 800; font-size: .95rem; color: var(--navy); }
   .ss-cell { height: 40px; border-radius: 8px; background: var(--blue-50); }
   .ss-cell.on { background: var(--k); }

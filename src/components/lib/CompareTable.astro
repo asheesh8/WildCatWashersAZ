@@ -1,0 +1,56 @@
+---
+/**
+ * Side-by-side comparison people actually make: DIY vs pro, 80% vs 90% screens, one-time vs Club.
+ * Cells are strings, or true/false for a check/dash. On phones the table turns into one card per column.
+ * variant: table (full grid, optional highlighted column) · cards (one card per option) · duel (two columns, us vs the alternative)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import type { Shell } from './shell';
+type Cell = string | boolean;
+export interface Props extends Shell { columns: string[]; rows: { label: string; cells: Cell[] }[]; highlight?: number; caption?: string; variant?: 'table' | 'cards' | 'duel' }
+const { columns, rows, highlight, caption, variant = 'table', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  {variant === 'table' ? (
+    <div class="ct-scroll">
+      <table class="ct">
+        {caption && <caption class="sr-only">{caption}</caption>}
+        <thead><tr><td></td>{columns.map((c, i) => <th scope="col" class:list={[i === highlight && 'is-hi']}>{c}</th>)}</tr></thead>
+        <tbody>{rows.map((r) => <tr><th scope="row">{r.label}</th>{r.cells.map((c, i) => <td class:list={[i === highlight && 'is-hi']}>{c === true ? <LxIcon name="check" label="Yes" /> : c === false ? <LxIcon name="minus" label="No" /> : c}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  ) : (
+    <div class:list={['cc2', `cc2-${variant}`]}>
+      {columns.map((c, i) => (
+        <div class:list={['cc2-col', i === highlight && 'is-hi']}>
+          <h3>{c}</h3>
+          <dl>{rows.map((r) => <div><dt>{r.label}</dt><dd>{r.cells[i] === true ? <LxIcon name="check" label="Yes" /> : r.cells[i] === false ? <LxIcon name="minus" label="No" /> : r.cells[i]}</dd></div>)}</dl>
+        </div>
+      ))}
+    </div>
+  )}
+</LxSection>
+<style>
+  .ct-scroll { overflow-x: auto; }
+  .ct { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 1.06rem; min-width: 520px; }
+  .ct th, .ct td { padding: .9rem 1rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ct thead th { font-family: var(--font-display); font-weight: 850; color: var(--navy); font-size: 1.15rem; border-bottom: 2px solid var(--navy); }
+  .ct tbody th { font-weight: 750; color: var(--navy); width: 30%; }
+  .ct td { color: var(--ink-2); }
+  .ct .is-hi { background: var(--blue-50); }
+  .ct thead .is-hi { background: var(--blue); border-radius: 12px 12px 0 0; }
+  .ct :global(svg) { color: var(--blue-700); }
+  .cc2 { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .cc2-col { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.3rem 1.4rem; display: grid; gap: .8rem; align-content: start; }
+  .cc2-col.is-hi { border: 2px solid var(--blue); background: var(--blue-50); box-shadow: var(--shadow); }
+  .cc2-col h3 { font-family: var(--font-display); font-weight: 850; font-size: 1.35rem; color: var(--navy); }
+  .cc2-col dl { margin: 0; display: grid; }
+  .cc2-col dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: .8rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+  .cc2-col dt { font-weight: 700; color: var(--ink-3); font-size: 1rem; }
+  .cc2-col dd { margin: 0; color: var(--ink); font-size: 1.04rem; }
+  .cc2-col :global(svg) { color: var(--blue-700); }
+  .cc2-duel { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .cc2-duel .cc2-col:not(.is-hi) { background: var(--mist); }
+  .cc2-duel .cc2-col:not(.is-hi) dd { color: var(--ink-3); }
+</style>

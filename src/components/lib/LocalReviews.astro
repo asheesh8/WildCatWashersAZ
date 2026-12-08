@@ -48,6 +48,12 @@ const items = list.map((r, i) => card(r, variant === 'lead' && i === 0));
   .lr-svc { color: var(--blue-700); font-weight: 650; }
   .lr-columns { columns: 3 20rem; column-gap: 1.1rem; }
   .lr-columns .lr-card { margin-bottom: 1.1rem; }
+  /* Phones: columns and lead turn into one swipe row so six reviews never stack into three screens. */
+  @media (max-width: 759px) {
+    .lr-columns, .lr-lead { columns: auto; display: grid; grid-auto-flow: column; grid-auto-columns: 86%; grid-template-columns: none; gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .6rem; }
+    .lr-columns .lr-card, .lr-lead .lr-card { margin: 0; scroll-snap-align: start; }
+    .lr-lead .is-lead { grid-row: auto; }
+  }
   .lr-list { display: grid; border-top: 2px solid var(--navy); }
   .lr-list .lr-card { background: none; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; box-shadow: none; padding: 1.5rem 0; }
   .lr-list blockquote p { font-size: clamp(1.15rem, 1.05rem + .4vw, 1.35rem); max-width: 62ch; }

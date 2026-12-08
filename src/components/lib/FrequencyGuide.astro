@@ -1,0 +1,48 @@
+---
+/**
+ * How often to book, as choices with who each suits. Mark one `recommended`.
+ * variant: cards (option cards, recommended raised) · table (ruled rows) · ladder (stepped bars, more visits = taller)
+ */
+import LxSection from './LxSection.astro';
+import DepthText from '../DepthText.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { options: { label: string; who: string; why?: string; recommended?: boolean }[]; variant?: 'cards' | 'table' | 'ladder' }
+const { options, variant = 'cards', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  {variant === 'table' ? (
+    <dl class="fg-t">{options.map((o) => <div class:list={[o.recommended && 'is-rec']}><dt>{o.label}{o.recommended && <span class="fg-badge">Our pick</span>}</dt><dd><strong>{o.who}</strong>{o.why && <> <DepthText text={o.why} /></>}</dd></div>)}</dl>
+  ) : (
+    <ul class:list={['fg', `fg-${variant}`]} role="list">
+      {options.map((o, i) => (
+        <li class:list={[o.recommended && 'is-rec']} style={`--h:${40 + i * 22}%`}>
+          {variant === 'ladder' && <span class="fg-bar" aria-hidden="true"></span>}
+          {o.recommended && <span class="fg-badge">Our pick</span>}
+          <p class="fg-l">{o.label}</p>
+          <p class="fg-w">{o.who}</p>
+          {o.why && <p class="fg-y"><DepthText text={o.why} /></p>}
+        </li>
+      ))}
+    </ul>
+  )}
+</LxSection>
+<style>
+  .fg { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); align-items: end; }
+  .fg li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.3rem; display: grid; gap: .5rem; align-content: start; }
+  .fg li.is-rec { border: 2px solid var(--blue); box-shadow: var(--shadow); background: var(--blue-50); }
+  .fg-badge { justify-self: start; display: inline-block; background: var(--navy); color: #fff; font-weight: 800; font-size: .85rem; padding: .2rem .7rem; border-radius: var(--radius-pill); text-transform: uppercase; letter-spacing: .06em; margin-left: .5rem; }
+  .fg li .fg-badge { margin-left: 0; }
+  .fg-l { font-family: var(--font-display); font-weight: 850; font-size: 1.5rem; color: var(--navy); line-height: 1.1; }
+  .fg-w { font-weight: 750; color: var(--ink); font-size: 1.06rem; }
+  .fg-y { color: var(--ink-2); font-size: 1.02rem; line-height: 1.5; }
+  .fg-ladder li { padding-top: 0; overflow: hidden; }
+  .fg-bar { display: block; height: calc(var(--h) * 1.6); min-height: 50px; max-height: 160px; margin: 0 -1.3rem .6rem; background: linear-gradient(180deg, var(--blue-100), var(--blue-200)); }
+  .fg-ladder .is-rec .fg-bar { background: linear-gradient(180deg, var(--blue-200), var(--blue)); }
+  .fg-t { margin: 0; border-top: 2px solid var(--navy); }
+  .fg-t > div { display: grid; gap: .3rem 2rem; padding: 1rem .2rem; border-bottom: 1px solid var(--line-strong); }
+  @media (min-width: 760px) { .fg-t > div { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); } }
+  .fg-t .is-rec { background: var(--blue-50); }
+  .fg-t dt { font-family: var(--font-display); font-weight: 850; font-size: 1.2rem; color: var(--navy); }
+  .fg-t dd { margin: 0; color: var(--ink-2); font-size: 1.06rem; }
+  .fg-t strong { color: var(--ink); }
+</style>

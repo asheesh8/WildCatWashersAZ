@@ -8,9 +8,9 @@ export type Tone = 'white' | 'mist' | 'sky' | 'blue' | 'line' | 'navy';
 export interface Props {
   tone?: Tone; width?: 'wide' | 'narrow' | 'text'; pad?: 'normal' | 'tight' | 'flush';
   eyebrow?: string; title?: string; intro?: string; align?: 'left' | 'center' | 'split';
-  level?: 2 | 3; id?: string; bare?: boolean; class?: string; label?: string;
+  level?: 2 | 3; id?: string; bare?: boolean; class?: string; label?: string; mfold?: boolean;
 }
-const { tone = 'white', width = 'wide', pad = 'tight', eyebrow, title, intro, align = 'left', level = 2, id, bare = false, class: cls, label } = Astro.props;
+const { tone = 'white', width = 'wide', pad = 'tight', eyebrow, title, intro, align = 'left', level = 2, id, bare = false, class: cls, label, mfold = false } = Astro.props;
 const H = level === 3 ? 'h3' : 'h2';
 const hasHead = !!(eyebrow || title || intro);
 ---
@@ -20,7 +20,7 @@ const hasHead = !!(eyebrow || title || intro);
     <slot />
   </div>
 ) : (
-  <section class:list={['lxs', `lxs-${tone}`, `lxs-pad-${pad}`, cls]} id={id} aria-label={!title ? label : undefined}>
+  <section class:list={['lxs', `lxs-${tone}`, `lxs-pad-${pad}`, cls]} id={id} aria-label={!title ? label : undefined} data-mfold={mfold && title ? '' : undefined}>
     <div class:list={['lxs-wrap', `lxs-w-${width}`, align === 'split' && hasHead && 'is-split']}>
       {hasHead && (
         <div class:list={['lxs-head', `is-${align}`]}>

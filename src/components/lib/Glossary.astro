@@ -1,0 +1,29 @@
+---
+/**
+ * Plain definitions of the words people search (hard water etching, 5-in-1, shade percentage, pigeon proofing).
+ * variant: dl (ruled definition list) · grid (term cards) · inline (term: definition paragraphs, compact)
+ */
+import LxSection from './LxSection.astro';
+import DepthText from '../DepthText.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { terms: { term: string; def: string }[]; variant?: 'dl' | 'grid' | 'inline' }
+const { terms, variant = 'dl', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  <dl class:list={['gl', `gl-${variant}`]}>{terms.map((t) => <div><dt>{t.term}</dt><dd><DepthText text={t.def} /></dd></div>)}</dl>
+</LxSection>
+<style>
+  .gl { margin: 0; display: grid; }
+  dt { font-family: var(--font-display); font-weight: 850; color: var(--navy); font-size: 1.2rem; }
+  dd { margin: .3rem 0 0; color: var(--ink-2); font-size: 1.06rem; line-height: 1.55; }
+  .gl-dl { border-top: 2px solid var(--navy); }
+  .gl-dl > div { padding: 1rem 0; border-bottom: 1px solid var(--line-strong); display: grid; gap: .2rem 2rem; }
+  @media (min-width: 760px) { .gl-dl > div { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); } .gl-dl dd { margin: 0; } }
+  .gl-grid { gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .gl-grid > div { background: #fff; border-left: 5px solid var(--blue); border-radius: 0 var(--radius) var(--radius) 0; padding: 1rem 1.2rem; box-shadow: var(--shadow-xs); }
+  .gl-inline { gap: .8rem; }
+  .gl-inline > div { display: block; }
+  .gl-inline dt, .gl-inline dd { display: inline; margin: 0; }
+  .gl-inline dt { font-size: 1.08rem; }
+  .gl-inline dt::after { content: ': '; }
+</style>
