@@ -24,6 +24,7 @@ import TrustRow from '@/components/TrustRow.astro';
 import ReviewSetBlock from '@/components/ReviewSetBlock.astro';
 import FaqList from '@/components/FaqList.astro';
 import Icon from '@/components/Icon.astro';
+import { sceneOf } from '@/data/media';
 import { communities, communityBySlug, townBySlug, childrenOf, townHref, communityHref, windowTownSlugs, type Community } from '@/data/areas';
 import { planFor } from '@/data/plan';
 import { faqRefs, type Faq } from '@/data/faq';
@@ -68,22 +69,23 @@ const siblings = childrenOf(town.slug).filter((s) => s.slug !== c.slug);
 const photos0 = communityPhotos(c);
 /* Two communities in one town never open with the same hero shape around the same photo: the later one leads with its next photo. */
 const heroLook = formatFor(url, 'community').picks.hero;
-const all = communities.filter((x) => x.parent === town.slug);
-/* Walk the town's communities in order; each takes the first of its photos that no earlier sibling opens with in the same shape. */
-const opened = new Map<string, string>();
+/* Walk every community in order. Each takes the first of its photos that no earlier page in its town opens with,
+   and that no earlier page anywhere opens with in the same hero shape (photos are compared by scene). */
+const inTown = new Map<string, string>();
+const byLook = new Set<string>();
 let leadKey = photos0.hero;
 let sameOpen = false;
 let otherLook = '';
-for (const x of all) {
+for (const x of communities) {
   const px = communityPhotos(x);
   const look = formatFor(communityHref(x), 'community').picks.hero;
-  const free = [px.hero, ...px.gallery].find((k) => !opened.has(k));
+  const taken = (k: string) => inTown.has(`${x.parent}.${sceneOf(k)}`) || byLook.has(`${look}.${sceneOf(k)}`);
+  const free = [px.hero, ...px.gallery].find((k) => !taken(k));
   const pick = free ?? px.hero;
-  if (x.slug === c.slug) { leadKey = pick; sameOpen = !free; otherLook = opened.get(pick) ?? ''; break; }
-  if (free) opened.set(pick, look);
+  if (x.slug === c.slug) { leadKey = pick; sameOpen = !free; otherLook = inTown.get(`${x.parent}.${sceneOf(pick)}`) ?? look; break; }
+  if (free) { inTown.set(`${x.parent}.${sceneOf(pick)}`, look); byLook.add(`${look}.${sceneOf(pick)}`); }
+  else byLook.add(`${['tall', 'sky', 'band'].includes(inTown.get(`${x.parent}.${sceneOf(pick)}`) ?? look) ? 'ticket' : 'tall'}.${sceneOf(pick)}`);
 }
-/* Also one HOA page that opened like an audience page (same shape, same photo). */
-if (c.slug === 'del-webb-at-rancho-del-lago' && leadKey === photos0.hero && photos0.gallery.length) leadKey = photos0.gallery[0];
 const leadNext = leadKey !== photos0.hero;
 const photos = leadNext ? { ...photos0, hero: leadKey, gallery: [photos0.hero, ...photos0.gallery.filter((k) => k !== leadKey)] } : photos0;
 const hero = photos.hero;
@@ -146,7 +148,7 @@ const ticket = [
   ...(set.count > 0 ? [{ term: 'Reviews from here', body: `${set.count} five-star review${set.count === 1 ? '' : 's'} from ${c.name} customers.` }] : []),
   ...(mentioned.length ? [{ term: 'Reviewed here for', body: `${listNames(mentioned.map((m) => m.label))}.` }] : []),
   { term: 'How it’s quoted', body: 'Per pane, up front, by phone, in a few minutes.' },
-  { term: 'When you pay', body: 'After you’ve walked the job with the crew.' },
+  { term: 'When you pay', body: ['After you’ve walked the job with the crew.', 'Once you’ve seen the finished glass.', 'At the end, after the walkthrough.', 'Not until you’ve checked the work.'][vary(url, 4, 'pay')] },
 ];
 const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.replace(/^(Yes|We do|Wildcat Washers)\.\s*/, '')} Call ${company.phone}.`);
 ---
@@ -175,10 +177,10 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
         <p class="lede">{c.intro}</p>
         {differsInline && <p class="differs"><Icon name="pin" size={20} /><span>{differsLink ? <>{differsText.slice(0, differsAt)}<a href={communityHref(differsLink)}>{differsLink.name}</a>{differsText.slice(differsAt + differsLink.name.length)}</> : differsText}</span></p>}
         {mentioned.length > 0 && (
-          <p>{c.name} customers have reviewed us for {mentioned.map((m, i) => <>{i > 0 && (i === mentioned.length - 1 ? ' and ' : ', ')}<a href={m.href}>{m.label}</a></>)}. {fiveLine === 0 && <>Every window job is our <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>, and you don’t pay until you’re happy.</>}{fiveLine === 1 && <>Windows get the full <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>: glass, frames, sills, tracks and screens.</>}{fiveLine === 2 && <>The bill comes after you’ve walked the job with the crew, and the windows are always the <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>.</>}</p>
+          <p>{c.name} customers have reviewed us for {mentioned.map((m, i) => <>{i > 0 && (i === mentioned.length - 1 ? ' and ' : ', ')}<a href={m.href}>{m.label}</a></>)}. {fiveLine === 0 && <>Every window job is our <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>, and you don’t pay until you’re happy.</>}{fiveLine === 1 && <>Windows get the full <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>: glass, frames, sills, tracks and screens.</>}{fiveLine === 2 && <>In {c.name} the bill comes after the walkthrough, and the windows are always the <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>.</>}</p>
         )}
         {/* The desert conditions are the town's (community angles are metro-wide), so they live on the town page, linked once here. */}
-        <p class="cond-link">{condLine === 0 && <><a href={`${townHref(town.slug)}#conditions`}>What {townPoss} dust and hard water do to glass</a>, and why it calls for the whole window cleaned.</>}{condLine === 1 && <>Dust and hard water are the same here as across {townName}. <a href={`${townHref(town.slug)}#conditions`}>How they mark the glass, and what we do about it</a>.</>}{condLine === 2 && <>Wondering why the spots come back? <a href={`${townHref(town.slug)}#conditions`}>The {townName} dust and water story</a> explains it.</>}{condLine === 3 && <>The spots on the glass here have a cause. <a href={`${townHref(town.slug)}#conditions`}>What {townName} weather does to windows</a>.</>}{condLine === 4 && <>Dust, monsoon rain and hard water all leave marks. <a href={`${townHref(town.slug)}#conditions`}>Read how each one shows up in {townName}</a>.</>}</p>
+        <p class="cond-link">{condLine === 0 && <><a href={`${townHref(town.slug)}#conditions`}>What {townPoss} dust and hard water do to glass</a>, and why it calls for the whole window cleaned.</>}{condLine === 1 && <>Dust and hard water are the same here as across {townName}. <a href={`${townHref(town.slug)}#conditions`}>How they mark {c.name} glass, and what we do about it</a>.</>}{condLine === 2 && <>Wondering why the spots come back? <a href={`${townHref(town.slug)}#conditions`}>The {townName} dust and water story</a> explains it.</>}{condLine === 3 && <>The spots on {c.name} glass have a cause. <a href={`${townHref(town.slug)}#conditions`}>What {townName} weather does to windows</a>.</>}{condLine === 4 && <>In {c.name}, dust, monsoon rain and hard water each leave their own mark. <a href={`${townHref(town.slug)}#conditions`}>Read how each one shows up in {townName}</a>.</>}</p>
       </div>
       <NoteCard to={`${c.name} homeowners`} title={c.emphasis.title} body={c.emphasis.body} />
     </div>

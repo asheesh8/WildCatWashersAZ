@@ -85,8 +85,14 @@ export function pick(list: Review[], count: number, opts: { min?: number; max?: 
   const good = list.filter((r) => r.text.length >= min && r.text.length <= max);
   const pool = good.length >= count ? good : list;
   const start = pool.length ? seed % pool.length : 0;
-  return [...pool.slice(start), ...pool.slice(0, start)].slice(0, count);
+  /* Reviews that fewer pages have shown so far come first (the seeded order breaks ties), so one
+     quote isn't printed on dozens of pages while others in the pool go unread. */
+  const turned = [...pool.slice(start), ...pool.slice(0, start)];
+  const chosen = turned.map((r, i) => ({ r, i })).sort((a, b) => (shownOn.get(a.r.n) ?? 0) - (shownOn.get(b.r.n) ?? 0) || a.i - b.i).slice(0, count).map((x) => x.r);
+  chosen.forEach((r) => shownOn.set(r.n, (shownOn.get(r.n) ?? 0) + 1));
+  return chosen;
 }
+const shownOn = new Map<number, number>();
 
 /** Featured reviews called out in Doc 4 §6, plus strong, varied voices for the homepage. */
 export const featured = {

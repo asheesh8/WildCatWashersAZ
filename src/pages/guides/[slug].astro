@@ -26,7 +26,7 @@ import DepthText from '@/components/DepthText.astro';
 import ReviewGrid from '@/components/ReviewGrid.astro';
 import { depthFor, withDepthFaqs, proofReviews } from '@/data/depth';
 import { getImage } from 'astro:assets';
-import { img, hasImg, heroPools, weakHero, captionFor } from '@/data/media';
+import { img, hasImg, heroPools, weakHero, captionFor, sceneOf } from '@/data/media';
 
 export function getStaticPaths() {
   return guidePages.map((p) => ({ params: { slug: p.g.slug }, props: { p } }));
@@ -81,7 +81,7 @@ const figPool = first.pool;
 const figIdx = first.idx;
 const heroPhoto = first.photo;
 /* When the hero carries the photo, the article shows the next one from the pool (or none). */
-const figure = !figPool.length ? undefined : heroPhoto ? (figPool.length > 1 ? figPool[(figIdx + 1) % figPool.length] : undefined) : figPool[figIdx];
+const figure = !figPool.length ? undefined : heroPhoto ? [...figPool.slice(figIdx + 1), ...figPool.slice(0, figIdx)].find((k) => sceneOf(k) !== sceneOf(heroPhoto)) : figPool[figIdx];
 const words = [answer, ...g.sections.flatMap((x) => x.p), ...depthSections.map((x) => x.p)].join(' ').split(/\s+/).length;
 const minutes = Math.max(1, Math.round(words / 220));
 /* Siblings vary: the photo sits after the first or second section, and the "what we do" box
