@@ -1,0 +1,25 @@
+---
+/**
+ * A short checklist the reader can act on (before the visit, after monsoon, seasonal close-up). Items are required.
+ * Prints cleanly. variant: checklist (boxes) · columns (two columns of boxes) · card (boxed, with optional footer note)
+ */
+import LxSection from './LxSection.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { items: string[]; note?: string; variant?: 'checklist' | 'columns' | 'card' }
+const { items, note, variant = 'checklist', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  <div class:list={['pc', `pc-${variant}`]}>
+    <ul role="list">{items.map((i) => <li><span class="pc-box" aria-hidden="true"></span>{i}</li>)}</ul>
+    {note && <p class="pc-note">{note}</p>}
+  </div>
+</LxSection>
+<style>
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+  li { display: flex; gap: .8rem; align-items: flex-start; font-size: 1.1rem; color: var(--ink); line-height: 1.45; }
+  .pc-box { flex: none; width: 26px; height: 26px; border: 2.5px solid var(--navy); border-radius: 6px; margin-top: .05rem; background: #fff; }
+  .pc-columns ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 2rem; }
+  .pc-card { background: #fff; border-radius: var(--radius-lg); padding: clamp(1.2rem, 1rem + 1.5vw, 2rem); box-shadow: var(--shadow-sm); border: 1px solid var(--line); max-width: 760px; display: grid; gap: 1rem; }
+  .pc-note { font-size: 1rem; color: var(--ink-3); }
+  @media print { .pc-card { box-shadow: none; } }
+</style>

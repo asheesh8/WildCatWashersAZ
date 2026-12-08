@@ -1,0 +1,35 @@
+---
+/**
+ * Short verbatim fragments from real reviews, each with its reviewer. Pass `items` {text, n} (n = review number,
+ * used for the name) or nothing for the site's ticker fragments. Text must be an exact substring of review n.
+ * variant: row (3–4 across) · stack (vertical, large) · strip (one quiet line of fragments separated by dots)
+ */
+import LxSection from './LxSection.astro';
+import { tickerQuotes, review, displayName } from '@/data/reviews';
+import type { Shell } from './shell';
+export interface Props extends Shell { items?: { text: string; n: number }[]; count?: number; variant?: 'row' | 'stack' | 'strip' }
+const { items = tickerQuotes, count = 4, variant = 'row', ...shell } = Astro.props;
+const list = items.slice(0, count).filter((q) => { try { return review(q.n)?.text.replace(/\s+/g, ' ').includes(q.text.replace(/…$/, '').trim().slice(0, 25)); } catch { return false; } }).map((q) => ({ ...q, who: displayName(review(q.n)) }));
+---
+{list.length > 0 && (
+  <LxSection {...shell}>
+    {variant === 'strip' ? (
+      <p class="mq-strip">{list.map((q, i) => <>{i > 0 && <span class="mq-dot" aria-hidden="true">•</span>}<q>{q.text}</q> <span class="mq-who">{q.who}</span></>)}</p>
+    ) : (
+      <ul class:list={['mq', `mq-${variant}`]} role="list">{list.map((q) => <li><blockquote><p>“{q.text}”</p></blockquote><span class="mq-who">{q.who}</span></li>)}</ul>
+    )}
+  </LxSection>
+)}
+<style>
+  .mq { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2rem; }
+  blockquote { margin: 0; }
+  .mq-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .mq-row li { border-top: 3px solid var(--blue); padding-top: .9rem; display: grid; gap: .5rem; }
+  .mq-row p { font-family: var(--font-display); font-weight: 750; font-size: 1.25rem; color: var(--navy); line-height: 1.3; }
+  .mq-stack { gap: 1.8rem; max-width: 820px; }
+  .mq-stack p { font-family: var(--font-display); font-weight: 750; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2.1rem); color: var(--navy); line-height: 1.25; }
+  .mq-who { color: var(--ink-3); font-weight: 700; font-size: 1rem; }
+  .mq-strip { font-size: 1.1rem; color: var(--ink); line-height: 1.9; }
+  .mq-strip q { quotes: '“' '”'; font-weight: 650; }
+  .mq-dot { color: var(--blue); margin: 0 .8rem; }
+</style>

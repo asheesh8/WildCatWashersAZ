@@ -1,0 +1,183 @@
+---
+/** Component library catalog, batch 2 (dev only: noindex, out of the sitemap). Sample copy here is illustrative; wire real facts per page. */
+import Base from '@/layouts/Base.astro';
+import IncludedList from '@/components/lib/IncludedList.astro';
+import LimitsNote from '@/components/lib/LimitsNote.astro';
+import CompareTable from '@/components/lib/CompareTable.astro';
+import MythFact from '@/components/lib/MythFact.astro';
+import VisitTimeline from '@/components/lib/VisitTimeline.astro';
+import FrequencyGuide from '@/components/lib/FrequencyGuide.astro';
+import PrepChecklist from '@/components/lib/PrepChecklist.astro';
+import ProtectionList from '@/components/lib/ProtectionList.astro';
+import Glossary from '@/components/lib/Glossary.astro';
+import CostFactors from '@/components/lib/CostFactors.astro';
+import GuaranteePanel from '@/components/lib/GuaranteePanel.astro';
+import AwardShelf from '@/components/lib/AwardShelf.astro';
+import CrewLine from '@/components/lib/CrewLine.astro';
+import PlatformCounts from '@/components/lib/PlatformCounts.astro';
+import KeyNumbers from '@/components/lib/KeyNumbers.astro';
+import FaqDetails from '@/components/lib/FaqDetails.astro';
+import InlineAsk from '@/components/lib/InlineAsk.astro';
+import CtaPanel from '@/components/lib/CtaPanel.astro';
+import TocJump from '@/components/lib/TocJump.astro';
+import Callout from '@/components/lib/Callout.astro';
+import KeyTakeaways from '@/components/lib/KeyTakeaways.astro';
+import AudienceFit from '@/components/lib/AudienceFit.astro';
+import RelatedLinks from '@/components/lib/RelatedLinks.astro';
+import UpdatedStamp from '@/components/lib/UpdatedStamp.astro';
+import StatQuote from '@/components/lib/StatQuote.astro';
+import SplitFeature from '@/components/lib/SplitFeature.astro';
+import IconList from '@/components/lib/IconList.astro';
+import NextSteps from '@/components/lib/NextSteps.astro';
+import ServicePicker from '@/components/lib/ServicePicker.astro';
+import Divider from '@/components/lib/Divider.astro';
+import MiniQuotes from '@/components/lib/MiniQuotes.astro';
+import DoDont from '@/components/lib/DoDont.astro';
+import ClubPitch from '@/components/lib/ClubPitch.astro';
+import PromiseList from '@/components/lib/PromiseList.astro';
+const cmp = { columns: ['80% shade', '90% shade'], rows: [{ label: 'Heat and glare blocked', cells: ['About 80%', 'About 90%'] }, { label: 'UV blocked', cells: ['Roughly 75–90%', 'Roughly 75–90%'] }, { label: 'View out', cells: ['Clearer', 'Darker'] }, { label: 'Custom measured and built', cells: [true, true] }] };
+const myths = [{ myth: 'Rain cleans solar panels.', fact: 'Rain moves dust around, the dust sticks, and the water can dry mineral spots onto the glass.' }, { myth: 'Any brush will do on panels.', fact: 'Panels need a soft brush and mild soap, with no harsh chemicals and no stiff brushes, to protect the surface and your warranty.' }];
+const T = (s: string) => s;
+---
+<Base title="Component library 2" description="Internal component catalog." noindex hideCta>
+  <div class="cat-intro wrap"><h1 class="h2">Component library · batch 2</h1><p>Service, trust and conversion sections. Labels read <code>Component / variant</code>. Sample copy is illustrative.</p></div>
+  <p class="cat-tag wrap">IncludedList / checks · grid · numbered</p>
+  <IncludedList service="window-cleaning" title="What the 5-in-1 includes" />
+  <IncludedList service="solar-panel-cleaning" variant="grid" tone="mist" />
+  <IncludedList service="pressure-washing" variant="numbered" align="split" title="Every pressure wash" />
+  <p class="cat-tag wrap">LimitsNote / callout · list · inline</p>
+  <LimitsNote service="pressure-washing" width="text" />
+  <LimitsNote service="solar-screens" variant="list" title="What we don’t do" width="narrow" />
+  <LimitsNote service="solar-panel-cleaning" variant="inline" />
+  <p class="cat-tag wrap">CompareTable / table · cards · duel</p>
+  <CompareTable {...cmp} highlight={1} title="80% or 90% solar screens?" />
+  <CompareTable {...cmp} variant="cards" highlight={1} tone="mist" />
+  <CompareTable columns={['Wildcat Washers', 'Doing it yourself']} rows={[{ label: 'Frames, sills, tracks, screens', cells: [true, 'Usually skipped'] }, { label: 'Hard water removal', cells: ['Included', 'Hard without the right tools'] }, { label: 'Ladder work', cells: ['Our crew', 'You'] }]} variant="duel" highlight={0} />
+  <p class="cat-tag wrap">MythFact / pairs · table · qa</p>
+  <MythFact items={myths} title="Two things people get wrong about panels" />
+  <MythFact items={myths} variant="table" tone="mist" width="narrow" />
+  <MythFact items={myths} variant="qa" width="text" />
+  <p class="cat-tag wrap">VisitTimeline / vertical · horizontal · boxed</p>
+  <VisitTimeline title="How a visit works" width="narrow" />
+  <VisitTimeline variant="horizontal" tone="sky" />
+  <VisitTimeline variant="boxed" steps={[{ when: '7 days out', title: 'First reminder', body: 'A text with your date.' }, { when: '24 hours out', title: 'Second reminder', body: 'A text the day before.' }, { when: 'On the way', title: 'On-the-way text', body: 'Inside a 3-hour arrival window.' }]} />
+  <p class="cat-tag wrap">FrequencyGuide / cards · table · ladder</p>
+  <FrequencyGuide options={[{ label: 'Once a year', who: 'Light dust, no sprinklers near glass' }, { label: 'Three a year', who: 'Most Tucson homes', why: 'After monsoon, around the holidays, in spring.', recommended: true }, { label: 'Arrival clean', who: 'Seasonal homes', why: 'Timed to the day you get back.' }]} title="How often?" />
+  <FrequencyGuide variant="table" tone="mist" width="narrow" options={[{ label: 'Once a year', who: 'Light dust' }, { label: 'Three a year', who: 'Most homes', recommended: true }]} />
+  <FrequencyGuide variant="ladder" options={[{ label: 'Once', who: 'Light dust' }, { label: 'Twice', who: 'Some sprinkler spray' }, { label: 'Three times', who: 'Most Tucson homes', recommended: true }]} />
+  <p class="cat-tag wrap">PrepChecklist / checklist · columns · card</p>
+  <PrepChecklist items={['Unlock side gates', 'Tell us about pets', 'Note any windows that stick']} title="Before we arrive" width="text" />
+  <PrepChecklist variant="columns" items={['Unlock side gates', 'Tell us about pets', 'Note any windows that stick', 'Point out problem screens']} tone="mist" />
+  <PrepChecklist variant="card" items={['Unlock side gates', 'Tell us about pets']} note="Sample items. Use fact-bank items only." />
+  <p class="cat-tag wrap">ProtectionList / checks · grid · band</p>
+  <ProtectionList title="How we protect your home" />
+  <ProtectionList variant="grid" tone="mist" />
+  <ProtectionList variant="band" />
+  <p class="cat-tag wrap">Glossary / dl · grid · inline</p>
+  <Glossary terms={[{ term: '5-in-1 Deep Clean', def: 'Glass, frames, sills, tracks and screens, all cleaned by hand.' }, { term: 'Hard water spotting', def: 'Minerals left when Tucson water dries on glass. Left long enough, it etches.' }, { term: 'Shade percentage', def: 'How much of the sun’s heat and glare a solar screen blocks: 80 or 90 percent.' }]} title="Words you’ll hear" />
+  <Glossary variant="grid" tone="mist" terms={[{ term: '5-in-1', def: 'The whole window.' }, { term: 'Etching', def: 'Permanent damage from minerals.' }]} />
+  <Glossary variant="inline" width="text" terms={[{ term: '5-in-1', def: 'The whole window.' }, { term: 'Etching', def: 'Permanent damage from minerals.' }]} />
+  <p class="cat-tag wrap">CostFactors / list · cards · table</p>
+  <CostFactors title="What changes a window quote" factors={[{ name: 'Number of panes', why: 'Most of the work is per pane.', tell: 'Roughly how many windows' }, { name: 'Stories', why: 'Second-story glass needs ladders.', tell: 'One or two stories' }, { name: 'Screens and tracks', why: 'Included in the 5-in-1, but some need more time.' }]} width="narrow" />
+  <CostFactors variant="cards" tone="mist" factors={[{ name: 'Panes', why: 'Per pane.' }, { name: 'Stories', why: 'Ladders.' }]} />
+  <CostFactors variant="table" factors={[{ name: 'Panes', why: 'Per pane.', tell: 'Count' }, { name: 'Stories', why: 'Ladders.', tell: 'One or two' }]} />
+  <p class="cat-tag wrap">GuaranteePanel / seal · split · line</p>
+  <GuaranteePanel />
+  <GuaranteePanel variant="split" tone="mist" />
+  <GuaranteePanel variant="line" />
+  <p class="cat-tag wrap">AwardShelf / row · list · feature</p>
+  <AwardShelf title="Awards" />
+  <AwardShelf variant="list" tone="mist" width="narrow" />
+  <AwardShelf variant="feature" ids={['az-daily-star-2026', 'az19-2025', 'nextdoor-2025', 'bbb']} />
+  <p class="cat-tag wrap">CrewLine / cards · line · signature</p>
+  <CrewLine title="Who shows up" />
+  <CrewLine variant="line" tone="mist" />
+  <CrewLine variant="signature" />
+  <p class="cat-tag wrap">PlatformCounts / bars · tiles · line</p>
+  <PlatformCounts title="Where our reviews live" width="narrow" />
+  <PlatformCounts variant="tiles" tone="mist" />
+  <PlatformCounts variant="line" />
+  <p class="cat-tag wrap">KeyNumbers / row · ruled · big</p>
+  <KeyNumbers />
+  <KeyNumbers variant="ruled" />
+  <KeyNumbers variant="big" tone="mist" />
+  <p class="cat-tag wrap">FaqDetails / accordion · columns · open</p>
+  <FaqDetails ns={[4, 8, 11]} title="Questions" width="narrow" openFirst />
+  <FaqDetails ns={[4, 8]} variant="columns" tone="mist" />
+  <FaqDetails ns={[4, 8]} variant="open" width="text" />
+  <p class="cat-tag wrap">InlineAsk / line · card · phone</p>
+  <InlineAsk width="text" />
+  <InlineAsk variant="card" text="Want a number for your windows?" />
+  <InlineAsk variant="phone" text="Rather talk it through?" />
+  <p class="cat-tag wrap">CtaPanel / sky · split · photo · minimal</p>
+  <CtaPanel />
+  <CtaPanel variant="split" tone="white" heading="Let’s get your glass clean" />
+  <CtaPanel variant="photo" photo="crew-yard-sign-patio" tone="mist" />
+  <CtaPanel variant="minimal" />
+  <p class="cat-tag wrap">TocJump / chips · list · rail</p>
+  <TocJump items={[{ label: 'Short answer', href: '#a' }, { label: 'Local conditions', href: '#b' }, { label: 'Reviews', href: '#c' }, { label: 'Questions', href: '#d' }]} />
+  <TocJump variant="list" items={[{ label: 'Short answer', href: '#a' }, { label: 'Local conditions', href: '#b' }]} />
+  <TocJump variant="rail" items={[{ label: 'Short answer', href: '#a' }, { label: 'Local conditions', href: '#b' }, { label: 'Reviews', href: '#c' }]} />
+  <p class="cat-tag wrap">Callout / tip · note · local · caution</p>
+  <Callout text="Book right after monsoon season so minerals don’t set into the glass." />
+  <Callout variant="note" text="One-time service is always available. The Club is a recommendation, never a requirement." />
+  <Callout variant="local" text="Mine dust adds to the usual desert dust in Green Valley and Sahuarita." />
+  <Callout variant="caution" text="Rain doesn’t clean panels; it can leave mineral spots." />
+  <p class="cat-tag wrap">KeyTakeaways / box · list · numbered</p>
+  <KeyTakeaways items={['Three cleanings a year suits most Tucson homes.', 'Hard water left on glass can etch.', 'You pay after the walkthrough.']} />
+  <KeyTakeaways variant="list" tone="mist" items={['Three a year.', 'Hard water etches.']} />
+  <KeyTakeaways variant="numbered" items={['Three a year.', 'Hard water etches.']} />
+  <p class="cat-tag wrap">AudienceFit / two-col · checks · cards</p>
+  <AudienceFit fit={['You want the whole window cleaned, tracks and screens too', 'You’d like a set schedule']} notFit={['You need heavy-duty security screens built', 'You need rust or graffiti removal']} />
+  <AudienceFit variant="checks" fit={['Seasonal homes', 'HOA communities']} tone="mist" />
+  <AudienceFit variant="cards" cards={[{ title: 'Homeowners', body: 'Windows, panels, screens.', href: '/services/' }, { title: 'Businesses', body: 'Storefront glass.', href: '/commercial/' }]} />
+  <p class="cat-tag wrap">RelatedLinks / cards · list · inline</p>
+  <RelatedLinks title="Keep reading" items={[{ title: 'How often should windows be cleaned?', href: '/guides/', kicker: 'Guide', note: 'The three-a-year answer.' }, { title: 'The Wildcat Club', href: '/wildcat-club/', note: 'Scheduled for you.' }]} />
+  <RelatedLinks variant="list" width="narrow" items={[{ title: 'Guarantee', href: '/guarantee/' }, { title: 'Reviews', href: '/reviews/' }]} />
+  <RelatedLinks variant="inline" items={[{ title: 'Guarantee', href: '/guarantee/' }, { title: 'Reviews', href: '/reviews/' }]} />
+  <p class="cat-tag wrap">UpdatedStamp / line · badge</p>
+  <div class="wrap" style="display:grid;gap:.6rem;padding-block:1rem"><UpdatedStamp date="December 2026" source="Facts from Wildcat Washers' own records" /><UpdatedStamp date="December 2026" variant="badge" /></div>
+  <p class="cat-tag wrap">StatQuote / side · big · band</p>
+  <StatQuote value="5–30%" text="of a panel’s output can be lost to dust and mineral buildup, depending on local conditions." source="Published research, as cited in our solar fact bank" />
+  <StatQuote value="3×" text="a year is our recommendation for most Tucson homes." variant="big" tone="mist" />
+  <StatQuote value="14" text="days of free touch-ups after every clean." variant="band" />
+  <p class="cat-tag wrap">SplitFeature / left · right · overlap</p>
+  <SplitFeature k="crew-yard-sign-living-room" heading="Inside and out" kicker="Window cleaning"><p>Slot content: any paragraphs the design writes.</p></SplitFeature>
+  <SplitFeature k="clean-window-sunset-glow" heading="Big glass" variant="right" tone="mist"><p>Slot content.</p></SplitFeature>
+  <SplitFeature k="clean-glass-wall-golf-course" heading="Golf-view walls" variant="overlap"><p>Slot content on a white card over the photo.</p></SplitFeature>
+  <p class="cat-tag wrap">IconList / grid3 · grid2 · list · plain</p>
+  <IconList items={[{ title: 'Hard water', body: 'Removal included.', icon: 'droplet' }, { title: 'Screens', body: 'Washed by hand.', icon: 'screen' }, { title: 'Tracks', body: 'Vacuumed and wiped.', icon: 'window' }]} />
+  <IconList variant="grid2" tone="mist" items={[{ title: 'Hard water', body: 'Removal included.', icon: 'droplet' }, { title: 'Screens', body: 'Washed by hand.', icon: 'screen' }]} />
+  <IconList variant="list" width="narrow" items={[{ title: 'Hard water', body: 'Removal included.', icon: 'droplet' }, { title: 'Screens', body: 'Washed by hand.', icon: 'screen' }]} />
+  <IconList variant="plain" width="text" items={[{ title: 'Hard water.', body: 'Removal included.' }, { title: 'Screens.', body: 'Washed by hand.' }]} />
+  <p class="cat-tag wrap">NextSteps / row · list · compact</p>
+  <NextSteps title="What happens next" />
+  <NextSteps variant="list" tone="mist" width="narrow" />
+  <NextSteps variant="compact" width="narrow" />
+  <p class="cat-tag wrap">ServicePicker / list · grid · compact</p>
+  <ServicePicker title="Services" width="narrow" notes={{ 'window-cleaning': 'Arrival-timed cleans for seasonal homes.' }} />
+  <ServicePicker variant="grid" tone="mist" only={['window-cleaning', 'solar-panel-cleaning', 'pressure-washing']} />
+  <ServicePicker variant="compact" />
+  <p class="cat-tag wrap">Divider / mountains · wave · dots · rule</p>
+  <Divider /><Divider variant="wave" from="var(--mist)" to="#fff" /><Divider variant="dots" /><Divider variant="rule" />
+  <p class="cat-tag wrap">MiniQuotes / row · stack · strip</p>
+  <MiniQuotes />
+  <MiniQuotes variant="stack" count={2} tone="mist" />
+  <MiniQuotes variant="strip" count={3} />
+  <p class="cat-tag wrap">DoDont / columns · table · list</p>
+  <DoDont dos={['Book a clean right after monsoon season']} donts={['Use harsh chemicals or stiff brushes on panels']} title="Between visits" />
+  <DoDont variant="table" tone="mist" dos={['Book after monsoon']} donts={['Harsh chemicals on panels']} width="narrow" />
+  <DoDont variant="list" dos={['Book after monsoon']} donts={['Harsh chemicals on panels']} width="text" />
+  <p class="cat-tag wrap">ClubPitch / panel · compact · compare</p>
+  <ClubPitch />
+  <ClubPitch variant="compact" />
+  <ClubPitch variant="compare" tone="mist" />
+  <p class="cat-tag wrap">PromiseList / numbered · cards · signed</p>
+  <PromiseList title="The Wildcat Promise" width="narrow" />
+  <PromiseList variant="cards" tone="mist" />
+  <PromiseList variant="signed" tone="sky" />
+</Base>
+<style>
+  .cat-intro { padding-block: 2rem 1rem; display: grid; gap: .5rem; }
+  .cat-tag { margin-top: 2.2rem; font: 700 .95rem/1 ui-monospace, monospace; color: #b3142f; background: #fff3f5; padding: .5rem .8rem; border-radius: 8px; border: 1px dashed #d91e3d; }
+</style>

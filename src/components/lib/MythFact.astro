@@ -1,0 +1,45 @@
+---
+/**
+ * Common belief vs what's actually true (rain cleans panels, pressure washing hurts stucco...).
+ * Only facts from the fact banks. variant: pairs (two-tone cards) · table (two ruled columns) · qa (question then plain answer)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import DepthText from '../DepthText.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { items: { myth: string; fact: string }[]; mythLabel?: string; factLabel?: string; variant?: 'pairs' | 'table' | 'qa' }
+const { items, mythLabel = 'You might hear', factLabel = 'What’s true', variant = 'pairs', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  {variant === 'table' ? (
+    <table class="mf-t"><thead><tr><th scope="col">{mythLabel}</th><th scope="col">{factLabel}</th></tr></thead>
+      <tbody>{items.map((m) => <tr><td>{m.myth}</td><td><DepthText text={m.fact} /></td></tr>)}</tbody></table>
+  ) : variant === 'qa' ? (
+    <dl class="mf-qa">{items.map((m) => <div><dt>{m.myth}</dt><dd><DepthText text={m.fact} /></dd></div>)}</dl>
+  ) : (
+    <ul class="mf-p" role="list">{items.map((m) => (
+      <li>
+        <p class="mf-m"><LxIcon name="x" size={20} /><span><span class="mf-l">{mythLabel}</span>{m.myth}</span></p>
+        <p class="mf-f"><LxIcon name="check" size={20} /><span><span class="mf-l">{factLabel}</span><DepthText text={m.fact} /></span></p>
+      </li>
+    ))}</ul>
+  )}
+</LxSection>
+<style>
+  .mf-p { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .mf-p li { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #fff; }
+  .mf-p p { display: flex; gap: .7rem; padding: 1rem 1.2rem; font-size: 1.06rem; line-height: 1.5; }
+  .mf-m { background: var(--mist); color: var(--ink-3); }
+  .mf-f { color: var(--ink); }
+  .mf-f :global(svg) { color: var(--blue-700); flex: none; margin-top: .2rem; }
+  .mf-m :global(svg) { flex: none; margin-top: .2rem; }
+  .mf-l { display: block; font-size: .88rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .2rem; color: var(--ink-3); }
+  .mf-t { width: 100%; border-collapse: collapse; font-size: 1.06rem; }
+  .mf-t th { text-align: left; padding: .8rem 1rem; font-weight: 850; color: var(--navy); border-bottom: 2px solid var(--navy); }
+  .mf-t td { padding: 1rem; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); width: 50%; }
+  .mf-t td:first-child { color: var(--ink-3); text-decoration: line-through; text-decoration-color: rgb(0 0 0 / 25%); }
+  .mf-qa { margin: 0; display: grid; gap: 1.3rem; }
+  .mf-qa dt { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; color: var(--navy); }
+  .mf-qa dt::before { content: '“'; } .mf-qa dt::after { content: '”'; }
+  .mf-qa dd { margin: .35rem 0 0; font-size: 1.1rem; color: var(--ink-2); line-height: 1.55; max-width: 68ch; }
+</style>

@@ -1,0 +1,43 @@
+---
+/**
+ * Care advice between visits: what to do, what to avoid. Facts only (e.g. no harsh chemicals or stiff brushes on panels).
+ * variant: columns (do / don't side by side) · table (paired rows) · list (single list with check and x marks)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import DepthText from '../DepthText.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { dos: string[]; donts: string[]; doLabel?: string; dontLabel?: string; variant?: 'columns' | 'table' | 'list' }
+const { dos, donts, doLabel = 'Do', dontLabel = 'Avoid', variant = 'columns', ...shell } = Astro.props;
+const rows = Array.from({ length: Math.max(dos.length, donts.length) }, (_, i) => [dos[i], donts[i]]);
+---
+<LxSection {...shell}>
+  {variant === 'table' ? (
+    <table class="dd-t"><thead><tr><th scope="col">{doLabel}</th><th scope="col">{dontLabel}</th></tr></thead><tbody>{rows.map(([a, b]) => <tr><td>{a && <DepthText text={a} />}</td><td>{b && <DepthText text={b} />}</td></tr>)}</tbody></table>
+  ) : variant === 'list' ? (
+    <ul class="dd-l" role="list">{dos.map((d) => <li class="is-do"><LxIcon name="check" size={20} label={doLabel} /><span><DepthText text={d} /></span></li>)}{donts.map((d) => <li class="is-dont"><LxIcon name="x" size={20} label={dontLabel} /><span><DepthText text={d} /></span></li>)}</ul>
+  ) : (
+    <div class="dd-c">
+      <div class="is-do"><p class="dd-k"><LxIcon name="check" size={22} />{doLabel}</p><ul role="list">{dos.map((d) => <li><DepthText text={d} /></li>)}</ul></div>
+      <div class="is-dont"><p class="dd-k"><LxIcon name="x" size={22} />{dontLabel}</p><ul role="list">{donts.map((d) => <li><DepthText text={d} /></li>)}</ul></div>
+    </div>
+  )}
+</LxSection>
+<style>
+  .dd-c { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .dd-c { grid-template-columns: 1fr 1fr; } }
+  .dd-c > div { border-radius: var(--radius-lg); padding: 1.2rem 1.4rem; display: grid; gap: .6rem; align-content: start; }
+  .dd-c .is-do { background: var(--blue-50); border: 1px solid var(--blue-200); }
+  .dd-c .is-dont { background: var(--mist); border: 1px solid var(--line); }
+  .dd-k { display: flex; gap: .5rem; align-items: center; font-family: var(--font-display); font-weight: 850; color: var(--navy); font-size: 1.3rem; }
+  .dd-c ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+  .dd-c li { font-size: 1.06rem; color: var(--ink); line-height: 1.5; }
+  .dd-t { width: 100%; border-collapse: collapse; }
+  .dd-t th { text-align: left; padding: .8rem; border-bottom: 2px solid var(--navy); color: var(--navy); font-weight: 850; }
+  .dd-t td { padding: .9rem .8rem; border-bottom: 1px solid var(--line); width: 50%; vertical-align: top; color: var(--ink-2); font-size: 1.04rem; }
+  .dd-l { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .dd-l li { display: flex; gap: .7rem; align-items: flex-start; font-size: 1.08rem; }
+  .dd-l li :global(svg) { flex: none; margin-top: .2rem; }
+  .dd-l .is-do :global(svg) { color: var(--blue-700); }
+  .dd-l .is-dont { color: var(--ink-2); }
+</style>

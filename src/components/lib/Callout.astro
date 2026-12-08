@@ -1,0 +1,31 @@
+---
+/**
+ * A short aside inside a page: a tip, a plain note, a local detail or a caution. Text supports links.
+ * variant: tip · note · local · caution (each its own icon + tint, all calm; caution is not alarm-red)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import DepthText from '../DepthText.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { text: string; heading?: string; variant?: 'tip' | 'note' | 'local' | 'caution' }
+const { text, heading, variant = 'tip', width = 'text', ...shell } = Astro.props;
+const ic = { tip: 'sparkle', note: 'info', local: 'pin', caution: 'alert' }[variant];
+const lab = { tip: 'Tip', note: 'Note', local: 'Local detail', caution: 'Worth knowing' }[variant];
+---
+<LxSection width={width} {...shell}>
+  <aside class:list={['co', `co-${variant}`]}>
+    <span class="co-ic"><LxIcon name={ic} size={24} /></span>
+    <div><p class="co-k">{heading ?? lab}</p><p class="co-t"><DepthText text={text} /></p></div>
+  </aside>
+</LxSection>
+<style>
+  .co { display: flex; gap: 1rem; align-items: flex-start; border-radius: var(--radius); padding: 1.1rem 1.3rem; border: 1px solid; }
+  .co-ic { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+  .co-k { font-weight: 850; color: var(--navy); font-size: 1.05rem; }
+  .co-t { color: var(--ink); font-size: 1.08rem; line-height: 1.55; margin-top: .2rem; }
+  .co-t :global(a) { font-weight: 700; color: var(--blue-700); }
+  .co-tip { background: var(--blue-50); border-color: var(--blue-200); } .co-tip .co-ic { background: var(--blue); color: var(--navy); }
+  .co-note { background: var(--mist); border-color: var(--line); } .co-note .co-ic { background: #fff; color: var(--blue-700); border: 1px solid var(--line); }
+  .co-local { background: #fff; border-color: var(--blue); border-width: 2px; } .co-local .co-ic { background: var(--blue-100); color: var(--navy); }
+  .co-caution { background: #fffaf0; border-color: #f2dcae; } .co-caution .co-ic { background: #fdf0d2; color: #8a5a00; }
+</style>

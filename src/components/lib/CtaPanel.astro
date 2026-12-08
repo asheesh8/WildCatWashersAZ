@@ -1,0 +1,57 @@
+---
+/**
+ * The closing ask. Light by default (Cooper: light blue, calm). Phone always comes from business.ts.
+ * Note Base.astro already prints a closing band unless the page passes hideCta; use this when a page hides it.
+ * variant: sky (centred light-blue band) · split (text left, buttons + guarantee right) · photo (real photo beside the ask) · minimal (heading + two links)
+ */
+import LxSection from './LxSection.astro';
+import Button from '../Button.astro';
+import Photo from '../r/Photo.astro';
+import { company, telHref, cta, guarantees } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell { heading?: string; text?: string; photo?: string; button?: string; variant?: 'sky' | 'split' | 'photo' | 'minimal' }
+const { heading = 'Ready for clean glass?', text = cta.responseLine, photo, button = cta.primary, variant = 'sky', tone, ...shell } = Astro.props;
+const t = tone ?? (variant === 'minimal' ? 'white' : 'sky');
+---
+<LxSection tone={t} pad="normal" {...shell}>
+  <div class:list={['cp', `cp-${variant}`, variant === 'photo' && photo && 'has-photo']}>
+    {variant === 'photo' && photo && <Photo k={photo} shapes={[4 / 5, 1, 4 / 3]} sizes="(min-width: 900px) 40vw, 100vw" />}
+    <div class="cp-txt">
+      <h2 class="h2">{heading}</h2>
+      {text && <p class="cp-p">{text}</p>}
+      {variant === 'split' && <p class="cp-g">{guarantees[1].name}. {guarantees[0].headline}</p>}
+    </div>
+    {variant === 'minimal' ? (
+      <p class="cp-min"><a href={cta.quoteHref}>{button}</a><span aria-hidden="true">·</span><a href={telHref} data-track="call">Call {company.phone}</a></p>
+    ) : (
+      <div class="cp-btns">
+        <Button href={cta.quoteHref} variant="blue" size="lg">{button}</Button>
+        <a class="cp-call" href={telHref} data-track="call">or call <strong>{company.phone}</strong></a>
+        <p class="cp-open">{company.availability}</p>
+      </div>
+    )}
+  </div>
+</LxSection>
+<style>
+  .cp { display: grid; gap: 1.5rem; }
+  .cp-sky { justify-items: center; text-align: center; }
+  .cp-sky .cp-p { margin-inline: auto; }
+  .cp-txt { display: grid; gap: .7rem; }
+  .cp-txt .h2 { color: var(--navy); }
+  .cp-p { font-size: var(--step-0); color: var(--ink-2); max-width: 52ch; }
+  .cp-g { font-weight: 750; color: var(--navy); }
+  .cp-btns { display: grid; gap: .6rem; justify-items: inherit; }
+  .cp-call { font-size: 1.15rem; color: var(--ink-2); text-decoration: none; }
+  .cp-call strong { color: var(--navy); white-space: nowrap; }
+  .cp-open { color: var(--ink-3); font-size: .98rem; }
+  @media (min-width: 900px) {
+    .cp-split { grid-template-columns: 1.3fr 1fr; align-items: center; gap: 3rem; }
+    .cp-split .cp-btns { justify-items: start; }
+    .cp-photo.has-photo { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 3rem; }
+    .cp-photo.has-photo > :global(.ph) { grid-row: span 2; }
+  }
+  .cp-photo .cp-btns { justify-items: start; }
+  .cp-min { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-size: 1.2rem; }
+  .cp-min a { font-weight: 800; color: var(--blue-700); }
+  .cp-minimal { border-top: 3px solid var(--blue); padding-top: 1.5rem; }
+</style>

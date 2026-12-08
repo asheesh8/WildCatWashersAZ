@@ -1,0 +1,34 @@
+---
+/**
+ * What happens after you reach out, in three steps (the first three processSteps by default), plus the two ways to start.
+ * variant: row (three columns + buttons) · list (compact numbered list) · compact (one line per step, inside a box)
+ */
+import LxSection from './LxSection.astro';
+import Button from '../Button.astro';
+import { processSteps, company, telHref, cta } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell { steps?: { title: string; body: string }[]; buttons?: boolean; variant?: 'row' | 'list' | 'compact' }
+const { steps = processSteps.slice(0, 3).map((s) => ({ ...s })), buttons = true, variant = 'row', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  <div class:list={['ns', `ns-${variant}`]}>
+    <ol role="list">{steps.map((s, i) => <li><span class="ns-n">{i + 1}</span><div><strong>{s.title}</strong>{variant !== 'compact' && <p>{s.body}</p>}</div></li>)}</ol>
+    {buttons && <div class="ns-b"><Button href={cta.quoteHref} variant="blue">{cta.primary}</Button><a href={telHref} data-track="call">or call {company.phone}</a></div>}
+  </div>
+</LxSection>
+<style>
+  .ns { display: grid; gap: 1.4rem; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  li { display: flex; gap: .9rem; align-items: flex-start; }
+  .ns-n { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 850; display: grid; place-items: center; }
+  strong { color: var(--navy); font-size: 1.14rem; font-weight: 800; }
+  p { color: var(--ink-2); font-size: 1.04rem; margin-top: .2rem; line-height: 1.5; }
+  .ns-row ol { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.4rem; }
+  .ns-row li { flex-direction: column; }
+  .ns-compact { background: var(--blue-50); border-radius: var(--radius-lg); padding: 1.3rem 1.5rem; }
+  .ns-compact ol { gap: .6rem; }
+  .ns-compact li { align-items: center; }
+  .ns-compact .ns-n { width: 32px; height: 32px; font-size: .95rem; background: var(--blue); color: var(--navy); }
+  .ns-b { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; align-items: center; }
+  .ns-b a:not(.btn) { font-weight: 800; color: var(--navy); white-space: nowrap; }
+</style>
