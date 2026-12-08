@@ -39,6 +39,8 @@ const {
   title, description, canonical = Astro.url.pathname, ogImage = '/og-default.jpg',
   noindex = false, schema = [], breadcrumbs = [], overlay = false, hideCta = false, ctaService, ctaArea, ctaPlace, format,
 } = Astro.props;
+/* Place pages: components that caption photos read this so a caption never names another town. */
+(Astro.locals as any).town = ctaArea;
 
 const site = company.url;
 /* Business image: a crew photo (the logo stays as logo). */

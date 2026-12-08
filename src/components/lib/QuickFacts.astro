@@ -13,7 +13,7 @@ export interface Props extends Shell {
   place?: string; caption?: string; variant?: 'table' | 'grid' | 'strip';
 }
 const { rows, place, caption, variant = 'table', ...shell } = Astro.props;
-const list = rows ?? [
+const list0 = rows ?? [
   { label: 'Phone', value: company.phone, href: telHref, icon: 'phone' },
   { label: 'Open', value: company.availability, icon: 'calendar' },
   { label: 'Serving', value: place ? `${place} and Greater Tucson` : company.serviceAreaStatement, icon: 'pin' },
@@ -21,6 +21,8 @@ const list = rows ?? [
   { label: 'You pay', value: 'After the walkthrough, once you’re happy', icon: 'check' },
   { label: 'Customers', value: proof.customersLong, icon: 'users' },
 ];
+/* A value that starts with its own label ("Open" + "Open 7 days a week") drops the repeat. */
+const list = list0.map((r) => { const v = r.value.replace(new RegExp(`^${r.label}\\s+`, 'i'), ''); return { ...r, value: v === r.value ? v : v[0].toUpperCase() + v.slice(1) }; });
 ---
 <LxSection {...shell}>
   {variant === 'table' ? (

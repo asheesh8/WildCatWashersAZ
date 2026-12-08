@@ -146,7 +146,7 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
   </section>
 
 
-  {f.differs !== 'own' && <DiffersNote text={differsText} place={c.name} sibling={differsLink ? { name: differsLink.name, href: communityHref(differsLink) } : undefined} variant={f.differs === 'split' && !differsLink ? 'callout' : f.differs} width="narrow" pad="tight" />}
+  {f.differs !== 'own' && <DiffersNote title={differsLink ? `Next door to ${c.name}` : `${c.name} and its neighbors`} level={3} text={differsLink && f.differs !== 'split' ? `${differsText.slice(0, differsAt)}[${differsLink.name}](${communityHref(differsLink)})${differsText.slice(differsAt + differsLink.name.length)}` : differsText} place={c.name} sibling={differsLink ? { name: differsLink.name, href: communityHref(differsLink) } : undefined} variant={f.differs === 'split' && !differsLink ? 'callout' : f.differs} width="narrow" pad="tight" />}
 
   {middle.map((k) => k === 'depth' ? (
     d?.sections && <DepthSections sections={d.sections} look={f.depth} heading={d.heading ?? `Local to ${c.name}`} tone={condFirst ? 'plain' : 'mist'} mfold />

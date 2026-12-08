@@ -28,7 +28,7 @@ const ok = hasImg(k);
 const meta = ok ? img(k) : null;
 const own = meta ? meta.width / meta.height : 1;
 const r = ratio ?? shapes.reduce((a, b) => (Math.abs(Math.log(b / own)) < Math.abs(Math.log(a / own)) ? b : a));
-const cap = caption === true ? captionFor(k) : caption || '';
+const cap = caption === true ? captionFor(k, (Astro.locals as any).town) : caption || '';
 ---
 {meta && (
   <figure class:list={['ph', `ph-${look}`, cls]} style={`--r:${r.toFixed(4)}`}>

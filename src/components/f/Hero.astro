@@ -80,7 +80,7 @@ if (quote.length > 260) {
   const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '));
   quote = (end > 80 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '')) + ' …';
 }
-const cap = shots[0] ? captionFor(shots[0]) : '';
+const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
 ---
 <section class:list={['fh', `fh-${look}`, flip && 'is-flip', answer && 'has-answer', answer && ans !== 'card' && `fh-a-${ans}`, tint !== 'own' && `fh-t-${tint}`, photoFirst && 'is-photo-first']} data-hero={look} data-ans={answer ? ans : undefined} data-tint={tint}>
   <div class="wrap fh-grid">

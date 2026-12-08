@@ -20,7 +20,7 @@ const after = at >= 0 ? title.slice(at + place.length).trim() : '';
 const shots = photos.filter(hasImg).slice(0, 3);
 /* Photos from one job share a caption; only the first says it. */
 const said = new Set<string>();
-const cap = (k: string) => { const c = captionFor(k); if (!c || said.has(c)) return undefined; said.add(c); return c; };
+const cap = (k: string) => { const c = captionFor(k, (Astro.locals as any).town); if (!c || said.has(c)) return undefined; said.add(c); return c; };
 const r = (k: string) => Math.min(1.5, Math.max(0.72, ratioOf(k)));
 ---
 <section class="hplace">

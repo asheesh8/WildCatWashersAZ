@@ -11,6 +11,7 @@ import RuledList from '@/components/r/RuledList.astro';
 import ZigZag from '@/components/r/ZigZag.astro';
 import Filmstrip from '@/components/r/Filmstrip.astro';
 import ReviewDigest from '@/components/lib/ReviewDigest.astro';
+import PlaceDigest from '@/components/lib/PlaceDigest.astro';
 import Directory from '@/components/r/Directory.astro';
 import PullQuote from '@/components/r/PullQuote.astro';
 import { vary, say } from '@/lib/vary';
@@ -156,6 +157,7 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} neighbors say`, 
 
   {!early && featured && !heroVoice && <PullQuote review={featured} heading={aTown} tone="mist" look={f.pq} />}
   {!early && <ReviewSetBlock set={restSet} title={revTitle} look={f.rev} />}
+  <PlaceDigest town={t.slug} title={`${t.name}, by our own numbers`} variant={({ bars: 'facts', quotes: 'split', prose: 'prose' } as const)[f.digest as 'bars']} />
   {t.reviewArea && <ReviewDigest area={t.reviewArea} place={t.name} title={`What ${t.name} customers bring up`} variant={f.digest} seed={hashSeed(url)} exclude={[...set.local, ...set.more].map((r) => r.n)} tone="mist" />}
 
   {/* One questions block: the town's own answers, then the guides, as links. Short FAQs no longer stand alone as a big section. */}
