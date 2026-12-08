@@ -50,13 +50,15 @@ export interface Props {
   track?: string;
   size?: 'xl' | 'lg' | 'md';
   /** Guides: how the short answer is set (white card, navy card, ruled margin note, or plain large type). */
-  ans?: 'card' | 'navy' | 'rule' | 'plain';
+  ans?: 'card' | 'navy' | 'rule' | 'plain' | 'blue';
   /** Background of the opening: the look's own, white, or a flat deeper blue. */
   tint?: 'own' | 'white' | 'deep';
+  /** Job-notes card style: dashed ticket, navy-topped card, or ruled note. */
+  tk?: 'dash' | 'band' | 'lined';
   /** Phones: the picture comes before the answer. */
   photoFirst?: boolean;
 }
-const { title, crumbs, eyebrow, lede, answer, meta, photos = [], ctaHref, ctaLabel, cta = true, facts = [], factsTitle = 'Good to know', review, flip = false, track = 'format-hero', size = 'lg', ans = 'card', tint = 'own', photoFirst = false } = Astro.props;
+const { title, crumbs, eyebrow, lede, answer, meta, photos = [], ctaHref, ctaLabel, cta = true, facts = [], factsTitle = 'Good to know', review, flip = false, track = 'format-hero', size = 'lg', ans = 'card', tint = 'own', photoFirst = false, tk = 'dash' } = Astro.props;
 const shots = photos.filter((k) => k && hasImg(k));
 const baseFacts = [
   { term: 'How it’s quoted', body: 'Up front, by phone, in a few minutes.' },
@@ -126,11 +128,11 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
     )}
     {look === 'sky' && shots.length > 0 && (
       <ul class="fh-media fh-medals" role="list">
-        {shots.slice(0, 3).map((k, i) => <li><Photo k={k} ratio={1} eager={i === 0} sizes="(min-width: 760px) 180px, 28vw" widths={[200, 360, 480]} /></li>)}
+        {shots.slice(0, 3).map((k, i, all) => <li><Photo k={k} ratio={all.length === 1 || answer ? 1 : 0.75} eager={i === 0} sizes={all.length === 1 ? '(min-width: 1000px) 380px, 70vw' : '(min-width: 1000px) 300px, 34vw'} widths={all.length === 1 ? [400, 560, 760, 960] : [240, 360, 480, 640]} /></li>)}
       </ul>
     )}
     {look === 'ticket' && (
-      <aside class="fh-media fh-ticket" aria-label={factsTitle}>
+      <aside class:list={['fh-media fh-ticket', tk !== 'dash' && `tk-${tk}`]} aria-label={factsTitle} data-tk={tk}>
         {shots[0] && <div class="fh-tk-photo"><Photo k={shots[0]} ratio={ratioOf(shots[0]) >= 1.25 ? 2.4 : 1.9} eager look="bare" sizes="(min-width: 1000px) 34vw, 92vw" widths={[400, 600, 800]} /></div>}
         <p class="fh-tk-top"><span>Wildcat Washers</span><span>Job notes</span></p>
         <h2 class="fh-tk-h">{factsTitle}</h2>
@@ -216,7 +218,7 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
   .fh-sky .fh-copy :global(.hcta) { justify-content: center; }
   .fh-sky .fh-answer { text-align: left; }
   .fh-sky .fh-proof { justify-content: center; }
-  .fh-sky.is-flip .fh-media { order: 0; }
+  .fh-sky.has-answer.is-flip .fh-media { order: 0; }
   .fh-medals { list-style: none; padding: 0; margin: .4rem 0 0; display: flex; gap: clamp(.8rem, 2vw, 1.6rem); justify-content: center; }
   .fh-medals li { width: clamp(92px, 14vw, 168px); }
   .fh-medals :global(.ph-frame) { border-radius: 50%; border: 6px solid #fff; box-shadow: var(--shadow); }
@@ -230,8 +232,31 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
   aside.fh-ticket::before, aside.fh-ticket::after { content: ''; position: absolute; top: 50%; width: 22px; height: 22px; border-radius: 50%; background: var(--blue-50); border: 2px dashed var(--navy); translate: 0 -50%; }
   aside.fh-ticket::before { left: -13px; clip-path: inset(0 0 0 50%); }
   aside.fh-ticket::after { right: -13px; clip-path: inset(0 50% 0 0); }
+  aside.fh-ticket.tk-band { border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding-top: 0; overflow: hidden; }
+  aside.fh-ticket.tk-band::before, aside.fh-ticket.tk-band::after, aside.fh-ticket.tk-lined::before, aside.fh-ticket.tk-lined::after { display: none; }
+  .tk-band .fh-tk-top { background: var(--navy); color: #fff; margin: 0 -1.4rem .4rem; padding: .8rem 1.4rem; order: -2; }
+  .tk-band .fh-tk-photo { order: -1; margin: 0 0 .3rem; }
+  aside.fh-ticket.tk-lined { border: 0; border-left: 6px solid var(--blue); border-radius: 0 var(--radius) var(--radius) 0; background: var(--blue-50); box-shadow: none; }
+  .tk-lined .fh-tk-top { display: none; }
+  .tk-lined .fh-tk-photo { margin: 0 0 .5rem; border-radius: var(--radius); }
+  section.fh-ticket:has(.tk-lined) { background: #fff; border-top: 0; }
   .fh-tk-photo { margin: -.3rem -.4rem .3rem; border-radius: calc(var(--radius) - 6px); overflow: hidden; }
-  .fh-sky:not(.has-answer) .fh-medals li { width: clamp(104px, 17vw, 220px); }
+  /* Place and landing pages: the photos stand as arched windows, a tall one flanked by two, beside the words on wide screens. */
+  .fh-sky:not(.has-answer) .fh-medals { align-items: flex-end; }
+  .fh-sky:not(.has-answer) .fh-medals li { width: clamp(104px, 28vw, 170px); translate: none; }
+  .fh-sky:not(.has-answer) .fh-medals li:first-child { width: clamp(124px, 34vw, 210px); }
+  .fh-sky:not(.has-answer) .fh-medals li:only-child { width: min(70vw, 320px); }
+  .fh-sky:not(.has-answer) .fh-medals :global(.ph-frame) { border-radius: 999px 999px 18px 18px; aspect-ratio: 3 / 4 !important; }
+  .fh-sky:not(.has-answer) .fh-medals li:only-child :global(.ph-frame) { aspect-ratio: 1 !important; }
+  @media (min-width: 1000px) {
+    .fh-sky:not(.has-answer) .fh-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); justify-items: stretch; align-items: center; }
+    .fh-sky:not(.has-answer) .fh-copy { justify-items: start; text-align: left; }
+    .fh-sky:not(.has-answer) .fh-copy :global(.hcta), .fh-sky:not(.has-answer) .fh-proof { justify-content: flex-start; }
+    .fh-sky:not(.has-answer) .fh-medals { margin: 0; gap: 1rem; }
+    .fh-sky:not(.has-answer) .fh-medals li { width: auto; flex: 1; }
+    .fh-sky:not(.has-answer) .fh-medals li:first-child { width: auto; flex: 1.4; }
+    .fh-sky:not(.has-answer) .fh-medals li:only-child { flex: none; width: min(100%, 380px); margin-inline: auto; }
+  }
   .fh-tk-top { display: flex; justify-content: space-between; gap: 1rem; font-size: .92rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue-700); }
   .fh-tk-h { font-family: var(--font-display); font-weight: 900; font-size: 1.35rem; line-height: 1.15; color: var(--navy); }
   .fh-ticket dl { margin: 0; display: grid; }
@@ -254,6 +279,8 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
   /* Answer settings and opening tints (format axes for guides). */
   .fh-a-navy .fh-answer { background: var(--navy); border-color: var(--navy); }
   .fh-a-navy .fh-answer p { color: #fff; }
+  .fh-a-blue .fh-answer { background: var(--blue); border-color: var(--blue); box-shadow: none; }
+  .fh-a-blue .fh-ai { background: var(--navy); color: #fff; }
   .fh-a-rule .fh-answer, .fh-a-plain .fh-answer { grid-template-columns: minmax(0, 1fr); background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
   .fh-a-rule .fh-answer { border-left: 6px solid var(--blue); padding: .2rem 0 .2rem clamp(1rem, .8rem + 1vw, 1.5rem); }
   .fh-a-rule .fh-ai, .fh-a-plain .fh-ai { display: none; }
@@ -291,7 +318,7 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
     .fh-sky .fh-grid { align-items: center; }
     .fh-sky .fh-grid > .fh-copy > :global(*) { text-align: center; align-self: center; }
     .fh-sky .fh-answer { text-align: left !important; }
-    .fh-medals li { width: 27vw; max-width: 130px; }
+    .has-answer .fh-medals li { width: 27vw; max-width: 130px; }
     aside.fh-ticket { align-self: stretch; box-shadow: 6px 6px 0 var(--blue-100); }
     figure.fh-voice { align-self: stretch; }
     .fh-mark { font-size: 4.6rem; }

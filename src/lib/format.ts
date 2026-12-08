@@ -79,7 +79,7 @@ export const FAMILIES = {
     code: 'GDE', size: 126, plan: ['answer', 'guide'],
     axes: {
       hero: ['article', 'pane', 'band', 'tall', 'sky', 'ticket'],
-      ans: ['card', 'navy', 'rule', 'plain'],
+      ans: ['card', 'navy', 'rule', 'plain', 'blue'],
       tint: ['own', 'white', 'deep'],
       lead: ['words', 'photo'],
       secs: ['plain', 'numbered', 'ruled', 'cards'],
@@ -155,6 +155,12 @@ function build(family: FamilyKey): Format[] {
   const dist = (a: number[], b: number[]) => { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d += w[i]; return d; };
   /* Use counts keep every option in play: a candidate whose options are already common scores lower. */
   const used = names.map((a) => axes[a].map(() => 0));
+  /* What the first screen is made of. Formats spread evenly over these combinations before any repeats,
+     so two pages of a family only open the same way once every other opening is in use. */
+  const FIRST = ['hero', 'ans', 'tint'];
+  const firstIdx = names.map((a, j) => (FIRST.includes(a) ? j : -1)).filter((j) => j >= 0);
+  const firstKey = (c: number[]) => firstIdx.map((j) => c[j]).join('.');
+  const firstUsed = new Map<string, number>();
   const chosen: number[][] = [];
   const minD = cands.map(() => Infinity);
   for (let n = 0; n < size; n++) {
@@ -164,13 +170,14 @@ function build(family: FamilyKey): Format[] {
       const c = cands[i];
       let crowd = 0;
       for (let j = 0; j < c.length; j++) crowd += (used[j][c[j]] / (n + 1)) * w[j] * axes[names[j]].length;
-      const score = (n === 0 ? 0 : minD[i]) - crowd * 0.6;
+      const score = (n === 0 ? 0 : minD[i]) - crowd * 0.6 - (firstUsed.get(firstKey(c)) ?? 0) * 100;
       if (score > bestScore) { bestScore = score; best = i; }
     }
     const c = cands[best];
     chosen.push(c);
     minD[best] = -1;
     c.forEach((v, j) => used[j][v]++);
+    firstUsed.set(firstKey(c), (firstUsed.get(firstKey(c)) ?? 0) + 1);
     for (let i = 0; i < cands.length; i++) if (minD[i] !== -1) minD[i] = Math.min(minD[i], dist(cands[i], c));
   }
   return chosen.map((c, i) => ({ id: `${code}-${String(i + 1).padStart(3, '0')}`, family, n: i + 1, picks: Object.fromEntries(names.map((a, j) => [a, axes[a][c[j]]])) }));

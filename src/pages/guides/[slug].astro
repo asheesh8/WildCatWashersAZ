@@ -7,6 +7,7 @@
 import Base from '@/layouts/Base.astro';
 import Hero from '@/components/f/Hero.astro';
 import { formatFor } from '@/lib/format';
+import { guideFirst } from '@/lib/guideFirst';
 import HeroArticle from '@/components/r/HeroArticle.astro';
 import Photo from '@/components/r/Photo.astro';
 import { vary, say } from '@/lib/vary';
@@ -70,9 +71,10 @@ const f = fmt.picks;
 const toc = f.toc !== 'none' && allSecs.length >= 3;
 const tocSide = toc && f.toc !== 'top';
 const slugify = (h: string) => h.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const figPool = (s ? heroPools[s.slug] ?? [s.image] : heroPools['window-cleaning']).filter((k) => hasImg(k) && !weakHero.has(k));
-const figIdx = figPool.length ? vary(url, figPool.length, 'fig') : 0;
-const heroPhoto = ['pane', 'band', 'tall'].includes(f.hero) || f.hero === 'sky' ? figPool[figIdx] : undefined;
+const first = guideFirst(url);
+const figPool = first.pool;
+const figIdx = first.idx;
+const heroPhoto = first.photo;
 /* When the hero carries the photo, the article shows the next one from the pool (or none). */
 const figure = !figPool.length ? undefined : heroPhoto ? (figPool.length > 1 ? figPool[(figIdx + 1) % figPool.length] : undefined) : figPool[figIdx];
 const words = [answer, ...g.sections.flatMap((x) => x.p), ...depthSections.map((x) => x.p)].join(' ').split(/\s+/).length;
@@ -108,9 +110,9 @@ const article = {
 ---
 <Base title={title} description={description} ogImage={imageUrl} breadcrumbs={crumbs} schema={[article, ...(items.length ? [faqSchema(items)] : [])]} ctaService={s?.slug} format={fmt.id}>
   <div class="read-bar" aria-hidden="true"></div>
-  {f.hero === 'article'
-    ? <HeroArticle title={row.h1} answer={answer} crumbs={crumbs} kind={kind} updated={{ iso: modified, label: updatedLabel }} minutes={isGuide ? minutes : undefined} ans={f.ans} tint={f.tint} align={f.lead === 'photo' ? 'center' : 'left'} />
-    : <Hero look={f.hero} title={row.h1} eyebrow={kind} answer={answer} meta={metaLine} crumbs={crumbs} photos={heroPhoto ? [heroPhoto] : []} cta={false} facts={ticket} factsTitle="Before you read" flip={vary(url, 2, 'hero') === 1} track="guide-hero" ans={f.ans} tint={f.tint} photoFirst={f.lead === 'photo' && Boolean(heroPhoto)} />}
+  {first.hero === 'article'
+    ? <HeroArticle title={row.h1} answer={answer} crumbs={crumbs} kind={kind} updated={{ iso: modified, label: updatedLabel }} minutes={isGuide ? minutes : undefined} ans={first.ans} tint={first.tint} align={f.lead === 'photo' ? 'center' : 'left'} />
+    : <Hero look={first.hero} title={row.h1} eyebrow={kind} answer={answer} meta={metaLine} crumbs={crumbs} photos={heroPhoto ? [heroPhoto] : []} cta={false} facts={ticket} factsTitle="Before you read" flip={vary(url, 2, 'hero') === 1} track="guide-hero" ans={first.ans} tint={first.tint} photoFirst={f.lead === 'photo' && Boolean(heroPhoto)} />}
 
   <article class:list={['section-tight art', toc && 'has-toc', f.secs === 'cards' && 'bg-mist']} data-toc={toc ? f.toc : 'none'} data-secs={f.secs} data-do={f.do}>
     <div class:list={[tocSide ? 'wrap art-grid' : 'wrap-narrow', 'body', toc && `toc-${f.toc}`]}>

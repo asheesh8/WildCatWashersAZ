@@ -3,7 +3,7 @@
 import Breadcrumbs from '../Breadcrumbs.astro';
 import HeroTitle from './HeroTitle.astro';
 import Icon from '../Icon.astro';
-export interface Props { title: string; answer: string; crumbs: { name: string; href: string }[]; kind: string; updated: { iso: string; label: string }; minutes?: number; ans?: 'card' | 'navy' | 'rule' | 'plain'; tint?: 'own' | 'white' | 'deep'; align?: 'left' | 'center' }
+export interface Props { title: string; answer: string; crumbs: { name: string; href: string }[]; kind: string; updated: { iso: string; label: string }; minutes?: number; ans?: 'card' | 'navy' | 'rule' | 'plain' | 'blue'; tint?: 'own' | 'white' | 'deep'; align?: 'left' | 'center' }
 const { title, answer, crumbs, kind, updated, minutes, ans = 'card', tint = 'own', align = 'left' } = Astro.props;
 ---
 <header class:list={['hart', ans !== 'card' && `ha-a-${ans}`, tint !== 'own' && `ha-t-${tint}`, align === 'center' && 'ha-center']} data-hero="article" data-ans={ans} data-tint={tint}>
@@ -29,6 +29,8 @@ const { title, answer, crumbs, kind, updated, minutes, ans = 'card', tint = 'own
   .ha-answer strong { font-family: var(--font-display); font-weight: 900; }
   .ha-a-navy .ha-answer { background: var(--navy); border-color: var(--navy); }
   .ha-a-navy .ha-answer p { color: #fff; }
+  .ha-a-blue .ha-answer { background: var(--blue); border-color: var(--blue); box-shadow: none; }
+  .ha-a-blue .ha-i { background: var(--navy); color: #fff; }
   .ha-a-rule .ha-answer, .ha-a-plain .ha-answer { grid-template-columns: minmax(0, 1fr); background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
   .ha-a-rule .ha-answer { border-left: 6px solid var(--blue); padding: .2rem 0 .2rem clamp(1rem, .8rem + 1vw, 1.5rem); }
   .ha-a-rule .ha-i, .ha-a-plain .ha-i { display: none; }

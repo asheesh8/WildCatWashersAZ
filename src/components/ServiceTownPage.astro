@@ -17,7 +17,7 @@ import ReviewSetBlock from '@/components/ReviewSetBlock.astro';
 import FaqList from '@/components/FaqList.astro';
 import Icon from '@/components/Icon.astro';
 import { serviceBySlug, serviceHref, company, telHref } from '@/data/business';
-import { townBySlug, childrenOf, townHref, communityHref, type Town } from '@/data/areas';
+import { towns, townBySlug, childrenOf, townHref, communityHref, type Town } from '@/data/areas';
 import { localServices, type LocalService } from '@/data/localServices';
 import { reviewsForService, pick, hashSeed } from '@/data/reviews';
 import { planFor } from '@/data/plan';
@@ -62,9 +62,12 @@ const proofLede = az19
   : localCount >= 5
   ? `${localCount} ${t.name} customers have left five-star reviews for our ${s.name.toLowerCase()}. Every job is quoted up front, and you don’t pay until you’re happy.`
   : `${s.name} in ${t.name} from a local team with 400+ five-star reviews. Every job is quoted up front, and you don’t pay until you’re happy.`;
+/* Metro fill never borrows a review tagged to a different town; it uses area-wide and unplaced ones. */
+const otherTownAreas = new Set(towns.map((x) => x.reviewArea).filter((a) => a && a !== t.reviewArea));
+const metroPool = reviewsForService(tags).filter((r) => !proofElsewhere.has(r.n) && !otherTownAreas.has(r.area));
 const baseSet: ReviewSet = localForService.length
   ? { ...base, local: localForService.slice(0, 6), localLabel: `${s.name} reviews from ${t.name}`, more: [], count: localForService.length }
-  : { local: [], localLabel: '', more: metroFill(reviewsForService(tags).filter((r) => !proofElsewhere.has(r.n)), 3, hashSeed(url)), moreLabel: `${s.name} reviews from across the metro`, count: 0 };
+  : { local: [], localLabel: '', more: metroFill(metroPool.length >= 3 ? metroPool : reviewsForService(tags).filter((r) => !proofElsewhere.has(r.n)), 3, hashSeed(url)), moreLabel: `${s.name} reviews from across the metro`, count: 0 };
 /* A review featured on this town's window page isn't repeated here in full. */
 const windowProof = new Set(s.slug === 'window-cleaning' ? [] : depth[`/services/window-cleaning/${t.slug}/`]?.proof ?? []);
 const set = withProof(baseSet, proofReviews(d).filter((r) => !windowProof.has(r.n)), (r) => r.area === t.reviewArea, 6, keptOut(d));
@@ -81,7 +84,8 @@ const placed = serviceTownPhotos(s.slug, t.slug, s.image);
 const foreign = (k: string) => Boolean(photoTown[k]) && photoTown[k] !== t.slug;
 const homeHero = (kinds: string[]) => allKeys.filter((k) => kinds.includes(photoKind[k]) && !weakHero.has(k) && !/^before-after|split$|^award-/.test(k)
   && !placed.gallery.some((g) => sceneOf(g) === sceneOf(k)) && (photoTown[k] === t.slug)).sort((a, b) => hashSeed(url + a) - hashSeed(url + b))[0];
-const swap = foreign(placed.hero) ? (placed.gallery.find((g) => !foreign(g) && !weakHero.has(g)) ?? homeHero(['window-result', 'window-action'])) : undefined;
+/* Window pages only: a solar, screen or pressure page must lead with that work, and captions no longer name the other town. */
+const swap = s.slug === 'window-cleaning' && foreign(placed.hero) ? (placed.gallery.find((g) => !foreign(g) && !weakHero.has(g)) ?? homeHero(['window-result', 'window-action'])) : undefined;
 const photos = swap ? { hero: swap, gallery: [placed.hero, ...placed.gallery.filter((g) => g !== swap)] } : placed;
 const photo = photos.hero;
 const kids = childrenOf(t.slug);
@@ -134,7 +138,7 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} customers say`, 
 >
   {f.hero === 'field'
     ? <HeroField title={h1} lede={keepPhone(d?.answer ?? proofLede)} crumbs={crumbs} photo={photo} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}&area=${t.slug}`} facts={facts} factsTitle={`${s.name} in ${t.name}`} flip={vary(url, 2, 'hero') === 1} />
-    : <Hero look={f.hero} title={h1} lede={keepPhone(d?.answer ?? proofLede)} crumbs={crumbs} photos={heroPhotos} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}&area=${t.slug}`} facts={facts} factsTitle={`${s.name} in ${t.name}`} review={featured} flip={vary(url, 2, 'hero') === 1} track="service-town-hero" size="xl" />}
+    : <Hero look={f.hero} tk={(['dash', 'band', 'lined'] as const)[vary(url, 3, 'tk')]} title={h1} lede={keepPhone(d?.answer ?? proofLede)} crumbs={crumbs} photos={heroPhotos} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}&area=${t.slug}`} facts={facts} factsTitle={`${s.name} in ${t.name}`} review={featured} flip={vary(url, 2, 'hero') === 1} track="service-town-hero" size="xl" />}
   <TrustRow tone={f.trust} />
 
   <section class="section">

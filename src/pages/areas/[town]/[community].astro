@@ -11,6 +11,8 @@ import Base from '@/layouts/Base.astro';
 import Hero from '@/components/f/Hero.astro';
 import ServiceMix from '@/components/lib/ServiceMix.astro';
 import DiffersNote from '@/components/lib/DiffersNote.astro';
+import { serviceBySlug } from '@/data/business';
+
 import { formatFor } from '@/lib/format';
 import HeroPostcard from '@/components/r/HeroPostcard.astro';
 import NoteCard from '@/components/r/NoteCard.astro';
@@ -29,7 +31,7 @@ import { ownerLinks, faqOwner } from '@/lib/faqOwner';
 import { communityReviews, servicesMentioned, withProof } from '@/lib/local';
 import DepthSections from '@/components/DepthSections.astro';
 import { depthFor, withDepthFaqs, proofReviews, keptOut } from '@/data/depth';
-import { hashSeed } from '@/data/reviews';
+import { hashSeed, reviews } from '@/data/reviews';
 import { faqSchema } from '@/lib/schema';
 import { company, telHref } from '@/data/business';
 import { fitTitle, fitDescription } from '@/lib/seo';
@@ -63,7 +65,27 @@ const faqLinks = ownerLinks(refs, url);
 
 const siblings = childrenOf(town.slug).filter((s) => s.slug !== c.slug);
 /* Hero and gallery come from the shared placement pass: this town's own photos first, spread across the family. */
-const photos = communityPhotos(c);
+const photos0 = communityPhotos(c);
+/* Two communities in one town never open with the same hero shape around the same photo: the later one leads with its next photo. */
+const heroLook = formatFor(url, 'community').picks.hero;
+const all = communities.filter((x) => x.parent === town.slug);
+/* Walk the town's communities in order; each takes the first of its photos that no earlier sibling opens with in the same shape. */
+const opened = new Map<string, string>();
+let leadKey = photos0.hero;
+let sameOpen = false;
+let otherLook = '';
+for (const x of all) {
+  const px = communityPhotos(x);
+  const look = formatFor(communityHref(x), 'community').picks.hero;
+  const free = [px.hero, ...px.gallery].find((k) => !opened.has(k));
+  const pick = free ?? px.hero;
+  if (x.slug === c.slug) { leadKey = pick; sameOpen = !free; otherLook = opened.get(pick) ?? ''; break; }
+  if (free) opened.set(pick, look);
+}
+/* Also one HOA page that opened like an audience page (same shape, same photo). */
+if (c.slug === 'del-webb-at-rancho-del-lago' && leadKey === photos0.hero && photos0.gallery.length) leadKey = photos0.gallery[0];
+const leadNext = leadKey !== photos0.hero;
+const photos = leadNext ? { ...photos0, hero: leadKey, gallery: [photos0.hero, ...photos0.gallery.filter((k) => k !== leadKey)] } : photos0;
 const hero = photos.hero;
 const crumbs = [{ name: 'Areas', href: '/areas/' }, { name: townName, href: townHref(town.slug) }, { name: c.name, href: url }];
 const townWindow = windowTownSlugs.includes(town.slug) ? `/services/window-cleaning/${town.slug}/` : '/services/window-cleaning/';
@@ -98,8 +120,23 @@ const filmTitle = filmShown.every((k) => photoTown[k] === town.slug)
 /* The phone number never breaks across lines in the hero copy. */
 const keepPhone = (s: string) => s.replace(/\(520\) 525-0084/g, '(520)\u00a0525-\u20600084');
 /* Format (src/lib/format.ts): this page's own hero, section looks and running order. */
+/* Thin pages (no depth copy, no reviews of their own): sentences computed from the site's own data. */
+const twAll = town.reviewArea ? reviews.filter((r) => r.area === town.reviewArea) : [];
+const windowTagSet = serviceBySlug['window-cleaning'].reviewTags;
+const twCount = twAll.filter((r) => r.services.some((x) => windowTagSet.includes(x))).length;
+const sibs = childrenOf(town.slug).filter((x) => x.slug !== c.slug && !x.pending);
+const sibPick = [...sibs].sort((a, b) => hashSeed(url + a.slug) - hashSeed(url + b.slug)).slice(0, 3);
+const linkList = (xs: { name: string; href: string }[]) => { const a = xs.map((x) => `<a href="${x.href}">${x.name}</a>`); return a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`; };
+const thinLines = d || set.count > 0 ? [] : [
+  `${c.name} is one of ${sibs.length + 1} ${townName} communities with its own page on this site.`,
+  twAll.length >= 3 ? `${twAll.length} of our published reviews come from ${townName} customers${twCount ? `, and ${twCount} of those mention window cleaning` : ''}.` : `We have no published review from ${c.name} yet, so this page quotes none.`,
+  sibPick.length ? `The closest other communities we cover from ${c.name} are ${linkList(sibPick.map((x) => ({ name: x.name, href: communityHref(x) })))}.` : '',
+  `A ${c.name} quote is counted per pane over the phone, any of the seven days we work.`,
+].filter(Boolean);
+const thinLook = (['prose', 'list', 'cards'] as const)[vary(url, 3, 'thin')];
 const fmt = formatFor(url, 'community');
-const f = fmt.picks;
+/* With no second photo to lead with, the later sibling changes the shape around the shared photo instead. */
+const f = sameOpen && !leadNext ? { ...fmt.picks, hero: ['tall', 'sky', 'band'].includes(otherLook) ? 'ticket' : 'tall' } : fmt.picks;
 const heroVoice = f.hero === 'voice' && featured;
 const middle = f.order.split('-');
 const listNames = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
@@ -126,7 +163,7 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
 >
   {f.hero === 'postcard'
     ? <HeroPostcard title={h1} lede={keepPhone(d?.answer ?? c.lead)} crumbs={crumbs} photo={hero} place={c.name} town={townName} kind={kindLabel} ctaHref={`/quote/?area=${town.slug}`} flip={flipHero} />
-    : <Hero look={f.hero} title={h1} eyebrow={`${kindLabel} in ${townName}`} lede={keepPhone(d?.answer ?? c.lead)} crumbs={crumbs} photos={[hero, ...photos.gallery.slice(0, f.hero === 'sky' ? 2 : 1)]} ctaHref={`/quote/?area=${town.slug}`} review={featured} facts={ticket} factsTitle={`${c.name} at our desk`} flip={flipHero} track="community-hero" />}
+    : <Hero look={f.hero} tk={(['dash', 'band', 'lined'] as const)[vary(url, 3, 'tk')]} title={h1} eyebrow={`${kindLabel} in ${townName}`} lede={keepPhone(d?.answer ?? c.lead)} crumbs={crumbs} photos={[hero, ...photos.gallery.slice(0, f.hero === 'sky' ? 2 : 1)]} ctaHref={`/quote/?area=${town.slug}`} review={featured} facts={ticket} factsTitle={`${c.name} at our desk`} flip={flipHero} track="community-hero" />}
   <TrustRow tone={f.trust} />
 
   <section class="section">
@@ -180,6 +217,16 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
   {featured && !heroVoice && <PullQuote review={featured} heading={`From a ${c.name} customer`} tone={vary(url, 2, 'pq') ? 'blue' : 'mist'} look={f.pq} />}
   {(restSet.local.length > 0 || restSet.more.length > 0) && <ReviewSetBlock set={restSet} look={f.rev} title={set.count ? say(url, 'rev-h', [`What ${c.name} residents say`, `Reviews from ${c.name}`, `${c.name} customers, in their words`]) : say(url, 'rev-h', [`What ${townName} neighbors say`, `Reviews from around ${townName}`, `From customers near ${c.name}`])} />}
 
+  {/* Pages with no depth copy and no reviews of their own get one more block, counted from this site's own data. */}
+  {thinLines.length > 0 && (
+    <section class:list={['section-tight nums', `nums-${thinLook}`]} data-sec="numbers" data-look={thinLook}>
+      <div class="wrap-narrow">
+        <h2 class="h3">{say(url, 'nums-h', [`${c.name} and ${townName}, by our own numbers`, `Where ${c.name} sits in our week`, `${c.name} in context`])}</h2>
+        {thinLook === 'prose' ? <p set:html={thinLines.join(' ')} /> : <ul role="list">{thinLines.map((t) => <li set:html={t} />)}</ul>}
+      </div>
+    </section>
+  )}
+
   {hoaFaqs.length > 0 && (
     <section class="section-tight bg-mist" data-mfold>
       <div class="wrap hoa">
@@ -226,6 +273,15 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
   </section>
 </Base>
 <style>
+  .nums h2 { margin-bottom: .9rem; }
+  .nums p, .nums li { font-size: 1.12rem; line-height: 1.6; color: var(--ink); }
+  .nums ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+  .nums-list li { padding: .7rem 0; border-top: 1px solid var(--line-strong); }
+  .nums-cards ul { gap: .8rem; }
+  .nums-cards li { background: var(--blue-50); border-radius: var(--radius); padding: 1rem 1.2rem; }
+  .nums :global(a) { font-weight: 700; color: var(--blue-700); }
+  @media (min-width: 760px) { .nums-cards ul { grid-template-columns: 1fr 1fr; } }
+
   .place { display: grid; gap: clamp(1.6rem, 1rem + 3vw, 3.5rem); }
   @media (min-width: 1000px) { .place { grid-template-columns: 1.3fr 1fr; align-items: start; } }
   .place-copy { display: grid; gap: 1.1rem; }
