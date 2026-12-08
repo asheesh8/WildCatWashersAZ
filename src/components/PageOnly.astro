@@ -9,13 +9,24 @@ const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.ur
 const e = (copy as Record<string, Entry>)[path];
 const show = e && !e.needs_signoff && e.paragraphs?.length > 0;
 const curly = (t: string) => t.replace(/(\w)'(\w|\s|$)/g, '$1’$2');
+const fold = !!e && e.paragraphs?.length >= 3;
 const look = (['rule', 'card', 'split', 'band', 'lead', 'cols'] as const)[vary(path, 6, 'pageonly')];
 ---
 {show && (
   <section class:list={['section-tight po-sec', look === 'band' && 'bg-mist']} data-sec="page-only" data-look={look}>
     <div class:list={['wrap po', `po-${look}`]}>
       <h2 class="h3">{curly(e.heading)}</h2>
-      <div class="po-body">{e.paragraphs.map((p) => <p>{curly(p)}</p>)}</div>
+      <div class="po-body">
+        {e.paragraphs.slice(0, fold ? 1 : undefined).map((p) => <p>{curly(p)}</p>)}
+        {/* Phones: the first paragraph shows and the rest opens with one tap. Desktop shows it all. */}
+        {fold && (
+          <details class="po-more" open>
+            <summary><span>Keep reading</span><span class="po-plus" aria-hidden="true"></span></summary>
+            {e.paragraphs.slice(1).map((p) => <p>{curly(p)}</p>)}
+          </details>
+        )}
+      </div>
+      {fold && <script is:inline>if (matchMedia('(max-width: 759px)').matches) document.querySelectorAll('.po-more').forEach(function (d) { d.open = false; });</script>}
     </div>
   </section>
 )}
@@ -36,5 +47,16 @@ const look = (['rule', 'card', 'split', 'band', 'lead', 'cols'] as const)[vary(p
   @media (min-width: 900px) {
     .po-cols h2 { max-width: none; border-bottom: 2px solid var(--navy); padding-bottom: .7rem; }
     .po-cols .po-body { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2.5rem; }
+  }
+  .po-more > p + p { margin-top: .9rem; }
+  .po-more summary { display: none; }
+  @media (max-width: 759px) {
+    .po-more[open] > summary + p { margin-top: 0; }
+    .po-more summary { display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 48px; cursor: pointer; font-weight: 700; color: var(--navy); list-style: none; border-top: 1px solid var(--line); }
+    .po-more summary::-webkit-details-marker { display: none; }
+    .po-more[open] summary { display: none; }
+    .po-plus { position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--blue-50); }
+    .po-plus::before, .po-plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 2.5px; border-radius: 2px; background: var(--navy); translate: -50% -50%; }
+    .po-plus::after { rotate: 90deg; }
   }
 </style>
