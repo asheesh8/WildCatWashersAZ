@@ -1,10 +1,45 @@
 ---
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
+import StepsRail from '@/components/r/StepsRail.astro';
+import Icon from '@/components/Icon.astro';
 import { offers } from '@/data/business';
 import { h1For } from '@/data/plan';
 const crumbs = [{ name: 'Refer a neighbor', href: '/referrals/' }];
+/* The program's own terms (business.ts offers.referral), set out as the order things happen in. */
+const steps = [
+  'Tell a friend or neighbor about us and send them your referral text or email link.',
+  'They book their first service. The link has to reach them before that visit; it can’t be applied afterwards.',
+  'They get $25 off that first service, and you get $50 off your next one.',
+];
 ---
-<Base title="Refer a Neighbor: Give $25, Get $50 | Wildcat Washers" description="Refer a friend or neighbor to Wildcat Washers. They get $25 off their first service and you get $50 off your next one." breadcrumbs={crumbs}>
+<Base title="Refer a Neighbor: Give $25, Get $50 | Wildcat Washers" description="Refer a friend or neighbor to Wildcat Washers. They get $25 off their first service and you get $50 off your next one." breadcrumbs={crumbs} format="CORE-13">
   <PageHero eyebrow="Referral program" title={h1For('/referrals/', 'Refer a Neighbor')} lede={`${offers.referral.headline}. ${offers.referral.body}`} crumbs={crumbs} image="clean-patio-sliders" />
+  <section class="section-tight">
+    <div class="wrap split">
+      <div class="tile is-you"><p class="who">You get</p><p class="amt">$50</p><p class="what">off your next service</p></div>
+      <div class="tile"><p class="who">Your neighbor gets</p><p class="amt">$25</p><p class="what">off their first service</p></div>
+    </div>
+  </section>
+  <StepsRail title="How a referral works" steps={steps} tone="mist" />
+  <section class="section-tight">
+    <div class="wrap">
+      <h2 class="h3" style="margin-bottom:1rem">While you’re here</h2>
+      <ul class="chips" role="list">
+        <li><a href="/wildcat-club/"><Icon name="arrow" size={18} />The Wildcat Club</a></li>
+        <li><a href="/guarantee/"><Icon name="arrow" size={18} />Our guarantees</a></li>
+        <li><a href="/reviews/"><Icon name="arrow" size={18} />What neighbors say</a></li>
+      </ul>
+    </div>
+  </section>
 </Base>
+<style>
+  .split { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); max-width: 56rem; }
+  .tile { border-radius: var(--radius-lg); padding: clamp(1.4rem, 1rem + 2vw, 2.4rem); background: var(--blue-50); display: grid; gap: .2rem; }
+  .tile.is-you { background: var(--navy); color: #fff; }
+  .who { font-weight: 800; font-size: 1.1rem; }
+  .amt { font-family: var(--font-display); font-weight: 900; font-size: clamp(3.4rem, 2.4rem + 5vw, 6rem); line-height: .95; color: var(--navy); font-variation-settings: 'wdth' 112; }
+  .is-you .amt { color: var(--blue); }
+  .what { font-size: 1.15rem; }
+  @media (max-width: 599px) { .split { grid-template-columns: 1fr 1fr; gap: .6rem; } .tile { padding: 1rem; } .who, .what { font-size: 1rem; } }
+</style>
