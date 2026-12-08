@@ -1,0 +1,26 @@
+---
+/**
+ * Two real photos side by side with labels: two views of one job, a detail and the whole, or before and after
+ * when both photos really exist. Never pair a stock and a job photo as before/after.
+ * variant: even (equal halves) · lead (big left, small right) · stacked (one over the other, phone-first)
+ */
+import LxSection from './LxSection.astro';
+import Photo from '../r/Photo.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { a: { k: string; label: string }; b: { k: string; label: string }; note?: string; variant?: 'even' | 'lead' | 'stacked' }
+const { a, b, note, variant = 'even', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  <div class:list={['pp', `pp-${variant}`]}>
+    {[a, b].map((p) => <div class="pp-item"><Photo k={p.k} ratio={variant === 'lead' ? undefined : 4 / 3} shapes={[4 / 5, 1, 4 / 3]} sizes="(min-width: 900px) 50vw, 100vw" /><p class="pp-label">{p.label}</p></div>)}
+  </div>
+  {note && <p class="pp-note">{note}</p>}
+</LxSection>
+<style>
+  .pp { display: grid; gap: 1rem; }
+  @media (min-width: 700px) { .pp-even { grid-template-columns: 1fr 1fr; } .pp-lead { grid-template-columns: 1.6fr 1fr; align-items: end; } }
+  .pp-stacked { max-width: 760px; }
+  .pp-item { display: grid; gap: .5rem; }
+  .pp-label { font-weight: 800; color: var(--navy); font-size: 1.05rem; }
+  .pp-note { margin-top: 1rem; font-size: 1.08rem; color: var(--ink-2); max-width: 70ch; }
+</style>

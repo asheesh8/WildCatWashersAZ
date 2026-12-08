@@ -1,0 +1,42 @@
+---
+/**
+ * One line that points to the page that owns shared copy (crew and founders, how we price, when you pay,
+ * the guarantee), instead of reprinting that block word for word on every leaf page. Every shared sentence
+ * removed raises the page's unique-text share; the reader still gets there in one tap.
+ * variant: line (one sentence of links) · chips (small link pills) · rule (a ruled strip with a label)
+ */
+import LxSection from './LxSection.astro';
+import type { Shell } from './shell';
+type Topic = 'crew' | 'pricing' | 'pay' | 'guarantee' | 'process' | 'club' | 'reviews';
+const T: Record<Topic, { label: string; href: string }> = {
+  crew: { label: 'who we are', href: '/about/' },
+  pricing: { label: 'how we quote', href: '/how-it-works/' },
+  pay: { label: 'when you pay', href: '/how-it-works/' },
+  guarantee: { label: 'the 14-Day Spotless Guarantee', href: '/guarantee/' },
+  process: { label: 'how a visit works', href: '/how-it-works/' },
+  club: { label: 'the Wildcat Club', href: '/wildcat-club/' },
+  reviews: { label: 'all our reviews', href: '/reviews/' },
+};
+export interface Props extends Shell { topics?: Topic[]; lead?: string; variant?: 'line' | 'chips' | 'rule' }
+const { topics = ['crew', 'pricing', 'guarantee'], lead = 'More about us:', variant = 'line', pad = 'tight', ...shell } = Astro.props;
+const items = topics.map((k) => T[k]).filter((x, i, a) => a.findIndex((y) => y.label === x.label) === i);
+---
+<LxSection {...shell} pad={pad} label={shell.title ? undefined : 'More about Wildcat Washers'}>
+  {variant === 'chips' ? (
+    <p class="sa-chips"><span>{lead}</span>{items.map((x) => <a href={x.href}>{x.label[0].toUpperCase() + x.label.slice(1)}</a>)}</p>
+  ) : variant === 'rule' ? (
+    <p class="sa-rule"><strong>{lead}</strong> {items.map((x, i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={x.href}>{x.label[0].toUpperCase() + x.label.slice(1)}</a></>)}</p>
+  ) : (
+    <p class="sa-line">{lead} {items.map((x, i) => <>{i > 0 && (i === items.length - 1 ? ' and ' : ', ')}<a href={x.href}>{x.label}</a></>)}.</p>
+  )}
+</LxSection>
+<style>
+  .sa-line { font-size: 1.08rem; color: var(--ink-2); margin: 0; max-width: 70ch; }
+  .sa-line a, .sa-rule a { color: var(--blue-700); font-weight: 700; }
+  .sa-chips { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0; }
+  .sa-chips span { font-weight: 800; color: var(--navy); margin-right: .2rem; }
+  .sa-chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: var(--radius-pill); border: 1.5px solid var(--blue-200); background: #fff; color: var(--navy); font-weight: 700; text-decoration: none; }
+  .sa-chips a:hover { border-color: var(--blue); }
+  .sa-rule { margin: 0; border-block: 1px solid var(--line); padding: .9rem 0; font-size: 1.04rem; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: .2rem .4rem; align-items: center; }
+  .sa-rule strong { color: var(--navy); margin-right: .4rem; }
+</style>

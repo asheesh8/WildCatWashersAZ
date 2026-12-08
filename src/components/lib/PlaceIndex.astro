@@ -1,0 +1,43 @@
+---
+/**
+ * The named neighborhoods, HOAs or sections inside a place, each with what we know about it.
+ * Items {name, body?, href?}. A name with an href links to its own page.
+ * variant: columns (2–3 columns of name + note) · chips (names only, wrap) · ruled (ledger rows) · cards
+ */
+import LxSection from './LxSection.astro';
+import DepthText from '../DepthText.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { items: { name: string; body?: string; href?: string }[]; variant?: 'columns' | 'chips' | 'ruled' | 'cards' }
+const { items, variant = 'columns', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  {variant === 'chips' ? (
+    <ul class="pi-chips" role="list">{items.map((p) => <li>{p.href ? <a href={p.href}>{p.name}</a> : <span>{p.name}</span>}</li>)}</ul>
+  ) : (
+    <dl class:list={['pi', `pi-${variant}`]}>
+      {items.map((p) => (
+        <div>
+          <dt>{p.href ? <a href={p.href}>{p.name}</a> : p.name}</dt>
+          {p.body && <dd><DepthText text={p.body} /></dd>}
+        </div>
+      ))}
+    </dl>
+  )}
+</LxSection>
+<style>
+  .pi { margin: 0; display: grid; gap: 1.1rem 2rem; }
+  dt { font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; color: var(--navy); line-height: 1.25; }
+  dt a { color: inherit; text-decoration-color: var(--blue); }
+  dd { margin: .25rem 0 0; color: var(--ink-2); font-size: 1.05rem; line-height: 1.5; }
+  .pi-columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .pi-columns > div { border-top: 3px solid var(--blue); padding-top: .8rem; }
+  .pi-ruled { gap: 0; border-top: 2px solid var(--navy); }
+  .pi-ruled > div { display: grid; gap: .2rem 2rem; padding: 1rem 0; border-bottom: 1px solid var(--line-strong); }
+  @media (min-width: 760px) { .pi-ruled > div { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); } .pi-ruled dd { margin: 0; } }
+  .pi-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+  .pi-cards > div { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; box-shadow: var(--shadow-xs); }
+  .pi-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .55rem; }
+  .pi-chips li > * { display: inline-block; padding: .55rem 1.05rem; border-radius: var(--radius-pill); background: #fff; border: 1px solid var(--blue-200); font-weight: 700; color: var(--navy); font-size: 1.04rem; text-decoration: none; }
+  .pi-chips a:hover { background: var(--blue-50); }
+  @media (max-width: 640px) { .pi-cards { gap: .6rem; } .pi-cards > div { padding: .85rem 1rem; } .pi-columns { gap: .9rem; } }
+</style>

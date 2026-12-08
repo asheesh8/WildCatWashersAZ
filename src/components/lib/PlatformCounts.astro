@@ -1,0 +1,42 @@
+---
+/**
+ * Where the reviews live, with counts from business.ts (proof.platforms, "as of" date shown).
+ * variant: bars (proportional bars) · tiles (number tiles) · line (one sentence)
+ */
+import LxSection from './LxSection.astro';
+import { proof } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell { variant?: 'bars' | 'tiles' | 'line' }
+const { variant = 'bars', ...shell } = Astro.props;
+const top = Math.max(...proof.platforms.map((p) => p.count));
+---
+<LxSection {...shell}>
+  {variant === 'line' ? (
+    <p class="pc-line">{proof.platforms.map((p, i) => <>{i > 0 && (i === proof.platforms.length - 1 ? ' and ' : ', ')}<strong>{p.count} on {p.name}</strong></>)}, as of {proof.asOf}. {proof.recordClaim}.</p>
+  ) : (
+    <figure class="pcf">
+      <ul class:list={['pc', `pc-${variant}`]} role="list">{proof.platforms.map((p) => (
+        <li style={`--w:${Math.round((p.count / top) * 100)}%`}><span class="pc-name">{p.name}</span>{variant === 'bars' && <span class="pc-bar" aria-hidden="true"><span></span></span>}<span class="pc-n">{p.count}</span><span class="pc-note">{p.note}</span></li>
+      ))}</ul>
+      <figcaption>Review counts as of {proof.asOf}.</figcaption>
+    </figure>
+  )}
+</LxSection>
+<style>
+  .pcf { margin: 0; display: grid; gap: .8rem; }
+  .pc { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+  .pc-name { font-weight: 800; color: var(--navy); font-size: 1.08rem; }
+  .pc-n { font-family: var(--font-display); font-weight: 850; color: var(--navy); font-size: 1.4rem; }
+  .pc-note { color: var(--ink-3); font-size: .98rem; }
+  .pc-bars li { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 3.4rem; gap: .2rem 1rem; align-items: center; }
+  .pc-bars .pc-note { grid-column: 2 / -1; }
+  .pc-bar { height: 16px; border-radius: 99px; background: var(--blue-50); overflow: hidden; }
+  .pc-bar span { display: block; height: 100%; width: var(--w); background: var(--blue); border-radius: inherit; }
+  .pc-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; }
+  .pc-tiles li { display: grid; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .pc-tiles .pc-n { font-size: var(--step-3); line-height: 1; order: -1; }
+  figcaption { color: var(--ink-3); font-size: .95rem; }
+  .pc-line { font-size: 1.1rem; color: var(--ink-2); max-width: 72ch; }
+  .pc-line strong { color: var(--navy); }
+  @media (max-width: 640px) { .pc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .pc-bars li { grid-template-columns: 6rem minmax(0, 1fr) 2.8rem; gap: .2rem .6rem; } }
+</style>

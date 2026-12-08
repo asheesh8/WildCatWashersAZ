@@ -1,0 +1,52 @@
+---
+/**
+ * The Wildcat Club from business.ts (three cleanings a year, 10% off added services, one-time always available).
+ * variant: panel (heading + three points + link) · compact (one boxed paragraph) · compare (one-time vs Club, two columns)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import { club } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell { href?: string; variant?: 'panel' | 'compact' | 'compare' }
+const { href = '/wildcat-club/', variant = 'panel', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  {variant === 'compact' ? (
+    <div class="cb-c"><p><strong>{club.name}:</strong> {club.lede} {club.oneTime}</p><a href={href}>How the Club works</a></div>
+  ) : variant === 'compare' ? (
+    <div class="cb-v">
+      <div><h3>One-time clean</h3><ul role="list"><li>Book whenever you like</li><li>Same 5-in-1 clean and guarantees</li><li>Nothing to sign up for</li></ul></div>
+      <div class="is-club"><h3>{club.name}</h3><ul role="list">{club.points.map((p) => <li><strong>{p.title}.</strong> {p.body}</li>)}</ul><a href={href}>How the Club works</a></div>
+    </div>
+  ) : (
+    <div class="cb-p">
+      <div class="cb-h"><p class="cb-k">{club.name}</p><h3>{club.visits}, scheduled for you</h3><p>{club.lede}</p></div>
+      <ul role="list">{club.points.map((p) => <li><LxIcon name="check" size={22} /><span><strong>{p.title}</strong>{p.body}</span></li>)}</ul>
+      <p class="cb-f">{club.oneTime} <a href={href}>How the Club works</a></p>
+    </div>
+  )}
+</LxSection>
+<style>
+  a { font-weight: 800; color: var(--blue-700); }
+  h3 { font-family: var(--font-display); font-weight: 850; color: var(--navy); font-size: var(--step-2); line-height: 1.1; }
+  .cb-p { display: grid; gap: 1.3rem; background: var(--blue-50); border-radius: var(--radius-lg); padding: clamp(1.3rem, 1rem + 2vw, 2.6rem); }
+  .cb-k { font-weight: 850; text-transform: uppercase; letter-spacing: .07em; font-size: .95rem; color: var(--blue-700); }
+  .cb-h { display: grid; gap: .5rem; }
+  .cb-h p:last-child { font-size: 1.12rem; color: var(--ink-2); max-width: 60ch; }
+  .cb-p ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .cb-p li { display: flex; gap: .7rem; }
+  .cb-p li :global(svg) { flex: none; color: var(--blue-700); margin-top: .15rem; }
+  .cb-p li strong { display: block; color: var(--navy); font-size: 1.1rem; }
+  .cb-p li span { color: var(--ink-2); font-size: 1.04rem; line-height: 1.5; }
+  .cb-f { color: var(--ink-2); font-size: 1.04rem; }
+  .cb-c { border-left: 5px solid var(--blue); padding: .4rem 0 .4rem 1.2rem; display: grid; gap: .4rem; }
+  .cb-c p { font-size: 1.1rem; color: var(--ink); max-width: 70ch; }
+  .cb-c strong { color: var(--navy); }
+  .cb-v { display: grid; gap: 1rem; }
+  @media (min-width: 800px) { .cb-v { grid-template-columns: 1fr 1.3fr; } }
+  .cb-v > div { border-radius: var(--radius-lg); padding: 1.4rem; display: grid; gap: .8rem; align-content: start; background: #fff; border: 1px solid var(--line); }
+  .cb-v .is-club { background: var(--blue-50); border: 2px solid var(--blue); }
+  .cb-v h3 { font-size: 1.4rem; }
+  .cb-v ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; color: var(--ink-2); font-size: 1.05rem; }
+  .cb-v li strong { color: var(--navy); }
+</style>

@@ -1,0 +1,55 @@
+---
+/**
+ * Awards from business.ts with their real wording ("Winner", not "Favorite"). Pass `ids` to choose and order.
+ * variant: row (badge strip) · list (ruled list with issuer + year + note) · feature (one award large, the rest small)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import { awards } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell { ids?: string[]; notes?: boolean; variant?: 'row' | 'list' | 'feature' }
+const { ids, notes = true, variant = 'row', ...shell } = Astro.props;
+const list = ids ? ids.map((id) => awards.find((a) => a.id === id)).filter(Boolean) as (typeof awards)[number][] : [...awards];
+const [lead, ...rest] = list;
+---
+<LxSection {...shell}>
+  {variant === 'feature' && lead ? (
+    <div class="as-f">
+      <div class="as-lead"><span class="as-yr">{lead.year ?? ''}</span><LxIcon name="award" size={40} /><h3>{lead.title}</h3><p>{lead.detail}</p><p class="as-iss">{lead.issuer}</p>{notes && lead.note && <p class="as-note">{lead.note}</p>}</div>
+      <ul class="as-rest" role="list">{rest.map((a) => <li>{a.badge ? <img src={a.badge} alt="" width="56" height="56" loading="lazy" /> : <LxIcon name="award" size={28} />}<span><strong>{a.title}</strong> {a.issuer}{a.year ? `, ${a.year}` : ''}</span></li>)}</ul>
+    </div>
+  ) : (
+    <ul class:list={['as', `as-${variant}`]} role="list">
+      {list.map((a) => (
+        <li>
+          {a.badge ? <img src={a.badge} alt="" width="64" height="64" loading="lazy" /> : <span class="as-ph"><LxIcon name="award" size={30} /></span>}
+          <div><strong>{a.title}</strong><span>{a.detail}</span><span class="as-iss">{a.issuer}{a.year ? ` · ${a.year}` : ''}</span>{variant === 'list' && notes && a.note && <span class="as-note">{a.note}</span>}</div>
+        </li>
+      ))}
+    </ul>
+  )}
+</LxSection>
+<style>
+  ul { list-style: none; margin: 0; padding: 0; }
+  img { object-fit: contain; flex: none; }
+  strong { display: block; font-weight: 850; color: var(--navy); font-size: 1.08rem; line-height: 1.25; }
+  .as-iss { color: var(--ink-3); font-size: .98rem; }
+  .as-note { display: block; color: var(--ink-2); font-size: 1rem; margin-top: .3rem; }
+  .as-ph { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--blue-100); color: var(--navy); }
+  .as li > div { display: grid; gap: .1rem; }
+  .as-row { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+  .as-row li { display: flex; gap: .8rem; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; }
+  .as-row li > div > span:not(.as-iss) { font-size: .98rem; color: var(--ink-2); }
+  .as-list { border-top: 2px solid var(--navy); }
+  .as-list li { display: flex; gap: 1.1rem; align-items: flex-start; padding: 1.1rem 0; border-bottom: 1px solid var(--line-strong); }
+  .as-f { display: grid; gap: 1.2rem; }
+  @media (min-width: 900px) { .as-f { grid-template-columns: 1.1fr 1fr; align-items: center; gap: 2.5rem; } }
+  .as-lead { position: relative; background: var(--blue-50); border: 2px solid var(--blue); border-radius: var(--radius-lg); padding: 1.8rem; display: grid; gap: .5rem; color: var(--navy); }
+  .as-lead h3 { font-family: var(--font-display); font-weight: 850; font-size: var(--step-2); line-height: 1.05; }
+  .as-lead p { font-size: 1.1rem; color: var(--ink-2); }
+  .as-yr { position: absolute; top: 1.2rem; right: 1.4rem; font-family: var(--font-display); font-weight: 850; font-size: 2.4rem; color: var(--blue-700); }
+  .as-rest { display: grid; gap: .7rem; }
+  .as-rest li { display: flex; gap: .8rem; align-items: center; font-size: 1.04rem; color: var(--ink-2); }
+  .as-rest strong { display: inline; }
+  @media (max-width: 640px) { .as-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .as-row li { flex-direction: column; align-items: flex-start; padding: .8rem; } .as-row img, .as-ph { width: 48px; height: 48px; } }
+</style>

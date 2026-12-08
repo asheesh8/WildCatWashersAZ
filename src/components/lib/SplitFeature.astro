@@ -1,0 +1,37 @@
+---
+/**
+ * Free-form text beside a real photo. Content goes in the slot (any markup), so design controls the words.
+ * variant: left (photo left) · right (photo right) · overlap (photo bleeds behind a white text card on desktop)
+ */
+import LxSection from './LxSection.astro';
+import Photo from '../r/Photo.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { k: string; heading?: string; kicker?: string; variant?: 'left' | 'right' | 'overlap' }
+const { k, heading, kicker, variant = 'left', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  <div class:list={['sf', `sf-${variant}`]}>
+    <Photo k={k} shapes={[4 / 5, 1, 4 / 3, 3 / 2]} sizes="(min-width: 1000px) 50vw, 100vw" />
+    <div class="sf-txt">
+      {kicker && <p class="sf-k">{kicker}</p>}
+      {heading && <h3 class="sf-h">{heading}</h3>}
+      <div class="sf-slot"><slot /></div>
+    </div>
+  </div>
+</LxSection>
+<style>
+  .sf { display: grid; gap: 1.5rem; align-items: center; }
+  .sf > :global(.ph) { width: 100%; min-width: 0; }
+  .sf-txt { display: grid; gap: .8rem; }
+  .sf-k { font-weight: 800; text-transform: uppercase; letter-spacing: .07em; font-size: .95rem; color: var(--blue-700); }
+  .sf-h { font-family: var(--font-display); font-weight: 850; font-size: var(--step-3); color: var(--navy); line-height: 1.05; }
+  .sf-slot { display: grid; gap: .8rem; font-size: 1.1rem; color: var(--ink-2); line-height: 1.6; }
+  .sf-slot :global(a) { font-weight: 700; color: var(--blue-700); }
+  @media (min-width: 900px) {
+    .sf-left, .sf-right { grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+    .sf-right > :global(.ph) { order: 2; }
+    .sf-overlap { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .sf-overlap > :global(.ph) { grid-column: 1 / 9; grid-row: 1; }
+    .sf-overlap .sf-txt { grid-column: 7 / 13; grid-row: 1; background: #fff; border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-lg); z-index: 1; }
+  }
+</style>

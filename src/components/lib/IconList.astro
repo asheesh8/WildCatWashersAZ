@@ -1,0 +1,35 @@
+---
+/**
+ * Generic points with icons (any LxIcon name). For "why it matters", "what you get", feature lists.
+ * variant: grid2 · grid3 (icon cards in 2 or 3 columns) · list (icon rows, no cards) · plain (no icons, bold lead-ins)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import DepthText from '../DepthText.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { items: { title: string; body: string; icon?: string }[]; variant?: 'grid2' | 'grid3' | 'list' | 'plain' }
+const { items, variant = 'grid3', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  <ul class:list={['ix', `ix-${variant}`]} role="list">{items.map((it) => (
+    <li>{variant !== 'plain' && <span class="ix-ic"><LxIcon name={it.icon ?? 'sparkle'} size={24} /></span>}<div><h3>{it.title}</h3><p><DepthText text={it.body} /></p></div></li>
+  ))}</ul>
+</LxSection>
+<style>
+  .ix { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem 2rem; }
+  h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.22rem; color: var(--navy); line-height: 1.2; }
+  p { margin-top: .3rem; color: var(--ink-2); font-size: 1.05rem; line-height: 1.55; }
+  p :global(a) { font-weight: 700; color: var(--blue-700); }
+  .ix-ic { flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--blue-100); color: var(--navy); display: grid; place-items: center; }
+  .ix-grid2, .ix-grid3 { gap: 1rem; }
+  .ix-grid2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .ix-grid3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .ix-grid2 li, .ix-grid3 li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem; display: grid; gap: .8rem; align-content: start; box-shadow: var(--shadow-xs); }
+  .ix-list li { display: flex; gap: 1rem; align-items: flex-start; }
+  .ix-list .ix-ic { border-radius: 50%; }
+  .ix-plain { gap: 1.1rem; }
+  .ix-plain h3 { display: inline; font-size: 1.12rem; font-family: var(--font-body); }
+  .ix-plain h3::after { content: ' '; }
+  .ix-plain p { display: inline; }
+  @media (max-width: 640px) { .ix-grid3 li, .ix-grid2 li { grid-template-columns: auto minmax(0, 1fr); display: grid; gap: .8rem; padding: 1rem; } }
+</style>

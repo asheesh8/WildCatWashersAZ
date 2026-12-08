@@ -1,0 +1,97 @@
+---
+/** Component library catalog, batch 3: first screens and unique-text blocks (dev only: noindex, out of the sitemap). All copy here is real page data. */
+import Base from '@/layouts/Base.astro';
+import AnswerHero from '@/components/lib/AnswerHero.astro';
+import PlaceHero from '@/components/lib/PlaceHero.astro';
+import ReviewDigest from '@/components/lib/ReviewDigest.astro';
+import ServiceTownNotes from '@/components/lib/ServiceTownNotes.astro';
+import PlaceDigest from '@/components/lib/PlaceDigest.astro';
+import SeeAlsoLine from '@/components/lib/SeeAlsoLine.astro';
+import { guidePages } from '@/data/guides';
+import { communities, communityBySlug } from '@/data/areas';
+import { placeHeadline } from '@/components/lib/headlines';
+import { hashSeed } from '@/data/reviews';
+const g = (slug: string) => guidePages.find((p) => p.url === `/guides/${slug}/`)!;
+const toc = (p: ReturnType<typeof g>) => p.g.sections.map((s, i) => ({ label: s.h, href: `#s${i + 1}` }));
+const a1 = g('do-windows-get-dirtier-near-open-desert');
+const a2 = g('can-i-clean-my-own-windows');
+const a3 = g('hard-water-and-your-windows');
+const a4 = g('does-cleaning-void-solar-warranty');
+const a5 = g('how-much-does-pressure-washing-cost-tucson');
+const a6 = g('pet-nose-prints-on-sliding-glass-doors');
+const meta = 'Answered by the Wildcat Washers crew · Updated December 2026';
+const C = (s: string) => communityBySlug[s];
+const heads = communities.map((c) => ({ c, h: placeHeadline(c) }));
+---
+<Base title="Component library 3" description="Internal component catalog." noindex hideCta>
+  <div class="cat-intro wrap"><h1 class="h2">Component library · batch 3</h1><p>First screens for answer and HOA pages, and blocks whose text is computed from each page’s own data. Labels read <code>Component / variant</code>. Every hero on this page carries an H1, which is fine here only because the page is a catalog.</p></div>
+
+  <p class="cat-tag wrap">AnswerHero / verdict (Yes/No pill read from the answer)</p>
+  <AnswerHero as="h2" question={a2.row.h1} answer={a2.g.answer} meta={meta} variant="verdict" />
+  <p class="cat-tag wrap">AnswerHero / split</p>
+  <AnswerHero as="h2" question={a1.row.h1} answer={a1.g.answer} meta={meta} variant="split" tone="sky" />
+  <p class="cat-tag wrap">AnswerHero / jump (In this answer)</p>
+  <AnswerHero as="h2" question={a3.row.h1} answer={a3.g.answer} meta={meta} variant="jump" sections={toc(a3)} kicker="Guide" />
+  <p class="cat-tag wrap">AnswerHero / facts</p>
+  <AnswerHero as="h2" question={a4.row.h1} answer={a4.g.answer} meta={meta} variant="facts" tone="mist" facts={[{ label: 'Brush', value: 'Soft, never stiff' }, { label: 'Soap', value: 'Mild, no harsh chemicals' }, { label: 'Standing on panels', value: 'Never' }, { label: 'Photos', value: 'Before and after' }]} />
+  <p class="cat-tag wrap">AnswerHero / ruled</p>
+  <AnswerHero as="h2" question={a5.row.h1} answer={a5.g.answer} meta={meta} variant="ruled" icon="spray" kicker="Pressure washing" />
+  <p class="cat-tag wrap">AnswerHero / photo</p>
+  <AnswerHero as="h2" question={a6.row.h1} answer={a6.g.answer} meta={meta} variant="photo" photo="clean-patio-sliders" tone="sky" />
+
+  <p class="cat-tag wrap">PlaceHero / ledger (Quail Creek)</p>
+  <PlaceHero as="h2" community={C('quail-creek')} variant="ledger" tone="sky" />
+  <p class="cat-tag wrap">PlaceHero / quote (Legends)</p>
+  <PlaceHero as="h2" community={C('legends')} variant="quote" />
+  <p class="cat-tag wrap">PlaceHero / differs (Springs at Canoa)</p>
+  <PlaceHero as="h2" community={C('springs-at-canoa')} variant="differs" tone="mist" />
+  <p class="cat-tag wrap">PlaceHero / known (Sabino Mountain)</p>
+  <PlaceHero as="h2" community={C('sabino-mountain')} variant="known" />
+  <p class="cat-tag wrap">PlaceHero / band (Academy Village)</p>
+  <PlaceHero as="h2" community={C('academy-village')} variant="band" />
+  <p class="cat-tag wrap">PlaceHero / photo, headline="short" (Canoa Ranch)</p>
+  <PlaceHero as="h2" community={C('canoa-ranch')} variant="photo" headline="short" tone="sky" />
+
+  <p class="cat-tag wrap">placeHeadline() for every community: short H1 · long H1 (default)</p>
+  <div class="wrap"><table class="cat-h"><thead><tr><th>Community</th><th>Pattern</th><th>Long H1</th></tr></thead><tbody>{heads.map(({ c, h }) => <tr><td>{c.name}</td><td>{h.pattern}</td><td>{h.h1Long}</td></tr>)}</tbody></table></div>
+
+  <p class="cat-tag wrap">ReviewDigest / bars (Green Valley)</p>
+  <ReviewDigest area="Green Valley" place="Green Valley" title="What Green Valley customers bring up" seed={hashSeed('/areas/green-valley/')} />
+  <p class="cat-tag wrap">ReviewDigest / quotes (SaddleBrooke)</p>
+  <ReviewDigest area="SaddleBrooke" place="SaddleBrooke" variant="quotes" tone="mist" title="In SaddleBrooke reviews" />
+  <p class="cat-tag wrap">ReviewDigest / prose (Oro Valley)</p>
+  <ReviewDigest area="Oro Valley" place="Oro Valley" variant="prose" title="What Oro Valley reviews say" />
+  <p class="cat-tag wrap">ReviewDigest / bars (service: solar panel cleaning)</p>
+  <ReviewDigest tags={['Solar Panel Cleaning', 'Solar Panels', 'Solar Panel Washing']} place="solar panel" title="What solar customers mention" tone="sky" />
+
+  <p class="cat-tag wrap">ServiceTownNotes / table (window cleaning)</p>
+  <ServiceTownNotes service="window-cleaning" title="Window cleaning, town by town" />
+  <p class="cat-tag wrap">ServiceTownNotes / cards (solar panel cleaning)</p>
+  <ServiceTownNotes service="solar-panel-cleaning" variant="cards" tone="mist" title="Solar panel cleaning around Tucson" />
+  <p class="cat-tag wrap">ServiceTownNotes / list (pressure washing)</p>
+  <ServiceTownNotes service="pressure-washing" variant="list" title="Pressure washing by town" width="narrow" />
+  <p class="cat-tag wrap">PlaceDigest / prose (town: Green Valley)</p>
+  <PlaceDigest town="green-valley" title="Green Valley, by our own numbers" width="narrow" />
+  <p class="cat-tag wrap">PlaceDigest / facts (town: Catalina Foothills)</p>
+  <PlaceDigest town="catalina-foothills" variant="facts" tone="mist" title="Catalina Foothills at a glance" />
+  <p class="cat-tag wrap">PlaceDigest / split (service: window cleaning)</p>
+  <PlaceDigest service="window-cleaning" variant="split" title="Window cleaning, by the reviews" />
+  <p class="cat-tag wrap">PlaceDigest / prose (service: pressure washing)</p>
+  <PlaceDigest service="pressure-washing" tone="sky" title="Pressure washing, by the reviews" width="narrow" />
+  <p class="cat-tag wrap">PlaceDigest / prose (community: Pima Canyon, a thin pending page)</p>
+  <PlaceDigest community="pima-canyon" title="Pima Canyon and the Foothills, by our numbers" width="narrow" />
+  <p class="cat-tag wrap">PlaceDigest / facts (community: Legends)</p>
+  <PlaceDigest community="legends" variant="facts" tone="mist" title="Legends at a glance" />
+  <p class="cat-tag wrap">PlaceDigest / prose (service in town: window cleaning, Oro Valley)</p>
+  <PlaceDigest town="oro-valley" service="window-cleaning" title="Window cleaning in Oro Valley, by our numbers" width="narrow" mfold={false} />
+  <p class="cat-tag wrap">SeeAlsoLine / line · chips · rule</p>
+  <SeeAlsoLine width="narrow" />
+  <SeeAlsoLine variant="chips" topics={['crew', 'pricing', 'pay', 'guarantee']} lead="Read more:" />
+  <SeeAlsoLine variant="rule" topics={['process', 'guarantee', 'club', 'reviews']} lead="Before you book" width="narrow" />
+</Base>
+<style>
+  .cat-intro { padding-block: 2rem 1rem; display: grid; gap: .5rem; }
+  .cat-tag { margin-top: 2.2rem; font: 700 .95rem/1 ui-monospace, monospace; color: #b3142f; background: #fff3f5; padding: .5rem .8rem; border-radius: 8px; border: 1px dashed #d91e3d; }
+  .cat-h { width: 100%; border-collapse: collapse; font-size: .95rem; margin-top: 1rem; }
+  .cat-h td, .cat-h th { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: left; }
+</style>

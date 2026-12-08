@@ -1,0 +1,36 @@
+---
+/**
+ * What happens from first call to payment. Defaults to processSteps in business.ts.
+ * variant: vertical (rail with dots) · horizontal (numbered row, wraps on phones) · boxed (step cards with "when" labels)
+ */
+import LxSection from './LxSection.astro';
+import { processSteps } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell { steps?: { title: string; body: string; when?: string }[]; variant?: 'vertical' | 'horizontal' | 'boxed' }
+const { steps = processSteps.map((s) => ({ ...s })), variant = 'vertical', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  <ol class:list={['vt', `vt-${variant}`]} role="list">
+    {steps.map((s, i) => (
+      <li>
+        <span class="vt-dot" aria-hidden="true">{i + 1}</span>
+        <div>{s.when && <p class="vt-when">{s.when}</p>}<h3 class="vt-t">{s.title}</h3><p class="vt-b">{s.body}</p></div>
+      </li>
+    ))}
+  </ol>
+</LxSection>
+<style>
+  .vt { list-style: none; margin: 0; padding: 0; display: grid; }
+  .vt-dot { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); font-weight: 850; color: var(--navy); font-size: 1.1rem; position: relative; z-index: 1; }
+  .vt-when { font-size: .92rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--blue-700); }
+  .vt-t { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; color: var(--navy); line-height: 1.2; }
+  .vt-b { margin-top: .3rem; color: var(--ink-2); font-size: 1.06rem; line-height: 1.55; }
+  .vt-vertical li { display: flex; gap: 1.1rem; padding-bottom: 1.5rem; position: relative; }
+  .vt-vertical li:not(:last-child)::before { content: ''; position: absolute; left: 21px; top: 44px; bottom: 0; width: 3px; background: var(--blue-100); }
+  .vt-horizontal { gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); counter-reset: none; }
+  .vt-horizontal li { display: grid; gap: .8rem; align-content: start; position: relative; }
+  @media (min-width: 900px) { .vt-horizontal li:not(:last-child)::after { content: ''; position: absolute; top: 21px; left: 52px; right: -1.2rem; height: 3px; background: var(--blue-100); } }
+  .vt-boxed { gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .vt-boxed li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem; display: grid; gap: .8rem; align-content: start; box-shadow: var(--shadow-xs); }
+  .vt-boxed .vt-dot { background: var(--blue); border: 0; }
+</style>

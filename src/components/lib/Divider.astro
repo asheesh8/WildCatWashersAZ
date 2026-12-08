@@ -1,0 +1,27 @@
+---
+/**
+ * A quiet break between sections. variant: mountains (Catalina ridge line) · dots (three dots) · rule (short blue rule) · wave (soft rinse curve)
+ * `from`/`to` set the colours either side so it can bridge two tones.
+ */
+export interface Props { variant?: 'mountains' | 'dots' | 'rule' | 'wave'; from?: string; to?: string; class?: string }
+const { variant = 'mountains', from = '#fff', to = 'var(--mist)', class: cls } = Astro.props;
+---
+{variant === 'mountains' ? (
+  <div class:list={['dv dv-m', cls]} style={`background:${from}`} aria-hidden="true">
+    <svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 90V62l90-20 70 14 110-38 80 26 60-12 120 34 90-30 140 22 70-18 100 30 120-40 90 24 80-10 160 30v16Z" style={`fill:${to}`} /><path d="M0 70l110-14 90 12 160-30 120 26 140-18 120 22 160-26 100 16 180-20 140 20 120-8v60H0Z" style={`fill:${to}`} opacity=".6" /></svg>
+  </div>
+) : variant === 'wave' ? (
+  <div class:list={['dv dv-w', cls]} style={`background:${from}`} aria-hidden="true"><svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 30C240 0 480 60 720 30s480-30 720 0v30H0Z" style={`fill:${to}`} /></svg></div>
+) : variant === 'dots' ? (
+  <div class:list={['dv dv-d', cls]} aria-hidden="true"><span></span><span></span><span></span></div>
+) : (
+  <div class:list={['dv dv-r', cls]} aria-hidden="true"><span></span></div>
+)}
+<style>
+  .dv svg { display: block; width: 100%; height: clamp(36px, 5vw, 80px); }
+  .dv-w svg { height: clamp(24px, 3vw, 48px); }
+  .dv-d { display: flex; justify-content: center; gap: .7rem; padding-block: 1.5rem; }
+  .dv-d span { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+  .dv-r { display: flex; justify-content: center; padding-block: 1.5rem; }
+  .dv-r span { width: 80px; height: 4px; border-radius: 4px; background: var(--blue); }
+</style>

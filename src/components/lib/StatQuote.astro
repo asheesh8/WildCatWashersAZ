@@ -1,0 +1,26 @@
+---
+/**
+ * One number and what it means, with its source. e.g. "5 to 30%" solar loss from dust (published research).
+ * variant: big (huge number above the sentence) · side (number left, sentence right) · band (light-blue band, centred)
+ */
+import LxSection from './LxSection.astro';
+import DepthText from '../DepthText.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { value: string; text: string; source?: string; variant?: 'big' | 'side' | 'band' }
+const { value, text, source, variant = 'side', tone, ...shell } = Astro.props;
+---
+<LxSection tone={tone ?? (variant === 'band' ? 'sky' : 'white')} {...shell}>
+  <figure class:list={['sq', `sq-${variant}`]}>
+    <p class="sq-v">{value}</p>
+    <div><p class="sq-t"><DepthText text={text} /></p>{source && <figcaption>{source}</figcaption>}</div>
+  </figure>
+</LxSection>
+<style>
+  .sq { margin: 0; display: grid; gap: 1rem; }
+  .sq-v { font-family: var(--font-display); font-weight: 850; color: var(--blue-600); font-size: var(--step-5); line-height: .9; letter-spacing: -.02em; }
+  .sq-t { font-size: var(--step-1); line-height: 1.4; color: var(--navy); font-weight: 600; max-width: 40ch; }
+  figcaption { margin-top: .5rem; color: var(--ink-3); font-size: .98rem; }
+  @media (min-width: 800px) { .sq-side { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2.5rem; } }
+  .sq-band { text-align: center; justify-items: center; }
+  .sq-band .sq-t { margin-inline: auto; }
+</style>
