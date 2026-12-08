@@ -216,6 +216,7 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
   .fh-sky .fh-copy :global(.hcta) { justify-content: center; }
   .fh-sky .fh-answer { text-align: left; }
   .fh-sky .fh-proof { justify-content: center; }
+  .fh-sky.is-flip .fh-media { order: 0; }
   .fh-medals { list-style: none; padding: 0; margin: .4rem 0 0; display: flex; gap: clamp(.8rem, 2vw, 1.6rem); justify-content: center; }
   .fh-medals li { width: clamp(92px, 14vw, 168px); }
   .fh-medals :global(.ph-frame) { border-radius: 50%; border: 6px solid #fff; box-shadow: var(--shadow); }

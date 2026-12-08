@@ -110,7 +110,7 @@ const article = {
   <div class="read-bar" aria-hidden="true"></div>
   {f.hero === 'article'
     ? <HeroArticle title={row.h1} answer={answer} crumbs={crumbs} kind={kind} updated={{ iso: modified, label: updatedLabel }} minutes={isGuide ? minutes : undefined} ans={f.ans} tint={f.tint} align={f.lead === 'photo' ? 'center' : 'left'} />
-    : <Hero look={f.hero} title={row.h1} eyebrow={kind} answer={answer} meta={metaLine} crumbs={crumbs} photos={heroPhoto ? [heroPhoto] : []} cta={false} facts={ticket} factsTitle="Before you read" flip={vary(url, 2, 'hero') === 1} track="guide-hero" ans={f.ans} tint={f.tint} photoFirst={f.lead === 'photo'} />}
+    : <Hero look={f.hero} title={row.h1} eyebrow={kind} answer={answer} meta={metaLine} crumbs={crumbs} photos={heroPhoto ? [heroPhoto] : []} cta={false} facts={ticket} factsTitle="Before you read" flip={vary(url, 2, 'hero') === 1} track="guide-hero" ans={f.ans} tint={f.tint} photoFirst={f.lead === 'photo' && Boolean(heroPhoto)} />}
 
   <article class:list={['section-tight art', toc && 'has-toc', f.secs === 'cards' && 'bg-mist']} data-toc={toc ? f.toc : 'none'} data-secs={f.secs} data-do={f.do}>
     <div class:list={[tocSide ? 'wrap art-grid' : 'wrap-narrow', 'body', toc && `toc-${f.toc}`]}>
