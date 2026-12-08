@@ -23,6 +23,8 @@ export interface Props {
   /** A frame style: plain (rounded), print (white border, soft shadow). */
   look?: 'plain' | 'print' | 'bare';
 }
+/* Photos with fine texture (stucco, gravel) compress badly; they get a lower quality so a hero stays light. */
+const heavy: Record<string, number> = { 'clean-window-blinds-stucco': 50 };
 const { k, shapes = [0.8, 1, 4 / 3, 3 / 2], ratio, widths = [360, 560, 800, 1100], sizes = '(min-width: 1000px) 40vw, 100vw', eager = false, caption = false, class: cls, look = 'plain' } = Astro.props;
 const ok = hasImg(k);
 const meta = ok ? img(k) : null;
@@ -33,7 +35,7 @@ const cap = caption === true ? captionFor(k, (Astro.locals as any).town) : capti
 {meta && (
   <figure class:list={['ph', `ph-${look}`, cls]} style={`--r:${r.toFixed(4)}`}>
     <div class="ph-frame">
-      <Image src={meta} alt={altFor(k)} widths={widths.filter((w) => w <= meta.width)} sizes={sizes} quality={70}
+      <Image src={meta} alt={altFor(k)} widths={widths.filter((w) => w <= meta.width)} sizes={sizes} quality={heavy[k] ?? 70}
         loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async"
         style={`object-position:${focusFor(k)}`} />
     </div>
