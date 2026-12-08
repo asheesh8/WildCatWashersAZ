@@ -11,6 +11,7 @@ import { onTownHubs } from '@/lib/local';
 import { formatFor } from '@/lib/format';
 import HeroBrief from '@/components/r/HeroBrief.astro';
 import WhoComes from '@/components/r/WhoComes.astro';
+import SeeAlsoLine from './lib/SeeAlsoLine.astro';
 import HeroBanner from '@/components/r/HeroBanner.astro';
 import HeroSplit from '@/components/r/HeroSplit.astro';
 import StepsRail from '@/components/r/StepsRail.astro';
@@ -108,6 +109,8 @@ const stepsTitle = fam === 'sub' ? 'How it works' : fam === 'commercial' ? say(l
 const detailTitle = say(l.url, 'det-h', fam === 'commercial' ? ['The details', 'What to know', 'Specifics'] : ['The details', 'What to know', 'Good to know']);
 const ticket = [{ term: 'Service', body: s.name }, l.points[0] ? { term: 'Worth knowing', body: l.points[0] } : { term: 'How it’s quoted', body: 'Up front, by phone, in a few minutes.' }, { term: 'When you pay', body: 'After you’ve seen the work. You don’t pay until you’re happy.' }, { term: 'Days we work', body: 'Seven days a week.' }];
 const propertyLabel = row.h1.replace(/^(Commercial )?(Window Cleaning|Exterior Cleaning|Solar Panel Cleaning)( and [^,]+)? for /i, '').replace(/ in Tucson.*$/i, '');
+/* The crew block prints the same lines on many pages; most audience pages link to the About page in one line instead. */
+const whoLine = vary(l.url, 3, 'wholine') !== 0;
 ---
 <Base title={title} description={description} breadcrumbs={crumbs} schema={[svc, ...(items.length ? [faqSchema(items)] : [])]} ctaService={s.slug} format={fmt.id}>
   {f.hero !== 'own' && <Hero look={f.hero} tk={(['dash', 'band', 'lined'] as const)[vary(l.url, 3, 'tk')]} title={row.h1} eyebrow={eyebrowText} lede={heroLede} crumbs={crumbs} photos={[fam === 'commercial' ? bannerPhoto : heroPhoto, second].filter(Boolean) as string[]} ctaHref={ctaHref} facts={ticket} factsTitle={row.h1.length < 44 ? row.h1 : s.name} flip={vary(l.url, 2, 'hero') === 1} track="landing-hero" />}
@@ -127,7 +130,7 @@ const propertyLabel = row.h1.replace(/^(Commercial )?(Window Cleaning|Exterior C
       </div>
     </section>
   )}
-  {fam === 'audience' && !whoLate && <WhoComes url={l.url} avoid={[...set.local, ...set.more].map((r) => r.n)} />}
+  {fam === 'audience' && !whoLate && (whoLine ? <SeeAlsoLine topics={['crew', 'pricing', 'guarantee']} variant={(['line', 'chips', 'rule'] as const)[vary(l.url, 3, 'seealso')]} width="narrow" /> : <WhoComes url={l.url} avoid={[...set.local, ...set.more].map((r) => r.n)} />)}
 
   {middle.map((k) => k === 'steps' ? (
     stepItems.length > 0 && (f.steps === 'rail' && stepItems.length <= 5
@@ -152,7 +155,7 @@ const propertyLabel = row.h1.replace(/^(Commercial )?(Window Cleaning|Exterior C
     </section>
   ))}
 
-  {fam === 'audience' && whoLate && <WhoComes url={l.url} avoid={[...set.local, ...set.more].map((r) => r.n)} />}
+  {fam === 'audience' && whoLate && (whoLine ? <SeeAlsoLine topics={['crew', 'pricing', 'guarantee']} variant={(['line', 'chips', 'rule'] as const)[vary(l.url, 3, 'seealso')]} width="narrow" /> : <WhoComes url={l.url} avoid={[...set.local, ...set.more].map((r) => r.n)} />)}
 
   {f.facts !== 'none' && <QuickFacts variant={f.facts} title={say(l.url, 'qf-h', ['The basics', 'Wildcat Washers at a glance', 'Before you call'])} tone={f.facts === 'strip' ? 'sky' : 'white'} level={3} />}
 

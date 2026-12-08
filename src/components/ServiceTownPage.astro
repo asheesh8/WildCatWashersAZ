@@ -23,6 +23,7 @@ import { reviewsForService, pick, hashSeed } from '@/data/reviews';
 import { planFor } from '@/data/plan';
 import { townReviews, withProof, metroFill, type ReviewSet } from '@/lib/local';
 import DepthSections from './DepthSections.astro';
+import PlaceDigest from './lib/PlaceDigest.astro';
 import { depth, depthFor, withDepthFaqs, proofReviews, keptOut } from '@/data/depth';
 import { faqSchema, serviceSchema } from '@/lib/schema';
 import { fitTitle, fitDescription } from '@/lib/seo';
@@ -166,6 +167,8 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} customers say`, 
   ) : (
     <ReviewSetBlock set={restSet} title={revTitle} look={f.rev} />
   ))}
+
+  <PlaceDigest town={t.slug} service={s.slug} title={`${s.name} in ${t.name}, by our own numbers`} level={3} variant={(['prose', 'facts', 'split'] as const)[vary(url, 3, 'digest')]} tone="mist" pad="tight" />
 
   {/* One questions block on the page: this town's answers, then the guides and shared answers as links. */}
   {placeFaqs.length > 0 ? (

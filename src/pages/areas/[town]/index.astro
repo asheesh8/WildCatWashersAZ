@@ -7,6 +7,7 @@ import PlaceIndex from '@/components/lib/PlaceIndex.astro';
 import NearbyPlaces from '@/components/lib/NearbyPlaces.astro';
 import { formatFor } from '@/lib/format';
 import WhoComes from '@/components/r/WhoComes.astro';
+import SeeAlsoLine from '@/components/lib/SeeAlsoLine.astro';
 import RuledList from '@/components/r/RuledList.astro';
 import ZigZag from '@/components/r/ZigZag.astro';
 import Filmstrip from '@/components/r/Filmstrip.astro';
@@ -141,6 +142,7 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} neighbors say`, 
       <ServiceMix area={t.reviewArea} place={t.name} variant={f.mix} tone={f.mix === 'bars' ? 'white' : 'sky'} width={f.mix === 'bars' ? 'narrow' : 'wide'} />
     </>
   ) : (
+    vary(url, 2, 'wholine') === 1 ? <SeeAlsoLine topics={['crew', 'pricing', 'pay', 'guarantee']} variant={(['line', 'chips', 'rule'] as const)[vary(url, 3, 'seealso')]} tone="mist" /> :
     <WhoComes url={url} area={t.reviewArea} avoid={[...set.local, ...set.more].map((r) => r.n)} tone="mist" avoidPhotos={[...strip, ...rows.map((r) => r.photo), ...film.slice(0, 6)].filter(Boolean) as string[]} />
   ))}
 
