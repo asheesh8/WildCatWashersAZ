@@ -1,3 +1,5 @@
+import { services } from '@/data/business';
+import { reviews } from '@/data/reviews';
 /** Shared prop shape every lib section accepts and passes to LxSection. */
 export type Shell = {
   tone?: 'white' | 'mist' | 'sky' | 'blue' | 'line' | 'navy';
@@ -10,15 +12,20 @@ export type Shell = {
   mfold?: boolean;
 };
 
-/** Review service labels (Doc 4) grouped into the six services, in site order. */
-export const serviceGroups: { slug: string; name: string; tags: string[] }[] = [
-  { slug: 'window-cleaning', name: 'Window cleaning', tags: ['Window Washing', 'Window Cleaning', 'Windows', 'Track Cleaning', 'Windows (other wording)', 'Skylights', 'Screen Cleaning', 'Screens', 'Screen Washing'] },
-  { slug: 'solar-panel-cleaning', name: 'Solar panel cleaning', tags: ['Solar Panel Cleaning', 'Solar Panels', 'Solar Panel Washing'] },
-  { slug: 'solar-screens', name: 'Solar screens', tags: ['Solar Screens', 'Sun Screens'] },
-  { slug: 'screen-repair', name: 'Screen repair', tags: ['Screen Replacement', 'Screen Repair'] },
-  { slug: 'pressure-washing', name: 'Pressure washing', tags: ['Pressure Washing', 'Power Washing', 'Pressure/Power Washing', 'Arizona Room', 'Screened Porch', 'Patio Cleaning & Sealing'] },
-  { slug: 'solar-panel-pigeon-proofing', name: 'Pigeon proofing', tags: ['Pigeon Proofing', 'Bird Nest Removal'] },
-];
+/**
+ * Review service labels grouped into the six services. Tags come from business.ts `reviewTags`,
+ * the same source the pages use (reviewsForService), so every count on a page agrees.
+ */
+export const serviceGroups: { slug: string; name: string; tags: string[] }[] = services.map((x) => ({ slug: x.slug, name: x.name[0] + x.name.slice(1).toLowerCase(), tags: x.reviewTags }));
+
+/** Reviews that name one service, by slug: the one count every block on a page should use. */
+export const reviewsFor = (slug: string) => {
+  const g = serviceGroups.find((x) => x.slug === slug);
+  return g ? reviews.filter((r) => r.services.some((t) => g.tags.includes(t))) : [];
+};
+
+/** A count a person would say out loud: numbers under 5 read like a database dump, so they're hidden. */
+export const SHOW_MIN = 5;
 
 /** Count how many reviews name each service group in their own words (services[], not the alsoDone record). */
 export function mixOf(list: { services: string[] }[]) {

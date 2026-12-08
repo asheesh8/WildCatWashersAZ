@@ -47,7 +47,7 @@ if (variant === 'photo' && !showPhoto) variant = 'band';
 const facts = [
   { k: 'Town', v: town },
   { k: 'Kind', v: [c.kind === 'hoa' || c.hoa ? 'HOA neighborhood' : 'Community', c.senior ? '55+' : ''].filter(Boolean).join(', ') },
-  here.length ? { k: 'Reviews that name it', v: String(here.length) } : { k: 'Days we work', v: '7 days a week' },
+  here.length >= 5 ? { k: 'Reviews that name it', v: String(here.length) } : { k: 'Days we work', v: '7 days a week' },
   top ? { k: 'Most named service', v: top.name } : { k: 'Guarantee', v: '14-Day Spotless' },
 ];
 ---
