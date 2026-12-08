@@ -74,7 +74,11 @@ if (g) {
       <dl class="pd-facts">{lines.map((l) => <div><dt>{l.k}</dt><dd>{l.text}{l.links && <> {l.links.map((x, i) => <>{i > 0 && ', '}<a href={x.href}>{x.label}</a></>)}.</>}</dd></div>)}</dl>
     )}
     {variant === 'split' && (
-      <ul class="pd-split" role="list">{lines.map((l) => <li><span class="pd-n" aria-hidden={l.n ? undefined : 'true'}>{l.n ?? '·'}</span><p>{l.text}{l.links && <> {l.links.map((x, i) => <>{i > 0 && ', '}<a href={x.href}>{x.label}</a></>)}.</>}</p></li>)}</ul>
+      <ul class="pd-split" role="list">{lines.map((l) => {
+        /* A line that opens with its number shows the number big and the rest as its caption; others show their label, so no number prints twice. */
+        const lead = l.n && l.text.startsWith(`${l.n} `);
+        return <li><span class:list={['pd-n', !lead && 'is-k']}>{lead ? l.n : l.k}</span><p>{lead ? l.text.slice(l.n!.length + 1) : l.text}{l.links && <> {l.links.map((x, i) => <>{i > 0 && ', '}<a href={x.href}>{x.label}</a></>)}.</>}</p></li>;
+      })}</ul>
     )}
   </LxSection>
 )}
@@ -90,7 +94,8 @@ if (g) {
   .pd-facts dd { margin: 0; font-size: 1.06rem; line-height: 1.55; color: var(--ink); }
   .pd-split { margin: 0; padding: 0; list-style: none; display: grid; gap: .9rem; }
   @media (min-width: 900px) { .pd-split { grid-template-columns: 1fr 1fr; gap: 1rem 2.4rem; } }
-  .pd-split li { display: grid; grid-template-columns: 4.2rem 1fr; gap: 1rem; align-items: start; }
-  .pd-n { font-family: var(--font-display); font-weight: 900; font-size: 2rem; line-height: 1; color: var(--blue-700); text-align: right; }
+  .pd-split li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; align-items: start; }
+  .pd-n.is-k { font-family: var(--font-body); font-size: .98rem; font-weight: 800; color: var(--navy); line-height: 1.4; text-align: left; padding-top: .1rem; }
+  .pd-n { font-family: var(--font-display); font-weight: 900; font-size: 2rem; line-height: 1; color: var(--blue-700); text-align: left; }
   .pd-split p { margin: 0; font-size: 1.06rem; line-height: 1.55; color: var(--ink); }
 </style>

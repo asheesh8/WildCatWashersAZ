@@ -17,12 +17,15 @@ import LxIcon from './LxIcon.astro';
 import { img, altFor, focusFor, hasImg } from '@/data/media';
 import { answerVerdict, splitLead } from './headlines';
 export interface Props {
+  /** Heading element. h1 on real pages; h2 only for previews such as the dev catalog. */
+  as?: 'h1' | 'h2';
   question: string; answer: string; kicker?: string; meta?: string;
   sections?: { label: string; href: string }[]; facts?: { label: string; value: string }[];
   photo?: string; icon?: string;
   variant?: 'verdict' | 'split' | 'jump' | 'facts' | 'ruled' | 'photo'; tone?: 'white' | 'sky' | 'mist';
 }
 const { question, answer, kicker = 'Straight answer', meta, sections = [], facts = [], photo, icon = 'message', variant = 'verdict', tone = 'white' } = Astro.props;
+const H = Astro.props.as ?? 'h1';
 const verdict = answerVerdict(answer);
 const { lead, rest } = splitLead(answer);
 const showPhoto = variant === 'photo' && photo && hasImg(photo);
@@ -33,7 +36,7 @@ const showPhoto = variant === 'photo' && photo && hasImg(photo);
     {variant === 'verdict' && (
       <div class="ah-v">
         <p class="ah-k">{kicker}</p>
-        <h1 class="ah-h">{question}</h1>
+        <H class="ah-h">{question}</H>
         {verdict && <p class="ah-pill" data-v={verdict.toLowerCase().replace(' ', '-')}>{verdict}</p>}
         <p class="ah-lead"><DepthText text={verdict ? lead.replace(/^(yes|no|usually|mostly|generally)[,.]?\s*/i, '') || lead : lead} /></p>
         {rest && <p class="ah-rest"><DepthText text={rest} /></p>}
@@ -42,14 +45,14 @@ const showPhoto = variant === 'photo' && photo && hasImg(photo);
     )}
     {variant === 'split' && (
       <div class="ah-s">
-        <div class="ah-s-q"><p class="ah-k">{kicker}</p><h1 class="ah-h">{question}</h1>{meta && <p class="ah-meta">{meta}</p>}</div>
+        <div class="ah-s-q"><p class="ah-k">{kicker}</p><H class="ah-h">{question}</H>{meta && <p class="ah-meta">{meta}</p>}</div>
         <div class="ah-s-a"><p class="ah-s-lab"><LxIcon name={icon} size={22} /> The short answer</p><p><DepthText text={answer} /></p></div>
       </div>
     )}
     {variant === 'jump' && (
       <div class="ah-j">
         <p class="ah-k">{kicker}</p>
-        <h1 class="ah-h">{question}</h1>
+        <H class="ah-h">{question}</H>
         <p class="ah-ans"><DepthText text={answer} /></p>
         {sections.length > 0 && (
           <nav class="ah-toc" aria-label="In this answer">
@@ -62,14 +65,14 @@ const showPhoto = variant === 'photo' && photo && hasImg(photo);
     )}
     {variant === 'facts' && (
       <div class:list={['ah-f', facts.length > 0 && 'has-facts']}>
-        <div><p class="ah-k">{kicker}</p><h1 class="ah-h">{question}</h1><p class="ah-ans"><DepthText text={answer} /></p>{meta && <p class="ah-meta">{meta}</p>}</div>
+        <div><p class="ah-k">{kicker}</p><H class="ah-h">{question}</H><p class="ah-ans"><DepthText text={answer} /></p>{meta && <p class="ah-meta">{meta}</p>}</div>
         {facts.length > 0 && <dl class="ah-fx">{facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>}
       </div>
     )}
     {variant === 'ruled' && (
       <div class="ah-r">
         <p class="ah-k ah-k-ic"><LxIcon name={icon} size={20} />{kicker}</p>
-        <h1 class="ah-h">{question}</h1>
+        <H class="ah-h">{question}</H>
         <div class="ah-std"><p class="ah-lead"><DepthText text={lead} /></p>{rest && <p class="ah-rest"><DepthText text={rest} /></p>}</div>
         {meta && <p class="ah-meta">{meta}</p>}
       </div>
@@ -77,7 +80,7 @@ const showPhoto = variant === 'photo' && photo && hasImg(photo);
     {variant === 'photo' && (
       <div class:list={['ah-p', showPhoto && 'has-photo']}>
         {showPhoto && <figure class="ah-ph"><Image src={img(photo!)} alt={altFor(photo!)} widths={[480, 760, 1000]} sizes="(min-width: 900px) 42vw, 100vw" style={`object-position:${focusFor(photo!)}`} loading="eager" /></figure>}
-        <div><p class="ah-k">{kicker}</p><h1 class="ah-h">{question}</h1><p class="ah-ans"><DepthText text={answer} /></p>{meta && <p class="ah-meta">{meta}</p>}</div>
+        <div><p class="ah-k">{kicker}</p><H class="ah-h">{question}</H><p class="ah-ans"><DepthText text={answer} /></p>{meta && <p class="ah-meta">{meta}</p>}</div>
       </div>
     )}
   </div>

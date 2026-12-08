@@ -21,11 +21,14 @@ import { img, altFor, focusFor, hasImg } from '@/data/media';
 import { placeHeadline, placeKicker } from './headlines';
 import { mixOf, trim, quotable } from './shell';
 export interface Props {
+  /** Heading element. h1 on real pages; h2 only for previews such as the dev catalog. */
+  as?: 'h1' | 'h2';
   community: Community; title?: string; headline?: 'long' | 'short'; deck?: string; kicker?: string; photo?: string;
   variant?: 'ledger' | 'quote' | 'differs' | 'known' | 'band' | 'photo'; tone?: 'white' | 'sky' | 'mist';
   exclude?: number[];
 }
 const { community: c, photo = c.photo, exclude = [], tone = 'white', headline = 'long' } = Astro.props;
+const H = Astro.props.as ?? 'h1';
 let { variant = 'ledger' } = Astro.props;
 const head = placeHeadline(c);
 const long = headline === 'long' && !Astro.props.title && head.h1Long !== head.h1;
@@ -53,14 +56,14 @@ const facts = [
     <div class="plh-crumbs"><slot name="crumbs" /></div>
     {variant === 'ledger' && (
       <div class="plh-l">
-        <div class="plh-main"><p class="plh-k">{kicker}</p><h1 class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</h1>{deck && <p class="plh-deck">{deck}</p>}<slot name="cta" /></div>
+        <div class="plh-main"><p class="plh-k">{kicker}</p><H class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</H>{deck && <p class="plh-deck">{deck}</p>}<slot name="cta" /></div>
         <dl class="plh-sheet">{facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>
       </div>
     )}
     {variant === 'quote' && quote && (
       <div class="plh-q">
         <p class="plh-k">{kicker}</p>
-        <h1 class="plh-h plh-h-sm">{title}</h1>
+        <H class="plh-h plh-h-sm">{title}</H>
         <figure class="plh-quote">
           <blockquote><p>“{trim(quote.text, 300)}”</p></blockquote>
           <figcaption><strong>{displayName(quote)}</strong> · {c.name} · {quote.platform}</figcaption>
@@ -71,7 +74,7 @@ const facts = [
     {variant === 'differs' && (
       <div class="plh-d">
         <p class="plh-k">{kicker}</p>
-        <h1 class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</h1>
+        <H class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</H>
         {deck && <p class="plh-deck">{deck}</p>}
         <div class="plh-note"><LxIcon name="pin" size={24} /><p><DepthText text={c.differs} /></p></div>
         <slot name="cta" />
@@ -79,14 +82,14 @@ const facts = [
     )}
     {variant === 'known' && (
       <div class="plh-l">
-        <div class="plh-main"><p class="plh-k">{kicker}</p><h1 class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</h1>{deck && <p class="plh-deck">{deck}</p>}<slot name="cta" /></div>
+        <div class="plh-main"><p class="plh-k">{kicker}</p><H class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</H>{deck && <p class="plh-deck">{deck}</p>}<slot name="cta" /></div>
         <div class="plh-known"><p class="plh-known-h">About {c.name}</p><ul role="list">{c.known!.slice(0, 4).map((k) => <li><LxIcon name="check" size={20} /><span>{k}</span></li>)}</ul></div>
       </div>
     )}
     {variant === 'band' && (
       <div class="plh-b">
         <p class="plh-k">{kicker}</p>
-        <h1 class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</h1>
+        <H class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</H>
         <p class="plh-lead"><DepthText text={c.lead} /></p>
         {deck && <p class="plh-deck"><LxIcon name="mountain" size={22} /> {deck}</p>}
         <slot name="cta" />
@@ -95,7 +98,7 @@ const facts = [
     {variant === 'photo' && (
       <div class="plh-p">
         <figure class="plh-fig"><Image src={img(photo)} alt={altFor(photo)} widths={[480, 760, 1000]} sizes="(min-width: 900px) 40vw, 100vw" style={`object-position:${focusFor(photo)}`} loading="eager" /></figure>
-        <div class="plh-main"><p class="plh-k">{kicker}</p><h1 class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</h1>{deck && <p class="plh-deck">{deck}</p>}<slot name="cta" /></div>
+        <div class="plh-main"><p class="plh-k">{kicker}</p><H class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</H>{deck && <p class="plh-deck">{deck}</p>}<slot name="cta" /></div>
       </div>
     )}
   </div>
