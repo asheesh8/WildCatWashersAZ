@@ -5,6 +5,7 @@ import AnswerHero from '@/components/lib/AnswerHero.astro';
 import PlaceHero from '@/components/lib/PlaceHero.astro';
 import ReviewDigest from '@/components/lib/ReviewDigest.astro';
 import ServiceTownNotes from '@/components/lib/ServiceTownNotes.astro';
+import PlaceDigest from '@/components/lib/PlaceDigest.astro';
 import { guidePages } from '@/data/guides';
 import { communities, communityBySlug } from '@/data/areas';
 import { placeHeadline } from '@/components/lib/headlines';
@@ -68,6 +69,14 @@ const heads = communities.map((c) => ({ c, h: placeHeadline(c) }));
   <ServiceTownNotes service="solar-panel-cleaning" variant="cards" tone="mist" title="Solar panel cleaning around Tucson" />
   <p class="cat-tag wrap">ServiceTownNotes / list (pressure washing)</p>
   <ServiceTownNotes service="pressure-washing" variant="list" title="Pressure washing by town" width="narrow" />
+  <p class="cat-tag wrap">PlaceDigest / prose (town: Green Valley)</p>
+  <PlaceDigest town="green-valley" title="Green Valley, by our own numbers" width="narrow" />
+  <p class="cat-tag wrap">PlaceDigest / facts (town: Catalina Foothills)</p>
+  <PlaceDigest town="catalina-foothills" variant="facts" tone="mist" title="Catalina Foothills at a glance" />
+  <p class="cat-tag wrap">PlaceDigest / split (service: window cleaning)</p>
+  <PlaceDigest service="window-cleaning" variant="split" title="Window cleaning, by the reviews" />
+  <p class="cat-tag wrap">PlaceDigest / prose (service: pressure washing)</p>
+  <PlaceDigest service="pressure-washing" tone="sky" title="Pressure washing, by the reviews" width="narrow" />
 </Base>
 <style>
   .cat-intro { padding-block: 2rem 1rem; display: grid; gap: .5rem; }
