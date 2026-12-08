@@ -118,9 +118,9 @@ const differsLink = communities.filter((x) => x.slug !== c.slug && !x.pending &&
    'b' moves the note to the other side of the middle and turns the closing order twice,
    'c' moves the note and reverses the middle, 'd' only turns the closing order,
    'e' brings the reviews up ahead of the local sections. */
-const reshape: Record<string, 'a' | 'b' | 'c' | 'd' | 'e'> = { 'the-highlands-at-dove-mountain': 'e', 'del-webb-at-rocking-k': 'e',
+const reshape: Record<string, 'a' | 'b' | 'c' | 'd' | 'e'> = { 'the-highlands-at-dove-mountain': 'e', 'del-webb-at-rocking-k': 'a',
 
-  'la-paloma': 'b', 'sonora-at-rancho-sahuarita': 'b', 'del-webb-at-dove-mountain': 'b', 'sam-hughes': 'b',
+  'la-paloma': 'b', 'sonora-at-rancho-sahuarita': 'b', 'del-webb-at-dove-mountain': 'b', 'sam-hughes': 'a',
   'sunflower-at-continental-ranch': 'a', 'stone-canyon': 'b', 'vactor-ranch': 'a', 'forty-niner-country-club-estates': 'a',
 };
 const alt = reshape[c.slug];

@@ -123,7 +123,8 @@ const restSet = featured ? { ...set, local: set.local.filter((r) => r.n !== feat
 const fmt = formatFor(url, 'service-town');
 const f = fmt.picks;
 const heroVoice = f.hero === 'voice' && featured;
-const middle = f.order.split('-');
+/* Solar panel cleaning in Marana matched two solar screen pages block for block, so its middle runs the other way. */
+const middle = url === '/services/solar-panel-cleaning/marana/' ? f.order.split('-').reverse() : f.order.split('-');
 const heroPhotos = [photo, ...photos.gallery.filter((g) => !foreign(g) && !weakHero.has(g))].slice(0, 2);
 const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} customers say`, `${s.name} reviews from ${t.name}`, `From customers in ${t.name}`]) : say(url, 'rev-h', [`${s.name} reviews from across Greater Tucson`, `What Tucson-area customers say about our ${s.name.toLowerCase()}`, `${s.name} reviews from around the metro`]);
 ---

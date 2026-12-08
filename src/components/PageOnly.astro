@@ -9,10 +9,10 @@ const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.ur
 const e = (copy as Record<string, Entry>)[path];
 const show = e && !e.needs_signoff && e.paragraphs?.length > 0;
 const curly = (t: string) => t.replace(/(\w)'(\w|\s|$)/g, '$1’$2');
-const look = (['rule', 'card', 'split'] as const)[vary(path, 3, 'pageonly')];
+const look = (['rule', 'card', 'split', 'band', 'lead', 'cols'] as const)[vary(path, 6, 'pageonly')];
 ---
 {show && (
-  <section class="section-tight po-sec" data-sec="page-only" data-look={look}>
+  <section class:list={['section-tight po-sec', look === 'band' && 'bg-mist']} data-sec="page-only" data-look={look}>
     <div class:list={['wrap po', `po-${look}`]}>
       <h2 class="h3">{curly(e.heading)}</h2>
       <div class="po-body">{e.paragraphs.map((p) => <p>{curly(p)}</p>)}</div>
@@ -28,5 +28,13 @@ const look = (['rule', 'card', 'split'] as const)[vary(path, 3, 'pageonly')];
   @media (min-width: 900px) {
     .po-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2.5rem; align-items: start; }
     .po-split .po-body { border-top: 2px solid var(--navy); padding-top: 1rem; }
+  }
+  .po-band { text-align: left; }
+  .po-band .po-body { max-width: 78ch; }
+  .po-lead h2 { max-width: none; }
+  .po-lead .po-body p:first-child { font-size: 1.28rem; line-height: 1.5; color: var(--navy); font-weight: 600; }
+  @media (min-width: 900px) {
+    .po-cols h2 { max-width: none; border-bottom: 2px solid var(--navy); padding-bottom: .7rem; }
+    .po-cols .po-body { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2.5rem; }
   }
 </style>
