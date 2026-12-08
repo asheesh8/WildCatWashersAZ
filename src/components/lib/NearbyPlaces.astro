@@ -1,0 +1,42 @@
+---
+/**
+ * Links to neighbouring towns or communities, each with one honest line on how it relates
+ * (shares the same dust, same crew route, sister HOA). Pass town slugs (`slugs`) or explicit items.
+ * variant: cards (small link cards) · list (arrow list) · inline (one sentence of links)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import { townBySlug, townHref } from '@/data/areas';
+import type { Shell } from './shell';
+type Item = { name: string; href: string; note?: string };
+export interface Props extends Shell { slugs?: string[]; items?: Item[]; notes?: Record<string, string>; variant?: 'cards' | 'list' | 'inline' }
+const { slugs = [], items, notes = {}, variant = 'cards', ...shell } = Astro.props;
+const list: Item[] = items ?? slugs.filter((s) => townBySlug[s]).map((s) => ({ name: townBySlug[s].name, href: townHref(s), note: notes[s] }));
+const join = (a: Item[]) => a.length;
+---
+{list.length > 0 && (
+  <LxSection {...shell}>
+    {variant === 'inline' ? (
+      <p class="np-inline">We also work in {list.map((p, i) => <>{i > 0 && (i === list.length - 1 ? ' and ' : ', ')}<a href={p.href}>{p.name}</a></>)}.</p>
+    ) : (
+      <ul class:list={['np', `np-${variant}`]} role="list" data-n={join(list)}>
+        {list.map((p) => <li><a href={p.href}><span class="np-name">{p.name}</span>{p.note && <span class="np-note">{p.note}</span>}<LxIcon name="arrow" size={20} class="np-ar" /></a></li>)}
+      </ul>
+    )}
+  </LxSection>
+)}
+<style>
+  .np { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+  .np a { text-decoration: none; color: inherit; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: center; }
+  .np-name { font-weight: 800; color: var(--navy); font-size: 1.12rem; }
+  .np-note { grid-column: 1; color: var(--ink-2); font-size: 1.02rem; }
+  .np-ar { grid-column: 2; grid-row: 1 / span 2; color: var(--blue-700); transition: transform .2s var(--ease); }
+  .np a:hover .np-ar { transform: translateX(4px); }
+  .np-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .np-cards a { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem; min-height: 64px; box-shadow: var(--shadow-xs); }
+  .np-cards a:hover { border-color: var(--blue); }
+  .np-list { gap: 0; border-top: 1px solid var(--line-strong); }
+  .np-list a { padding: .9rem .2rem; border-bottom: 1px solid var(--line-strong); }
+  .np-inline { font-size: 1.12rem; color: var(--ink-2); }
+  .np-inline a { font-weight: 750; color: var(--blue-700); }
+</style>

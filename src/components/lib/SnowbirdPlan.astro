@@ -1,0 +1,45 @@
+---
+/**
+ * For seasonal (55+, snowbird) places: how an arrival-timed clean works, step by step, with no need to be in town.
+ * Facts from metroConditions.snowbird and the Green Valley/SaddleBrooke service notes.
+ * variant: steps (numbered row) · letter (a short note in first person from the crew) · timeline (vertical, with "before you fly" etc.)
+ */
+import LxSection from './LxSection.astro';
+import { company, telHref } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell { place?: string; steps?: { when: string; title: string; body: string }[]; variant?: 'steps' | 'letter' | 'timeline' }
+const { place, variant = 'steps', steps = [
+  { when: 'Before you head back', title: 'Send us your dates', body: `Call ${company.phone} or send the form with the day you arrive.` },
+  { when: 'While you’re away', title: 'We clean the house', body: 'Windows, screens and tracks the week you get back, with no need to be in town.' },
+  { when: 'The day you arrive', title: 'Walk into clean glass', body: 'If anything isn’t right, the 14-Day Spotless Guarantee covers the touch-up, free.' },
+], ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  {variant === 'letter' ? (
+    <div class="sp-letter">
+      <p>Many of our {place ? `${place} ` : ''}customers are seasonal. Tell us the day you fly in and we’ll have the windows done before you land. You don’t need to be in town. We text before we come, and payment on file is routine for seasonal homes.</p>
+      <p>Call <a href={telHref}>{company.phone}</a> whenever you’re ready to set the date.</p>
+      <p class="sp-sig">The Wildcat Washers crew</p>
+    </div>
+  ) : (
+    <ol class:list={['sp', `sp-${variant}`]} role="list">
+      {steps.map((s, i) => <li><span class="sp-n" aria-hidden="true">{i + 1}</span><div><p class="sp-when">{s.when}</p><h3 class="sp-t">{s.title}</h3><p class="sp-b">{s.body}</p></div></li>)}
+    </ol>
+  )}
+</LxSection>
+<style>
+  .sp { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .sp-steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .sp-steps li { background: #fff; border-radius: var(--radius); padding: 1.3rem; border: 1px solid var(--line); display: grid; gap: .8rem; align-content: start; }
+  .sp-n { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--blue); color: var(--navy); font-weight: 850; font-size: 1.2rem; }
+  .sp-when { font-size: .95rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--blue-700); }
+  .sp-t { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; color: var(--navy); margin: .1rem 0 .3rem; }
+  .sp-b { font-size: 1.07rem; color: var(--ink-2); line-height: 1.55; }
+  .sp-timeline { gap: 0; }
+  .sp-timeline li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 1.1rem; padding-bottom: 1.4rem; position: relative; }
+  .sp-timeline li:not(:last-child)::before { content: ''; position: absolute; left: 21px; top: 48px; bottom: 4px; width: 2px; background: var(--blue-200); }
+  .sp-letter { max-width: 680px; background: #fff; border-radius: var(--radius-sm); padding: clamp(1.4rem, 1rem + 2vw, 2.4rem); box-shadow: var(--shadow); border-top: 6px solid var(--blue); display: grid; gap: 1rem; }
+  .sp-letter p { font-size: 1.15rem; line-height: 1.65; color: var(--ink); }
+  .sp-letter a { font-weight: 800; color: var(--blue-700); white-space: nowrap; }
+  .sp-sig { font-family: var(--font-script); font-size: 1.8rem !important; color: var(--navy) !important; }
+</style>

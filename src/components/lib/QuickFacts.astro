@@ -1,0 +1,61 @@
+---
+/**
+ * Key facts as a real table (answer engines lift tables). With no rows it prints the business basics,
+ * read from business.ts: phone, hours, guarantee, payment, area (pass `place` to name the town).
+ * variant: table (two-column ruled) · grid (2–4 tiles) · strip (one horizontal band, wraps on phones)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import { company, telHref, guarantees, proof } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell {
+  rows?: { label: string; value: string; href?: string; icon?: string }[];
+  place?: string; caption?: string; variant?: 'table' | 'grid' | 'strip';
+}
+const { rows, place, caption, variant = 'table', ...shell } = Astro.props;
+const list = rows ?? [
+  { label: 'Phone', value: company.phone, href: telHref, icon: 'phone' },
+  { label: 'Open', value: company.availability, icon: 'calendar' },
+  { label: 'Serving', value: place ? `${place} and Greater Tucson` : company.serviceAreaStatement, icon: 'pin' },
+  { label: 'Guarantee', value: guarantees[1].name, icon: 'shield' },
+  { label: 'You pay', value: 'After the walkthrough, once you’re happy', icon: 'check' },
+  { label: 'Customers', value: proof.customersLong, icon: 'users' },
+];
+---
+<LxSection {...shell}>
+  {variant === 'table' ? (
+    <table class="qf-table">
+      {caption && <caption>{caption}</caption>}
+      <tbody>{list.map((r) => <tr><th scope="row">{r.label}</th><td>{r.href ? <a href={r.href}>{r.value}</a> : r.value}</td></tr>)}</tbody>
+    </table>
+  ) : (
+    <ul class:list={['qf-list', `qf-${variant}`]} role="list" aria-label={caption}>
+      {list.map((r) => (
+        <li>
+          {r.icon && <span class="qf-ic"><LxIcon name={r.icon} size={22} /></span>}
+          <span class="qf-l">{r.label}</span>
+          <span class="qf-v">{r.href ? <a href={r.href}>{r.value}</a> : r.value}</span>
+        </li>
+      ))}
+    </ul>
+  )}
+</LxSection>
+<style>
+  .qf-table { width: 100%; border-collapse: collapse; font-size: 1.1rem; border-top: 2px solid var(--navy); }
+  .qf-table caption { text-align: left; font-family: var(--font-display); font-weight: 800; color: var(--navy); font-size: var(--step-1); padding-bottom: .8rem; }
+  .qf-table th, .qf-table td { text-align: left; padding: .95rem .2rem; border-bottom: 1px solid var(--line-strong); vertical-align: top; }
+  .qf-table th { width: 34%; font-weight: 800; color: var(--navy); padding-right: 1.2rem; }
+  .qf-table td { color: var(--ink-2); }
+  .qf-table a, .qf-list a { font-weight: 800; color: var(--blue-700); }
+  .qf-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; }
+  .qf-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .qf-grid li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .25rem; box-shadow: var(--shadow-xs); }
+  .qf-ic { color: var(--blue-700); margin-bottom: .2rem; }
+  .qf-l { font-size: .95rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+  .qf-v { font-size: 1.12rem; color: var(--navy); font-weight: 650; line-height: 1.35; }
+  .qf-strip { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0; border-block: 2px solid var(--navy); }
+  .qf-strip li { padding: 1rem 1.1rem; display: grid; gap: .2rem; border-right: 1px solid var(--line-strong); }
+  .qf-strip li:last-child { border-right: 0; }
+  .qf-strip .qf-ic { display: none; }
+  @media (max-width: 640px) { .qf-strip li { border-right: 0; border-bottom: 1px solid var(--line); } .qf-table th { width: 40%; } }
+</style>

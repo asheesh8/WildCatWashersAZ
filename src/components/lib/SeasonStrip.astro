@@ -1,0 +1,57 @@
+---
+/**
+ * When to book in this place: a 12-month strip with marked seasons (monsoon dust, spring pollen,
+ * snowbird arrival, summer heat). Default marks are the metro facts; pass `marks` to localise.
+ * Months are 1–12; a mark can wrap the year (from 10 to 4).
+ * variant: strip (12 cells with bands under them) · list (season rows with month ranges) · compact (one line of chips)
+ */
+import LxSection from './LxSection.astro';
+import type { Shell } from './shell';
+type Mark = { from: number; to: number; label: string; note?: string; kind?: 'dust' | 'pollen' | 'arrive' | 'heat' | 'clean' };
+export interface Props extends Shell { marks?: Mark[]; variant?: 'strip' | 'list' | 'compact' }
+const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const { marks = [
+  { from: 6, to: 9, label: 'Monsoon dust', note: 'Dust is heaviest after storms, roughly June through September.', kind: 'dust' },
+  { from: 3, to: 4, label: 'Spring pollen', note: 'Pollen lands on top of the baseline dust.', kind: 'pollen' },
+  { from: 10, to: 11, label: 'After monsoon', note: 'A clean right after the season stops minerals setting into the glass.', kind: 'clean' },
+] as Mark[], variant = 'strip', ...shell } = Astro.props;
+const inRange = (m: number, k: Mark) => (k.from <= k.to ? m >= k.from && m <= k.to : m >= k.from || m <= k.to);
+const span = (k: Mark) => (k.from === k.to ? M[k.from - 1] : `${M[k.from - 1]}–${M[k.to - 1]}`);
+---
+<LxSection {...shell}>
+  {variant === 'strip' && (
+    <div class="ss" role="table" aria-label="Seasons by month">
+      <div class="ss-row ss-months" role="row">{M.map((m) => <span role="columnheader">{m}</span>)}</div>
+      {marks.map((k) => (
+        <div class="ss-row" role="row" aria-label={`${k.label}: ${span(k)}`}>
+          {M.map((_, i) => <span role="cell" class:list={['ss-cell', inRange(i + 1, k) && `on k-${k.kind ?? 'clean'}`]}></span>)}
+          <span class="ss-lab">{k.label} <em>{span(k)}</em></span>
+        </div>
+      ))}
+    </div>
+  )}
+  {variant === 'list' && (
+    <dl class="sl">{marks.map((k) => <div class={`k-${k.kind ?? 'clean'}`}><dt>{k.label}<span>{span(k)}</span></dt>{k.note && <dd>{k.note}</dd>}</div>)}</dl>
+  )}
+  {variant === 'compact' && (
+    <ul class="sc" role="list">{marks.map((k) => <li class={`k-${k.kind ?? 'clean'}`}><strong>{span(k)}</strong> {k.label}</li>)}</ul>
+  )}
+</LxSection>
+<style>
+  .k-dust { --k: #d9a35f; } .k-pollen { --k: #8cc66d; } .k-arrive { --k: var(--blue); } .k-heat { --k: #f08a5d; } .k-clean { --k: var(--blue-600); }
+  .ss { display: grid; gap: .55rem; overflow-x: auto; }
+  .ss-row { display: grid; grid-template-columns: repeat(12, minmax(2.2rem, 1fr)); gap: 4px; position: relative; }
+  .ss-months span { text-align: center; font-weight: 800; font-size: .95rem; color: var(--navy); }
+  .ss-cell { height: 40px; border-radius: 8px; background: var(--blue-50); }
+  .ss-cell.on { background: var(--k); }
+  .ss-lab { grid-column: 1 / -1; font-weight: 750; color: var(--ink); font-size: 1.02rem; margin: .1rem 0 .4rem; }
+  .ss-lab em { font-style: normal; color: var(--ink-3); font-weight: 600; margin-left: .4rem; }
+  .sl { margin: 0; display: grid; gap: .8rem; }
+  .sl > div { border-left: 6px solid var(--k); background: #fff; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: .9rem 1.1rem; box-shadow: var(--shadow-xs); }
+  .sl dt { font-weight: 800; color: var(--navy); font-size: 1.15rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .sl dt span { color: var(--ink-3); font-weight: 700; }
+  .sl dd { margin: .3rem 0 0; color: var(--ink-2); font-size: 1.06rem; }
+  .sc { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem; }
+  .sc li { border: 2px solid var(--k); border-radius: var(--radius-pill); padding: .4rem 1rem; font-size: 1.04rem; background: #fff; }
+  .sc strong { color: var(--navy); }
+</style>

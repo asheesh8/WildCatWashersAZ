@@ -1,0 +1,60 @@
+---
+/**
+ * First-party data no competitor can copy: what customers in this place actually hired us for,
+ * counted from their reviews. Pass `area` (Doc 4 heading), `details` (neighborhood details) or `reviews`.
+ * Renders nothing when fewer than `min` reviews match, so it never shows a thin or fake-looking chart.
+ * variant: bars (horizontal bars with counts) · chips (ranked pills) · sentence (one plain line)
+ */
+import LxSection from './LxSection.astro';
+import { reviews as all, type Review } from '@/data/reviews';
+import { mixOf, type Shell } from './shell';
+export interface Props extends Shell {
+  area?: string; details?: string[]; reviews?: Review[]; place?: string; min?: number;
+  variant?: 'bars' | 'chips' | 'sentence'; link?: boolean;
+}
+const { area, details, reviews: given, place, min = 5, variant = 'bars', link = true, ...shell } = Astro.props;
+const list = given ?? all.filter((r) => (area && r.area === area) || (details && details.includes(r.detail)));
+const mix = mixOf(list);
+const top = mix[0]?.count || 1;
+const where = place ?? area ?? 'this area';
+const show = list.length >= min && mix.length > 0;
+const names = mix.slice(0, 3).map((m) => m.name.toLowerCase());
+const joined = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+---
+{show && (
+  <LxSection {...shell} title={shell.title ?? `What ${where} customers hire us for`}>
+    {variant === 'sentence' ? (
+      <p class="sm-sent">Of <strong>{list.length} reviews</strong> from {where} customers, most mention <strong>{joined}</strong>.</p>
+    ) : (
+      <figure class="sm">
+        <ol class:list={['sm-list', `sm-${variant}`]} role="list">
+          {mix.map((m) => (
+            <li style={`--w:${Math.max(6, Math.round((m.count / top) * 100))}%`}>
+              {link ? <a class="sm-name" href={`/services/${m.slug}/`}>{m.name}</a> : <span class="sm-name">{m.name}</span>}
+              {variant === 'bars' && <span class="sm-bar" aria-hidden="true"><span></span></span>}
+              <span class="sm-n">{m.count}<span class="sr-only"> reviews</span></span>
+            </li>
+          ))}
+        </ol>
+        <figcaption>Counted from {list.length} published reviews by {where} customers, by the services each review names. A review that names two counts toward both.</figcaption>
+      </figure>
+    )}
+  </LxSection>
+)}
+<style>
+  .sm { margin: 0; display: grid; gap: 1rem; }
+  .sm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+  .sm-bars li { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) 3rem; align-items: center; gap: 1rem; }
+  .sm-name { font-weight: 800; color: var(--navy); font-size: 1.08rem; text-decoration: none; }
+  a.sm-name:hover { text-decoration: underline; }
+  .sm-bar { height: 18px; background: var(--blue-50); border-radius: var(--radius-pill); overflow: hidden; }
+  .sm-bar span { display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, var(--blue-200), var(--blue)); border-radius: inherit; }
+  .sm-n { font-family: var(--font-display); font-weight: 850; font-size: 1.3rem; color: var(--navy); text-align: right; }
+  @media (max-width: 600px) { .sm-bars li { grid-template-columns: minmax(0, 1fr) auto; row-gap: .35rem; } .sm-bar { grid-column: 1 / -1; grid-row: 2; } }
+  .sm-chips { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .sm-chips li { display: inline-flex; align-items: center; gap: .6rem; background: #fff; border: 1px solid var(--blue-200); border-radius: var(--radius-pill); padding: .5rem .6rem .5rem 1.1rem; }
+  .sm-chips .sm-n { background: var(--blue-100); border-radius: var(--radius-pill); padding: .1rem .7rem; font-size: 1.05rem; }
+  figcaption { font-size: .98rem; color: var(--ink-3); max-width: 70ch; }
+  .sm-sent { font-size: var(--step-1); line-height: 1.45; color: var(--ink); max-width: 50ch; }
+  .sm-sent strong { color: var(--navy); }
+</style>
