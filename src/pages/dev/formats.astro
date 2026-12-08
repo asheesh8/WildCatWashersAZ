@@ -1,0 +1,40 @@
+---
+/** Live format catalog: every format in the library, what it picks on each axis, and the page that wears it. Dev only (noindex, out of the sitemap). */
+import Base from '@/layouts/Base.astro';
+import { catalog, CORE, FAMILIES, total } from '@/lib/format';
+const all = catalog();
+const fams = Object.entries(FAMILIES);
+---
+<Base title="Format catalog" description="Every page format in the library." noindex hideCta>
+  <section class="section-tight">
+    <div class="wrap">
+      <h1 class="h2">Format catalog</h1>
+      <p class="lede" style="max-width:70ch;margin-top:.8rem">{total()} formats: {all.length} built from six families of layout choices, plus {CORE.length} hand-built core pages. {all.filter((f) => f.url).length + CORE.length} are in use, one per page. The rest wait for new pages.</p>
+      {fams.map(([key, fam]) => {
+        const list = all.filter((f) => f.family === key);
+        const axes = Object.keys(fam.axes);
+        return (
+          <div class="fam">
+            <h2 class="h3">{fam.code}: {key} ({list.filter((f) => f.url).length} in use of {list.length})</h2>
+            <div class="scroll"><table>
+              <thead><tr><th>Format</th><th>Page</th>{axes.map((a) => <th>{a}</th>)}</tr></thead>
+              <tbody>{list.map((f) => <tr class:list={[!f.url && 'spare']}><td><strong>{f.id}</strong></td><td>{f.url ? <a href={f.url}>{f.url}</a> : 'spare'}</td>{axes.map((a) => <td>{f.picks[a]}</td>)}</tr>)}</tbody>
+            </table></div>
+          </div>
+        );
+      })}
+      <div class="fam">
+        <h2 class="h3">CORE: hand-built pages ({CORE.length})</h2>
+        <div class="scroll"><table><tbody>{CORE.map((c) => <tr><td><strong>{c.id}</strong></td><td><a href={c.url}>{c.url}</a></td><td>{c.name}</td></tr>)}</tbody></table></div>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .fam { margin-top: 2.6rem; display: grid; gap: .8rem; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; padding: .45rem .7rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { background: var(--blue-50); color: var(--navy); position: sticky; top: 0; }
+  .spare td { color: var(--ink-3); }
+</style>

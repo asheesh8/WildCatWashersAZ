@@ -2,6 +2,9 @@
 import Base from '@/layouts/Base.astro';
 import HeroPlace from '@/components/r/HeroPlace.astro';
 import Hero from '@/components/f/Hero.astro';
+import ServiceMix from '@/components/lib/ServiceMix.astro';
+import PlaceIndex from '@/components/lib/PlaceIndex.astro';
+import NearbyPlaces from '@/components/lib/NearbyPlaces.astro';
 import { formatFor } from '@/lib/format';
 import WhoComes from '@/components/r/WhoComes.astro';
 import RuledList from '@/components/r/RuledList.astro';
@@ -133,6 +136,7 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} neighbors say`, 
           <p class="also">We also do <a href="/services/screen-repair/">screen repair</a>, <a href="/services/solar-panel-pigeon-proofing/">solar panel pigeon proofing</a>, <a href="/services/pressure-washing/patios-pool-decks/">patio and pool deck washing</a> and every other service in {t.name}.{kids.length > 0 && <> We also work with <a href="/who-we-help/hoas-communities/">HOAs and communities</a>.</>} <a href="/services/">See all services</a>.</p>
         </div>
       </section>
+      <ServiceMix area={t.reviewArea} place={t.name} variant={f.mix} tone={f.mix === 'bars' ? 'white' : 'sky'} width={f.mix === 'bars' ? 'narrow' : 'wide'} />
     </>
   ) : (
     <WhoComes url={url} area={t.reviewArea} avoid={[...set.local, ...set.more].map((r) => r.n)} tone="mist" />
@@ -144,7 +148,9 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} neighbors say`, 
   <Filmstrip keys={film} title={film.slice(0, 4).every((k) => photoTown[k] === t.slug) ? say(url, 'film-h', [`Recent work in ${t.name}`, `From our ${t.name} jobs`]) : film.slice(0, 4).some((k) => photoTown[k] === t.slug) ? `Recent jobs in ${t.name} and nearby` : say(url, 'film-h', ['Recent jobs across the Tucson area', 'Recent work around Tucson', 'A few of our recent jobs'])} max={4} />
 
   {(kids.length > 0 || secs.length > 0) && (
-    <Directory title={`Where we work in ${t.name}`} links={kids.map((c) => ({ name: c.name, href: communityHref(c) }))} named={secs} id="where" />
+    f.where === 'directory'
+      ? <Directory title={`Where we work in ${t.name}`} links={kids.map((c) => ({ name: c.name, href: communityHref(c) }))} named={secs} id="where" />
+      : <PlaceIndex title={`Where we work in ${t.name}`} items={[...kids.map((c) => ({ name: c.name, href: communityHref(c) })), ...secs]} variant={f.where} id="where" tone={f.where === 'cards' ? 'mist' : 'white'} />
   )}
 
   {!early && featured && !heroVoice && <PullQuote review={featured} heading={aTown} tone="mist" look={f.pq} />}
@@ -167,6 +173,7 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} neighbors say`, 
     </section>
   )}
 
+  {f.near === 'chips' ? (
   <section class="section-tight" data-mfold>
     <div class="wrap">
       <h2 class="h3" style="margin-bottom:1rem">{say(url, 'near-h', ['Nearby areas we serve', `Close to ${t.name}`, 'We also work next door'])}</h2>
@@ -176,6 +183,9 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} neighbors say`, 
       </ul>
     </div>
   </section>
+  ) : (
+    <NearbyPlaces slugs={t.nearby} variant={f.near} title={say(url, 'near-h', ['Nearby areas we serve', `Close to ${t.name}`, 'We also work next door'])} level={3} />
+  )}
 </Base>
 
 <style>

@@ -6,6 +6,7 @@
  */
 import Base from '@/layouts/Base.astro';
 import Hero from '@/components/f/Hero.astro';
+import QuickFacts from '@/components/lib/QuickFacts.astro';
 import { formatFor } from '@/lib/format';
 import HeroBrief from '@/components/r/HeroBrief.astro';
 import WhoComes from '@/components/r/WhoComes.astro';
@@ -141,6 +142,8 @@ const propertyLabel = row.h1.replace(/^(Commercial )?(Window Cleaning|Exterior C
   ))}
 
   {fam === 'audience' && whoLate && <WhoComes url={l.url} avoid={[...set.local, ...set.more].map((r) => r.n)} />}
+
+  {f.facts !== 'none' && <QuickFacts variant={f.facts} title={say(l.url, 'qf-h', ['The basics', 'Wildcat Washers at a glance', 'Before you call'])} tone={f.facts === 'strip' ? 'sky' : 'white'} level={3} />}
 
   {sharedFaqs.length > 0 && (
     <section class="section-tight bg-mist">

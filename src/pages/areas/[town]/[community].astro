@@ -9,6 +9,8 @@
  */
 import Base from '@/layouts/Base.astro';
 import Hero from '@/components/f/Hero.astro';
+import ServiceMix from '@/components/lib/ServiceMix.astro';
+import DiffersNote from '@/components/lib/DiffersNote.astro';
 import { formatFor } from '@/lib/format';
 import HeroPostcard from '@/components/r/HeroPostcard.astro';
 import NoteCard from '@/components/r/NoteCard.astro';
@@ -132,7 +134,7 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
       <div class="place-copy">
         <h2 class="h2">{c.kind === 'hoa' ? `Serving ${c.name} homeowners${c.hoa ? ' and the HOA' : ''}` : `Window cleaning for ${c.name} homes`}</h2>
         <p class="lede">{c.intro}</p>
-        <p class="differs"><Icon name="pin" size={20} /><span>{differsLink ? <>{differsText.slice(0, differsAt)}<a href={communityHref(differsLink)}>{differsLink.name}</a>{differsText.slice(differsAt + differsLink.name.length)}</> : differsText}</span></p>
+        {f.differs === 'own' && <p class="differs"><Icon name="pin" size={20} /><span>{differsLink ? <>{differsText.slice(0, differsAt)}<a href={communityHref(differsLink)}>{differsLink.name}</a>{differsText.slice(differsAt + differsLink.name.length)}</> : differsText}</span></p>}
         {mentioned.length > 0 && (
           <p>{c.name} customers have reviewed us for {mentioned.map((m, i) => <>{i > 0 && (i === mentioned.length - 1 ? ' and ' : ', ')}<a href={m.href}>{m.label}</a></>)}. {fiveLine === 0 && <>Every window job is our <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>, and you don’t pay until you’re happy.</>}{fiveLine === 1 && <>Windows get the full <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>: glass, frames, sills, tracks and screens.</>}{fiveLine === 2 && <>The bill comes after you’ve walked the job with the crew, and the windows are always the <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>.</>}</p>
         )}
@@ -143,6 +145,8 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
     </div>
   </section>
 
+
+  {f.differs !== 'own' && <DiffersNote text={differsText} place={c.name} sibling={differsLink ? { name: differsLink.name, href: communityHref(differsLink) } : undefined} variant={f.differs === 'split' && !differsLink ? 'callout' : f.differs} width="narrow" pad="tight" />}
 
   {middle.map((k) => k === 'depth' ? (
     d?.sections && <DepthSections sections={d.sections} look={f.depth} heading={d.heading ?? `Local to ${c.name}`} tone={condFirst ? 'plain' : 'mist'} mfold />
@@ -157,7 +161,8 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
       </section>
     )
   ) : (
-    <Filmstrip keys={photos.gallery} title={filmTitle} max={3} avoid={f.hero === 'postcard' ? [] : photos.gallery.slice(0, f.hero === 'sky' ? 2 : f.hero === 'duo' ? 1 : 0)} />
+    <><ServiceMix details={c.reviewDetails} reviews={c.reviewDetails ? undefined : set.local} place={c.name} variant={f.mix} tone="sky" width="narrow" />
+    <Filmstrip keys={photos.gallery} title={filmTitle} max={3} avoid={f.hero === 'postcard' ? [] : photos.gallery.slice(0, f.hero === 'sky' ? 2 : f.hero === 'duo' ? 1 : 0)} /></>
   ))}
 
   {c.sections && c.sections.length > 0 && (

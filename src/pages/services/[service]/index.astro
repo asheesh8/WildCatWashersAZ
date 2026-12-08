@@ -1,6 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro';
 import Hero from '@/components/f/Hero.astro';
+import SeasonStrip from '@/components/lib/SeasonStrip.astro';
 import { formatFor } from '@/lib/format';
 import HeroSplit from '@/components/r/HeroSplit.astro';
 import Ledger from '@/components/r/Ledger.astro';
@@ -118,6 +119,8 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
     ]} />
   ))}
 
+  {['window-cleaning', 'solar-panel-cleaning'].includes(s.slug) && <SeasonStrip variant={f.season} title={isWindow ? 'When Tucson glass gets dirty' : 'When Tucson panels get dirty'} tone="sky" />}
+
   {featured && <PullQuote review={featured} heading={`${matched.length} reviews mention our ${s.short.toLowerCase()} work`} tone="plain" look={f.pq} />}
   {reviews.length > 0 && (
     <section class="section-tight">
@@ -189,6 +192,7 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
   .svc-ans { margin-top: clamp(1.8rem, 1.4rem + 1.5vw, 2.6rem); }
   /* Wider screens: the list breaks out of the narrow FAQ column to the full page width (three columns). */
   @media (min-width: 760px) { .svc-ans { --w: min(100vw - 2 * var(--gutter), var(--max)); width: var(--w); margin-inline: calc(50% - var(--w) / 2); } }
+  @media (min-width: 760px) { :global(.faq-k-split) .svc-ans, :global(.faq-k-cols) .svc-ans { width: auto; margin-inline: 0; } }
   /* Phones: one closed row styled like the questions above it (data-mfold folds it from first paint). */
   @media (max-width: 759px) {
     :global(.js) .svc-ans { margin-top: .6rem; padding-inline: 1.1rem !important; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }

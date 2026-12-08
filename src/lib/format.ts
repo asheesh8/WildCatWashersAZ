@@ -20,7 +20,7 @@ export type Picks = Record<string, string>;
 export type Format = { id: string; family: FamilyKey; n: number; picks: Picks };
 
 /** Axis weights: a different hero or running order changes a page more than a different FAQ layout. */
-const WEIGHT: Record<string, number> = { hero: 3, order: 2.5, depth: 2, secs: 2, toc: 1.5, intro: 1.5, steps: 1.5, local: 1.5 };
+const WEIGHT: Record<string, number> = { mix: 1.5, differs: 1.5, where: 1.5, hero: 3, order: 2.5, depth: 2, secs: 2, toc: 1.5, intro: 1.5, steps: 1.5, local: 1.5 };
 
 export const FAMILIES = {
   /** Town pages (/areas/<town>/). */
@@ -32,6 +32,9 @@ export const FAMILIES = {
       depth: ['prose', 'cards', 'spot', 'trio', 'rail'],
       cond: ['ruled', 'cards', 'num'],
       svc: ['zigzag', 'cards', 'list'],
+      mix: ['bars', 'chips', 'sentence'],
+      where: ['directory', 'columns', 'cards', 'ruled'],
+      near: ['chips', 'cards', 'list', 'inline'],
       proof: ['early', 'late'],
       pq: ['banner', 'card', 'side'],
       rev: ['grid', 'wall', 'lead'],
@@ -48,6 +51,8 @@ export const FAMILIES = {
       intro: ['note-right', 'note-left', 'note-below'],
       depth: ['cards', 'prose', 'spot', 'trio', 'rail', 'ledger'],
       known: ['list', 'tiles', 'strip'],
+      differs: ['own', 'callout', 'split', 'line'],
+      mix: ['bars', 'chips', 'sentence'],
       pq: ['banner', 'card', 'side'],
       rev: ['grid', 'wall', 'lead'],
       faq: ['center', 'split', 'cols'],
@@ -94,6 +99,7 @@ export const FAMILIES = {
       rev: ['grid', 'wall', 'lead'],
       faq: ['center', 'split', 'cols'],
       rel: ['chips', 'rows', 'cards'],
+      facts: ['none', 'table', 'grid', 'strip'],
       trust: ['navy', 'light', 'white'],
     },
   },
@@ -104,6 +110,7 @@ export const FAMILIES = {
       hero: ['split', 'band', 'duo', 'tall', 'pane'],
       order: ['why-film-who-glance', 'why-who-glance-film', 'glance-why-film-who', 'why-glance-who-film'],
       why: ['zigzag', 'cards', 'list'],
+      season: ['strip', 'list', 'compact'],
       pq: ['banner', 'card', 'side'],
       rev: ['grid', 'wall', 'lead'],
       faq: ['center', 'split', 'cols'],
