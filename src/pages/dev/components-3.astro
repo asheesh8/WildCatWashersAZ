@@ -6,6 +6,7 @@ import PlaceHero from '@/components/lib/PlaceHero.astro';
 import ReviewDigest from '@/components/lib/ReviewDigest.astro';
 import ServiceTownNotes from '@/components/lib/ServiceTownNotes.astro';
 import PlaceDigest from '@/components/lib/PlaceDigest.astro';
+import SeeAlsoLine from '@/components/lib/SeeAlsoLine.astro';
 import { guidePages } from '@/data/guides';
 import { communities, communityBySlug } from '@/data/areas';
 import { placeHeadline } from '@/components/lib/headlines';
@@ -81,6 +82,12 @@ const heads = communities.map((c) => ({ c, h: placeHeadline(c) }));
   <PlaceDigest community="pima-canyon" title="Pima Canyon and the Foothills, by our numbers" width="narrow" />
   <p class="cat-tag wrap">PlaceDigest / facts (community: Legends)</p>
   <PlaceDigest community="legends" variant="facts" tone="mist" title="Legends at a glance" />
+  <p class="cat-tag wrap">PlaceDigest / prose (service in town: window cleaning, Oro Valley)</p>
+  <PlaceDigest town="oro-valley" service="window-cleaning" title="Window cleaning in Oro Valley, by our numbers" width="narrow" mfold={false} />
+  <p class="cat-tag wrap">SeeAlsoLine / line · chips · rule</p>
+  <SeeAlsoLine width="narrow" />
+  <SeeAlsoLine variant="chips" topics={['crew', 'pricing', 'pay', 'guarantee']} lead="Read more:" />
+  <SeeAlsoLine variant="rule" topics={['process', 'guarantee', 'club', 'reviews']} lead="Before you book" width="narrow" />
 </Base>
 <style>
   .cat-intro { padding-block: 2rem 1rem; display: grid; gap: .5rem; }
