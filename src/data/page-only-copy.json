@@ -75,7 +75,7 @@
    "We clean windows in SaddleBrooke One, SaddleBrooke Two, The Preserve and SaddleBrooke Ranch, Robson's newer community just to the north, which is a regular stop for us. Most houses here are one level, facing the mountains, so ladders rarely come out and screens end up being a big share of the work.",
    "Reviews from here tend to talk about the same two things. A resident reported the crew “washed my screens and outside windows, in an hour”. Up at SaddleBrooke Ranch, another wrote that “Angel did a great job at washing my windows and cleaning my screens.”",
    "SaddleBrooke residents identify strongly with their own HOA. Booking several SaddleBrooke homes on one day? Tell us when you call. Group work gets its own quote, and the time saved on the road shows up in it. For a single home, the visit is the same 5-in-1 every time: glass, frames, sills, tracks and screens, all cleaned by hand. You can also keep it on the Wildcat Club, three visits a year with reminders sent automatically.",
-   "We try to send the same technicians to recurring customers, though we can't promise the same person every visit. Our technicians are paid well above the industry standard, which is how we keep good ones; some have left other companies to work here. One SaddleBrooke customer put it simply: “These young men did a thorough job. Excellent customer service.” Inside the house, mirrors, skylights, shower glass and glass doors can be added; they're counted as extra panes. Customers have also had us clean windows behind decorative metal grates, which make the glass hard to reach, without any trouble. Another homeowner there found the team “very pleasant to deal with”."
+   "We try to send the same technicians to recurring customers, though we can't promise the same person every visit. Our technicians are paid well above the industry standard, which is how we keep good ones; some have left other companies to work here. One SaddleBrooke customer put it simply: “These young men did a thorough job. Excellent customer service.” Inside the house, mirrors, skylights, shower glass and glass doors can be added; they're counted as extra panes. Customers have also had us clean windows behind decorative metal grates, which make the glass hard to reach, without any trouble. Another homeowner there found the team “very pleasant to deal with”. White sprinkler marks get rubbed off the panes with the finest grade of steel wool alongside walnut pads, at no added cost. Your technicians wear Wildcat Washers uniforms and pull up in a marked company truck."
   ],
   "sources": [
    "FAQ 109, FAQ 110 (One, Two, The Preserve, SaddleBrooke Ranch; Ranch a regular stop)",
@@ -89,10 +89,12 @@
    "Doc 1 §15 Team (pay above industry standard; technicians left other companies; continuity aimed for, not promised)",
    "R130 (SaddleBrooke)",
    "Doc 1 §2 Included add-ons (mirrors, skylights, glass doors, shower glass; decorative metal grates verified in reviews)",
-   "R125 (SaddleBrooke)"
+   "R125 (SaddleBrooke)",
+   "Doc 1 §2 Hard water, included (0000 steel wool, walnut pads, no extra charge)",
+   "Doc 1 §15 Team (uniformed, branded and marked vehicles)"
   ],
   "batch": 1,
-  "words": 282
+  "words": 318
  },
  "/areas/green-valley/": {
   "heading": "A few Green Valley visits, in customers' words",
@@ -125,7 +127,7 @@
    "SaddleBrooke sits at the base of the Catalinas north of Catalina, and it's one of our strongest communities: we have customers throughout SaddleBrooke One, SaddleBrooke Two and The Preserve. Just past it is SaddleBrooke Ranch, Robson's newer 55+ community near Oracle, and then Oracle itself, an older mountain town with hillside custom homes. We work in all three.",
    "Customers here keep their notes short. “Friendly, efficient, & did an excellent job,” one wrote after a window wash. An Oracle customer said the crew was “courteous and prompt.”",
    "Most SaddleBrooke homes are single-story with a lot of glass facing the mountains, and plenty of residents spend part of the year away. Let us know which week you return, and we'll have the house done by then. Inside, the crew wears shoe covers and puts towels down under every window, so the house stays as clean as the glass. If you're on the Wildcat Club, the three visits a year are scheduled for you, with reminders, and your rate is locked for the year.",
-   "SaddleBrooke Ranch is still being built, with a resort clubhouse and golf, so some homes there are brand new. Those homes get an initial post-construction clean first, to lift the leftover building mess. After that, it's the same visit as anywhere in SaddleBrooke. “Will definitely be using them again,” one SaddleBrooke customer wrote. Golfers in The Preserve, SaddleBrooke's youngest neighborhood, are customers too. Another SaddleBrooke review praised “great work from young professionals”."
+   "SaddleBrooke Ranch is still being built, with a resort clubhouse and golf, so some homes there are brand new. Those homes get an initial post-construction clean first, to lift the leftover building mess. After that, it's the same visit as anywhere in SaddleBrooke. “Will definitely be using them again,” one SaddleBrooke customer wrote. Golfers in The Preserve, SaddleBrooke's youngest neighborhood, are customers too. Another SaddleBrooke review praised “great work from young professionals”. SaddleBrooke sits at the northern end of the territory we serve, which runs all the way down to Sonoita, and neither end carries a trip fee. Locals usually lead with their HOA's name when they phone us, which tells the crew exactly which gate to head for."
   ],
   "sources": [
    "Doc 3 §9 SaddleBrooke (55+ community north of Catalina at the base of the Catalinas; SaddleBrooke Ranch near Oracle; Oracle older, hillside custom homes)",
@@ -144,10 +146,12 @@
    "Doc 3 §9 SaddleBrooke (The Preserve newest golf neighborhood within SaddleBrooke Two)",
    "FAQ 108",
    "R122 (SaddleBrooke)",
-   "Doc 3 §4 / FAQ 167 (arrival-date booking)"
+   "Doc 3 §4 / FAQ 167 (arrival-date booking)",
+   "FAQ 119 (from SaddleBrooke to Sonoita, no trip charge)",
+   "Doc 3 §9 SaddleBrooke (residents identify strongly with their specific HOA)"
   ],
   "batch": 1,
-  "words": 244
+  "words": 291
  },
  "/services/solar-panel-cleaning/green-valley/": {
   "heading": "Green Valley arrays and the seasons",
