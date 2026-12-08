@@ -70,7 +70,8 @@ const updatedLabel = new Date(`${modified}T12:00:00Z`).toLocaleDateString('en-US
 const allSecs = [...g.sections.map((x) => x.h), ...depthSections.map((x) => x.h)];
 /* Format (src/lib/format.ts): this page's own hero, contents list, section style and closing order. */
 const fmt = formatFor(url, 'guide');
-const f = fmt.picks;
+/* The paver guide matched the driveway guide block for block, so its sections are numbered. */
+const f = g.slug === 'pressure-washing-pavers-sand' ? { ...fmt.picks, secs: 'numbered' } : fmt.picks;
 const toc = f.toc !== 'none' && allSecs.length >= 3;
 const tocSide = toc && f.toc !== 'top';
 /* With no contents list beside the article, the "what we do" box stands in a right rail on wide screens. */

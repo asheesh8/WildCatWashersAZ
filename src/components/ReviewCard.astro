@@ -8,7 +8,8 @@ const { review: r, large = false, solo = false, deskClamp = false } = Astro.prop
 /* Hand-built pages always print the whole quote; templated pages share a budget of two full printings per review. */
 const path = Astro.url.pathname;
 const core = !/^\/(areas|services|guides|commercial|who-we-help)\/./.test(path);
-const short = !core && r.text.length > 220 && !printsInFull(r.n, path) ? opening(r.text) : '';
+/* A very long review (over 500 characters) always shows its opening on templated pages; the whole of it is on /reviews/. */
+const short = core || r.text.length <= 220 ? '' : r.text.length > 500 ? opening(r.text, 260) : !printsInFull(r.n, path) ? opening(r.text) : '';
 const cut = short && short.length < r.text.length - 20 ? short : '';
 const long = !cut && r.text.length > (solo ? 205 : 150);
 const xlong = deskClamp && r.text.length > 420;

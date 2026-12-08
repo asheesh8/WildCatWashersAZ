@@ -75,7 +75,7 @@ export const guides: Guide[] = [
       {
         h: 'Related questions worth reading',
         p: [
-          "Our page on comparing window cleaning quotes goes deeper on scope and pricing. You’ll also find answers on whether window cleaners are licensed and insured in Arizona, whether it’s safe to let a crew inside your home, what happens if a window cleaner breaks something, and what’s behind the awards Tucson readers voted on.",
+          "Our page on comparing window cleaning quotes goes deeper on scope and pricing. You’ll also find answers on whether window cleaners are licensed and insured in Arizona and whether it’s safe to let a crew inside your home. Two more cover what happens if a window cleaner breaks something, and what’s behind the awards Tucson readers voted on.",
         ],
       },
     ],
@@ -210,7 +210,7 @@ export const guides: Guide[] = [
         h: "Things that don’t wait for a season",
         p: [
           "Dust and mineral buildup happen all year in Tucson, so the seasons are reasons on top of the baseline, not the only reasons. Pigeon proofing a solar array costs least before birds move in, which makes any time a good time. Torn or bent screens can be repaired whenever you notice them.",
-          "For more, read our answers on the best time of year to clean windows in Tucson, whether to clean before or after monsoon, how often to clean solar panels, and how often to pressure wash a driveway in Arizona.",
+          "For more, read our answers on the best time of year to clean windows in Tucson and whether to clean before or after monsoon. We also cover how often to clean solar panels, and how often to pressure wash a driveway in Arizona.",
         ],
       },
     ],
@@ -251,7 +251,7 @@ export const guides: Guide[] = [
         p: [
           "Mineral spotting left on glass is easy to remove early. Left long enough, it etches into the glass, and etching can’t be cleaned. A post-monsoon visit keeps the season’s spotting from settling in for the winter.",
           "If you spend summers away, the cleaning can be booked ahead and timed to your return, so the house is clear of storm dust when you walk in. Nobody needs to be home for exterior work.",
-          "Our answers on whether to clean windows before or after monsoon, whether rain cleans solar panels, what happens if it rains after a window cleaning, and the white spots that show up on solar panels after rain go into each of these in more detail.",
+          "Each of these has its own answer page: whether to clean windows before or after monsoon, and whether rain cleans solar panels. There is one on what happens if it rains after a window cleaning, and one on the white spots that show up on solar panels after rain.",
         ],
       },
     ],

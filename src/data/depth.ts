@@ -1083,7 +1083,7 @@ export const depth: Record<string, Depth> = {
     answer:
       'Yes, Wildcat Washers works with real estate agents, mostly on listing prep and pre-sale cleaning. Clean windows make a home look well kept, in person and in listing photos. And every real estate agent who’s hired us once has kept using us. We won’t claim a number for how much faster a home sells.',
     sections: [
-      { h: 'Before the photographer', p: 'Glass, frames, sills, tracks and screens all show in listing photos and at showings, so every window gets the full [5-in-1 Deep Clean](/services/window-cleaning/): cleaned by hand, tracks vacuumed out, screens reconditioned, and every pane double checked before we walk the job. [Getting your home ready to sell](/guides/getting-your-home-ready-to-sell/) covers the rest.' },
+      { h: 'Before the photographer', p: 'Glass, frames, sills, tracks and screens all show in listing photos and at showings, so every window gets the full [5-in-1 Deep Clean](/services/window-cleaning/). That means glass cleaned by hand, tracks vacuumed out, screens reconditioned, and every pane double checked before we walk the job. [Getting your home ready to sell](/guides/getting-your-home-ready-to-sell/) covers the rest.' },
       { h: 'Vacant listings', p: 'You don’t need to be there, and neither do your sellers. Plenty of our customers aren’t home, especially for exterior work. We keep payment on file and charge after the job.' },
       { h: 'Solar panels, driveways and screens too', p: 'If the listing needs more than glass, book it in the same visit. Several services at once saves us time and routing, and we pass that back: one visit costs less than several. That includes [driveways and garage floors](/services/pressure-washing/driveways-garage-floors/), [solar panel cleaning](/services/solar-panel-cleaning/) and [screen repair](/services/screen-repair/).' },
     ],
@@ -1835,7 +1835,7 @@ const round10Add: Record<string, { sections: DepthSection[]; quoted?: number[] }
   },
   '/areas/vail-az/': {
     sections: [
-      { h: 'Rincon Valley, all of it', p: 'Rincon Valley is the local name for Vail and the area east of Houghton at the foot of the Rincons, and we cover all of it: [Del Webb at Rocking K](/areas/vail-az/del-webb-at-rocking-k/), [Del Webb at Rancho del Lago](/areas/vail-az/del-webb-at-rancho-del-lago/), [Academy Village](/areas/vail-az/academy-village/), Rancho del Lago and the newer family subdivisions.' },
+      { h: 'Rincon Valley, all of it', p: 'Rincon Valley is the local name for Vail and the area east of Houghton at the foot of the Rincons. We cover all of it: [Del Webb at Rocking K](/areas/vail-az/del-webb-at-rocking-k/), [Del Webb at Rancho del Lago](/areas/vail-az/del-webb-at-rancho-del-lago/), [Academy Village](/areas/vail-az/academy-village/), Rancho del Lago and the newer family subdivisions.' },
       { h: 'Pets and a busy house', p: 'Our crews love animals and are careful and kind with them on every job. There’s nothing to prepare before we arrive, and anything we move goes back where it was.' },
     ],
   },

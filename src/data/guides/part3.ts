@@ -410,7 +410,7 @@ export const guides: Guide[] = [
       {
         h: 'What wears a solar screen out',
         p: [
-          "Screens rarely fail all at once. The usual story is slow fading from years of direct sun. In Southern Arizona, with sun on 300-plus days a year, a screen on a west or south wall works harder than one on a north wall, so it’s normal for screens on the sunniest sides to show age first.",
+          "Screens rarely fail all at once. The usual story is slow fading from years of direct sun. Southern Arizona gets sun on 300-plus days a year, and a screen on a west or south wall works harder than one on a north wall. It’s normal for screens on the sunniest sides to show age first.",
           "Material quality is the other big factor. Cheaper mesh fades faster. That’s why we use Phifer, which is fade-resistant, mildew-resistant and pet-resistant, and made in the USA.",
         ],
       },
@@ -540,7 +540,7 @@ export const guides: Guide[] = [
       {
         h: 'What we do when water alone is not enough',
         p: [
-          "Some surfaces need more than a rinse, and for those we add a hand step, not a chemical soak. Our Arizona room and screen enclosure process is a good example. The crew scrubs the screens with a brush and cleaning solution to agitate and lift the dirt, pressure washes from the inside out to flush the solution and dust off the mesh, then pressure washes from the outside in with a surface cleaner for a final deep clean. The floors get cleaned too. The result is mesh that looks like new, with the fine embedded dust gone.",
+          "Some surfaces need more than a rinse, and for those we add a hand step, not a chemical soak. Our Arizona room and screen enclosure process is a good example. The crew scrubs the screens with a brush and cleaning solution to agitate and lift the dirt. Next they pressure wash from the inside out to flush the solution and dust off the mesh. Then they pressure wash from the outside in with a surface cleaner for a final deep clean. The floors get cleaned too. The result is mesh that looks like new, with the fine embedded dust gone.",
         ],
       },
       {

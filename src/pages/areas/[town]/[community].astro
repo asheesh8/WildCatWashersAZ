@@ -113,8 +113,20 @@ const differsText = (otherParts.length ? otherParts : notPageNote.length ? notPa
 const differsLink = communities.filter((x) => x.slug !== c.slug && !x.pending && differsText.includes(x.name)).sort((a, b) => differsText.indexOf(a.name) - differsText.indexOf(b.name))[0];
 /* A one-line note sits in the intro; only a longer comparison gets a band of its own. */
 /* Closing order (reviews, numbers block, HOA links), seeded per page. */
-const noteLate = formatFor(url, 'community').picks.intro === 'note-below';
-const tailOrder = ([['rev', 'nums', 'hoa'], ['hoa', 'rev', 'nums'], ['nums', 'hoa', 'rev']] as const)[vary(url, 3, 'tail')];
+/* A few pages came out with the same run of blocks as another community. Each takes a second arrangement:
+   'a' runs the middle sections in reverse and turns the closing order once,
+   'b' moves the note to the other side of the middle and turns the closing order twice,
+   'c' moves the note and reverses the middle, 'd' only turns the closing order,
+   'e' brings the reviews up ahead of the local sections. */
+const reshape: Record<string, 'a' | 'b' | 'c' | 'd' | 'e'> = { 'the-highlands-at-dove-mountain': 'e', 'del-webb-at-rocking-k': 'e',
+
+  'la-paloma': 'b', 'sonora-at-rancho-sahuarita': 'b', 'del-webb-at-dove-mountain': 'b', 'sam-hughes': 'b',
+  'sunflower-at-continental-ranch': 'a', 'stone-canyon': 'b', 'vactor-ranch': 'a', 'forty-niner-country-club-estates': 'a',
+};
+const alt = reshape[c.slug];
+const noteLate = (formatFor(url, 'community').picks.intro === 'note-below') !== (alt === 'b' || alt === 'c');
+const tails = [['rev', 'nums', 'hoa'], ['hoa', 'rev', 'nums'], ['nums', 'hoa', 'rev']] as const;
+const tailOrder = tails[(vary(url, 3, 'tail') + (alt === 'a' || alt === 'd' ? 1 : alt === 'b' ? 2 : 0)) % 3];
 const differsInline = formatFor(url, 'community').picks.differs === 'own' || differsText.length < 160;
 const differsAt = differsLink ? differsText.indexOf(differsLink.name) : -1;
 /* The strip's heading only names the town when its photos were taken there. */
@@ -145,7 +157,7 @@ const fmt = formatFor(url, 'community');
 /* With no second photo to lead with, the later sibling changes the shape around the shared photo instead. */
 const f = sameOpen && !leadNext ? { ...fmt.picks, hero: ['tall', 'sky', 'band'].includes(otherLook) ? 'ticket' : 'tall' } : fmt.picks;
 const heroVoice = f.hero === 'voice' && featured;
-const middle = f.order.split('-');
+const middle = alt === 'a' || alt === 'c' ? f.order.split('-').reverse() : f.order.split('-');
 const listNames = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
 const ticket = [
   ...(set.count > 0 ? [{ term: 'Reviews from here', body: `${set.count} five-star review${set.count === 1 ? '' : 's'} from ${c.name} customers.` }] : []),
@@ -192,6 +204,10 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
 
   {!differsInline && <DiffersNote title={differsLink ? `Next door to ${c.name}` : `${c.name} and its neighbors`} level={3} text={differsLink && f.differs !== 'split' ? `${differsText.slice(0, differsAt)}[${differsLink.name}](${communityHref(differsLink)})${differsText.slice(differsAt + differsLink.name.length)}` : differsText} place={c.name} sibling={differsLink ? { name: differsLink.name, href: communityHref(differsLink) } : undefined} variant={f.differs === 'split' && !differsLink ? 'callout' : f.differs} width="narrow" pad="tight" />}
 
+  {alt === 'e' && <>
+  {featured && !heroVoice && <PullQuote review={featured} heading={`From a ${c.name} customer`} tone={vary(url, 2, 'pq') ? 'blue' : 'mist'} look={f.pq} />}
+  {(restSet.local.length > 0 || restSet.more.length > 0) && <ReviewSetBlock set={restSet} look={f.rev} title={set.count ? say(url, 'rev-h', [`What ${c.name} residents say`, `Reviews from ${c.name}`, `${c.name} customers, in their words`]) : say(url, 'rev-h', [`What ${townName} neighbors say`, `Reviews from around ${townName}`, `From customers near ${c.name}`])} />}
+  </>}
   {middle.map((k) => k === 'depth' ? (
     d?.sections && <DepthSections sections={d.sections} look={f.depth} heading={d.heading ?? `Local to ${c.name}`} tone={condFirst ? 'plain' : 'mist'} mfold />
   ) : k === 'known' ? (
@@ -226,7 +242,7 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
 
   {/* The closing blocks run in one of three orders, so thin pages don't all end the same way. */}
   {tailOrder.map((k) => k === 'rev' ? (
-    <>
+    alt !== 'e' && <>
   {featured && !heroVoice && <PullQuote review={featured} heading={`From a ${c.name} customer`} tone={vary(url, 2, 'pq') ? 'blue' : 'mist'} look={f.pq} />}
   {(restSet.local.length > 0 || restSet.more.length > 0) && <ReviewSetBlock set={restSet} look={f.rev} title={set.count ? say(url, 'rev-h', [`What ${c.name} residents say`, `Reviews from ${c.name}`, `${c.name} customers, in their words`]) : say(url, 'rev-h', [`What ${townName} neighbors say`, `Reviews from around ${townName}`, `From customers near ${c.name}`])} />}
     </>
