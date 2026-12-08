@@ -6,9 +6,11 @@ export interface Props { set: ReviewSet; title: string; look?: 'grid' | 'wall' |
 const { set, title, look = 'grid', tone = 'plain' } = Astro.props;
 // Phones: when a page has its own local reviews, the wider-area set waits behind a button (saves a full swipe row of scrolling).
 const fold = set.local.length > 0 && set.more.length > 0;
+// One review alone: the heading stands beside it on wide screens, so the row isn't mostly empty.
+const one = set.local.length + set.more.length === 1;
 ---
 <section class:list={['section', tone === 'mist' && 'bg-mist']} data-sec="reviews">
-  <div class="wrap">
+  <div class:list={['wrap', one && 'rs-one']}>
     <div class="section-head">
       <h2 class="h2 sweep">{title}</h2>
     </div>
@@ -35,6 +37,13 @@ const fold = set.local.length > 0 && set.more.length > 0;
 </section>
 <style>
   .rs-label { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; margin-bottom: 1rem; color: var(--navy); }
+  @media (min-width: 900px) {
+    .rs-one { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1rem 3.5rem; align-items: start; }
+    .rs-one > .section-head { grid-column: 1; margin-bottom: 0; }
+    .rs-one > .rs-all { grid-column: 1; grid-row: 2; margin-top: 0 !important; }
+    .rs-one > :global(.rgrid), .rs-one > .rs-more { grid-column: 2; grid-row: 1 / span 2; }
+    .rs-one :global(.rgrid) { grid-template-columns: minmax(0, 1fr); }
+  }
   .rs-toggle { display: none; }
   .rs-toggle[hidden] { display: none !important; }
   @media (max-width: 759px) {

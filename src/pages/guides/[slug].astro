@@ -49,6 +49,9 @@ const restates = (h: string) => { const a = topicWords(h); return a.size > 0 && 
 const alwaysKeep = new Set(['Per pane, explained']);
 const depthSections = (d?.sections ?? []).filter((x) => alwaysKeep.has(x.h) || !restates(x.h));
 const links = ownerLinks(items, url);
+/* The page's own question is already the H1 with its answer under it, so the closing list doesn't ask it again. */
+const sameQ = (q: string) => q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const shownItems = items.filter((x) => sameQ(x.q) !== sameQ(row.h1));
 const related = g.related
   .filter((h) => h !== url && planFor(h))
   .map((h) => ({ href: h, label: guideByUrl.get(h)?.row.h1 ?? planFor(h)?.h1 ?? h }))
@@ -70,6 +73,8 @@ const fmt = formatFor(url, 'guide');
 const f = fmt.picks;
 const toc = f.toc !== 'none' && allSecs.length >= 3;
 const tocSide = toc && f.toc !== 'top';
+/* With no contents list beside the article, the "what we do" box stands in a right rail on wide screens. */
+const rail = !tocSide;
 const slugify = (h: string) => h.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const first = guideFirst(url);
 const figPool = first.pool;
@@ -87,11 +92,10 @@ const relFirst = f.close === 'rel-faq';
 const doFirst = f.tail === 'do-proof';
 const kind = isGuide ? 'Guide' : 'Straight answer';
 const metaLine = `Answered by the Wildcat Washers crew · Updated <time datetime="${modified}">${updatedLabel}</time>${isGuide ? ` · ${minutes} min read` : ''}`;
+/* The ticket card lists what the page covers, section by section, in place of reading-time filler. */
 const ticket = [
-  ...(s ? [{ term: 'About', body: s.name }] : []),
-  { term: 'On this page', body: `${allSecs.length} short section${allSecs.length === 1 ? '' : 's'}${items.length > 1 ? ` and ${items.length} quick answers` : ''}.` },
-  { term: 'Reading time', body: `About ${minutes} minute${minutes === 1 ? '' : 's'}.` },
-  { term: 'Written by', body: 'The crew that does the work.' },
+  ...allSecs.slice(0, 3).map((h, i) => ({ term: `Part ${i + 1}`, body: h })),
+  ...(s ? [{ term: 'Service', body: s.name }] : []),
 ];
 const article = {
   '@type': 'Article',
@@ -112,10 +116,10 @@ const article = {
   <div class="read-bar" aria-hidden="true"></div>
   {first.hero === 'article'
     ? <HeroArticle title={row.h1} answer={answer} crumbs={crumbs} kind={kind} updated={{ iso: modified, label: updatedLabel }} minutes={isGuide ? minutes : undefined} ans={first.ans} tint={first.tint} align={f.lead === 'photo' ? 'center' : 'left'} />
-    : <Hero look={first.hero} title={row.h1} eyebrow={kind} answer={answer} meta={metaLine} crumbs={crumbs} photos={heroPhoto ? [heroPhoto] : []} cta={false} facts={ticket} factsTitle="Before you read" flip={vary(url, 2, 'hero') === 1} track="guide-hero" ans={first.ans} tint={first.tint} photoFirst={f.lead === 'photo' && Boolean(heroPhoto)} />}
+    : <Hero look={first.hero} title={row.h1} eyebrow={kind} answer={answer} meta={metaLine} crumbs={crumbs} photos={heroPhoto ? [heroPhoto] : []} cta={false} facts={ticket} factsTitle="What this answer covers" flip={vary(url, 2, 'hero') === 1} track="guide-hero" ans={first.ans} tint={first.tint} photoFirst={f.lead === 'photo' && Boolean(heroPhoto)} />}
 
   <article class:list={['section-tight art', toc && 'has-toc', f.secs === 'cards' && 'bg-mist']} data-toc={toc ? f.toc : 'none'} data-secs={f.secs} data-do={f.do}>
-    <div class:list={[tocSide ? 'wrap art-grid' : 'wrap-narrow', 'body', toc && `toc-${f.toc}`]}>
+    <div class:list={[tocSide ? 'wrap art-grid' : rail ? 'wrap art-rail' : 'wrap-narrow', 'body', toc && `toc-${f.toc}`]} data-rail={rail ? 'do' : undefined}>
       {toc && (
         <nav class="toc" aria-label="On this page">
           <p class="toc-h">On this page</p>
@@ -170,6 +174,7 @@ const article = {
           <ReviewGrid reviews={proof} />
         </section>
       )}
+{!rail && (
       <aside class:list={['do', `do-${f.do}`]}>
         <h2 class="h3">{say(url, 'do-h', ['What we do about it', 'How we handle it', 'What we do on the job'])}</h2>
         <p>{g.doAbout}</p>
@@ -178,13 +183,24 @@ const article = {
           <a class="phone-cta" href={telHref} data-track="call-guide"><Icon name="phone" size={22} />{company.phone}</a>
         </div>
       </aside>
+      )}
       </div>
       </div>
+      {rail && (
+      <aside class:list={['do', `do-${f.do}`, 'do-rail']}>
+        <h2 class="h3">{say(url, 'do-h', ['What we do about it', 'How we handle it', 'What we do on the job'])}</h2>
+        <p>{g.doAbout}</p>
+        <div class="do-row">
+          {s && <a class="text-link" href={serviceHref(s.slug)}>{s.name} <Icon name="arrow" size={20} /></a>}
+          <a class="phone-cta" href={telHref} data-track="call-guide"><Icon name="phone" size={22} />{company.phone}</a>
+        </div>
+      </aside>
+      )}
     </div>
   </article>
 
   {/* DOM order follows the visual order, so keyboard and screen-reader order match. */}
-  {(relFirst ? ['rel', 'faq'] : ['faq', 'rel']).map((k) => k === 'faq' ? (items.length > 0 && <FaqList items={items} links={links} title={items.length > 1 ? say(url, 'faq-h', ['The questions behind this page', 'Questions people ask us about this', 'More on this, in short answers']) : 'In our own words'} openFirst={false} look={f.faq} />) : (related.length > 0 && (
+  {(relFirst ? ['rel', 'faq'] : ['faq', 'rel']).map((k) => k === 'faq' ? (shownItems.length > 0 && <FaqList items={shownItems} links={links} title={shownItems.length > 1 ? say(url, 'faq-h', ['The questions behind this page', 'Questions people ask us about this', 'More on this, in short answers']) : 'In our own words'} openFirst={false} look={f.faq} />) : (related.length > 0 && (
     <section class="section-tight">
       <div class={f.rel === 'cards' ? 'wrap' : 'wrap-narrow'}>
         <h2 class="h3" style="margin-bottom:1rem">{say(url, 'rel-h', ['Related questions', 'Read next', 'More questions like this'])}</h2>
@@ -203,6 +219,13 @@ const article = {
       .read-bar { display: block; position: fixed; inset: 0 0 auto; height: 4px; z-index: 60; background: linear-gradient(90deg, var(--blue), var(--blue-600)); transform-origin: 0 50%; animation-name: read-grow; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: scroll(root); }
       @keyframes read-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     }
+  }
+  .art-rail { display: grid; gap: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem); max-width: 760px; }
+  .toc-top.art-rail > .toc { grid-column: 1 / -1; }
+  @media (min-width: 1100px) {
+    .art-rail { max-width: 1180px; grid-template-columns: minmax(0, 760px) minmax(280px, 340px); gap: 3.5rem; justify-content: center; align-items: start; }
+    .do-rail { position: sticky; top: 110px; }
+    .do-rail .do-row { flex-direction: column; align-items: flex-start; }
   }
   .art-grid { display: grid; gap: 2rem; }
   @media (min-width: 1000px) { .art-grid { grid-template-columns: 250px minmax(0, 760px); gap: 4rem; justify-content: center; } .toc { position: sticky; top: 110px; align-self: start; } }

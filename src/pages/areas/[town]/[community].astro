@@ -109,6 +109,8 @@ const notPageNote = differsParts.filter((x) => !/^This (page|one)\b/.test(x));
 const otherParts = notPageNote.filter((x) => !x.startsWith(selfLead) && !x.startsWith(`${c.name.split(' ')[0]} is `));
 const differsText = (otherParts.length ? otherParts : notPageNote.length ? notPageNote : differsParts).join(' ');
 const differsLink = communities.filter((x) => x.slug !== c.slug && !x.pending && differsText.includes(x.name)).sort((a, b) => differsText.indexOf(a.name) - differsText.indexOf(b.name))[0];
+/* A one-line note sits in the intro; only a longer comparison gets a band of its own. */
+const differsInline = formatFor(url, 'community').picks.differs === 'own' || differsText.length < 160;
 const differsAt = differsLink ? differsText.indexOf(differsLink.name) : -1;
 /* The strip's heading only names the town when its photos were taken there. */
 const filmShown = photos.gallery.slice(0, 3);
@@ -171,7 +173,7 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
       <div class="place-copy">
         <h2 class="h2">{c.kind === 'hoa' ? `Serving ${c.name} homeowners${c.hoa ? ' and the HOA' : ''}` : `Window cleaning for ${c.name} homes`}</h2>
         <p class="lede">{c.intro}</p>
-        {f.differs === 'own' && <p class="differs"><Icon name="pin" size={20} /><span>{differsLink ? <>{differsText.slice(0, differsAt)}<a href={communityHref(differsLink)}>{differsLink.name}</a>{differsText.slice(differsAt + differsLink.name.length)}</> : differsText}</span></p>}
+        {differsInline && <p class="differs"><Icon name="pin" size={20} /><span>{differsLink ? <>{differsText.slice(0, differsAt)}<a href={communityHref(differsLink)}>{differsLink.name}</a>{differsText.slice(differsAt + differsLink.name.length)}</> : differsText}</span></p>}
         {mentioned.length > 0 && (
           <p>{c.name} customers have reviewed us for {mentioned.map((m, i) => <>{i > 0 && (i === mentioned.length - 1 ? ' and ' : ', ')}<a href={m.href}>{m.label}</a></>)}. {fiveLine === 0 && <>Every window job is our <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>, and you don’t pay until you’re happy.</>}{fiveLine === 1 && <>Windows get the full <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>: glass, frames, sills, tracks and screens.</>}{fiveLine === 2 && <>The bill comes after you’ve walked the job with the crew, and the windows are always the <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>.</>}</p>
         )}
@@ -183,7 +185,7 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
   </section>
 
 
-  {f.differs !== 'own' && <DiffersNote title={differsLink ? `Next door to ${c.name}` : `${c.name} and its neighbors`} level={3} text={differsLink && f.differs !== 'split' ? `${differsText.slice(0, differsAt)}[${differsLink.name}](${communityHref(differsLink)})${differsText.slice(differsAt + differsLink.name.length)}` : differsText} place={c.name} sibling={differsLink ? { name: differsLink.name, href: communityHref(differsLink) } : undefined} variant={f.differs === 'split' && !differsLink ? 'callout' : f.differs} width="narrow" pad="tight" />}
+  {!differsInline && <DiffersNote title={differsLink ? `Next door to ${c.name}` : `${c.name} and its neighbors`} level={3} text={differsLink && f.differs !== 'split' ? `${differsText.slice(0, differsAt)}[${differsLink.name}](${communityHref(differsLink)})${differsText.slice(differsAt + differsLink.name.length)}` : differsText} place={c.name} sibling={differsLink ? { name: differsLink.name, href: communityHref(differsLink) } : undefined} variant={f.differs === 'split' && !differsLink ? 'callout' : f.differs} width="narrow" pad="tight" />}
 
   {middle.map((k) => k === 'depth' ? (
     d?.sections && <DepthSections sections={d.sections} look={f.depth} heading={d.heading ?? `Local to ${c.name}`} tone={condFirst ? 'plain' : 'mist'} mfold />

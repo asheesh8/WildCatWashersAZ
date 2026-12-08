@@ -116,7 +116,7 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
   )}
 
   {middle.map((k) => k === 'why' ? (
-    <ZigZag title={isWindow ? 'Why the whole window matters' : `Why ${s.name.toLowerCase()} matters here`} rows={whyRows} startRight={vary(url, 2, 'zz') === 1} look={f.why} />
+    <ZigZag title={isWindow ? 'Why the whole window matters' : `Why ${s.name.toLowerCase()} matters here`} rows={whyRows} startRight={vary(url, 2, 'zz') === 1} look={f.why} mmax={2} />
   ) : k === 'film' ? (
     <Filmstrip keys={film} title="From recent jobs" avoid={onPage} max={4} tone="mist" />
   ) : k === 'who' ? (
@@ -132,7 +132,8 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
 
   {['window-cleaning', 'solar-panel-cleaning'].includes(s.slug) && <SeasonStrip variant={f.season} title={isWindow ? 'When Tucson glass gets dirty' : 'When Tucson panels get dirty'} tone="sky" />}
 
-  {featured && <PullQuote review={featured} heading={matched.length >= 5 ? `${matched.length} reviews mention our ${s.short.toLowerCase()} work` : `What a customer said about our ${s.short.toLowerCase()} work`} tone="plain" look={f.pq} />}
+  {/* Phones: the review row right below carries the quotes, so the single pull quote is desktop only. */}
+  <div class="hub-pq">{featured && <PullQuote review={featured} heading={matched.length >= 5 ? `${matched.length} reviews mention our ${s.short.toLowerCase()} work` : `What a customer said about our ${s.short.toLowerCase()} work`} tone="plain" look={f.pq} />}</div>
   {reviews.length > 0 && (
     <section class="section-tight">
       <div class="wrap">
@@ -205,6 +206,7 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
 </Base>
 
 <style>
+  @media (max-width: 759px) { .hub-pq { display: none; } }
   .svc-ans { margin-top: clamp(1.8rem, 1.4rem + 1.5vw, 2.6rem); }
   /* Wider screens: the list breaks out of the narrow FAQ column to the full page width (three columns). */
   @media (min-width: 760px) { .svc-ans { --w: min(100vw - 2 * var(--gutter), var(--max)); width: var(--w); margin-inline: calc(50% - var(--w) / 2); } }
