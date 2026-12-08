@@ -60,4 +60,12 @@ const hasHead = !!(eyebrow || title || intro);
   }
   .lxs-bare { display: grid; gap: 1.1rem; }
   .lxs-body { min-width: 0; }
+  /* Folded on phones (data-mfold): the heading is a toggle, not a section opener, so it shrinks and the
+     eyebrow hides. Three folds in a row then read as a light list instead of three big headings. */
+  @media (max-width: 759px) {
+    :global(.js) .lxs[data-mfold]:not(.mf-open) .lxs-title { font-size: clamp(1.15rem, 1rem + 1vw, 1.4rem); line-height: 1.2; letter-spacing: 0; }
+    :global(.js) .lxs[data-mfold]:not(.mf-open) .eyebrow { display: none; }
+    :global(.js) .lxs[data-mfold]:not(.mf-open) .lxs-wrap { gap: 0; }
+    :global(.js) .lxs[data-mfold]:not(.mf-open) + .lxs[data-mfold]:not(.mf-open) { border-top: 1px solid var(--line); }
+  }
 </style>
