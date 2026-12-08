@@ -3,7 +3,7 @@
  * "This place by the numbers", written out in sentences that are computed from the site's own data:
  * review counts and rank, the services those reviews name, the crew they name, review platforms,
  * the neighborhoods with their own pages, service-in-town pages and nearby towns. For a service hub,
- * pass `service` instead; for a neighborhood page (thin pending HOAs too), pass `community`:
+ * pass `service` instead (pass both `town` and `service` on a service-in-town page for one combined digest); for a neighborhood page (thin pending HOAs too), pass `community`:
  * its town's reviews and services, its sibling pages, and service-in-town pages. For a service hub, `service`: reviews naming it, the towns they come from, what else those customers booked.
  * Every sentence carries this page's own names and numbers, so the text is unique to the page.
  * variant: prose (short paragraphs) · facts (term/answer list) · split (sentence left, number right)
@@ -37,7 +37,30 @@ const crewLine = (crew: { n: string; c: number }[], where: string): Line | undef
 const platformsIn = (pool: { platform: string }[]) => Object.entries(pool.reduce<Record<string, number>>((m, r) => ((m[r.platform] = (m[r.platform] ?? 0) + 1), m), {}))
   .filter(([p]) => p && !/online review|,/i.test(p)).sort((a, b) => b[1] - a[1]);
 
-const t = townSlug ? townBySlug[townSlug] : undefined;
+/* town + service together = a service-in-town page: one combined digest instead of two. */
+const combo = !!(townSlug && service);
+const t = townSlug && !combo ? townBySlug[townSlug] : undefined;
+if (combo) {
+  const tw = townBySlug[townSlug!];
+  const gg = serviceGroups.find((x) => x.slug === service);
+  if (tw && gg) {
+    const nm = gg.name.toLowerCase();
+    const all = reviewsFor(gg.slug);
+    const here = tw.reviewArea ? all.filter((r) => r.area === tw.reviewArea) : [];
+    if (big(here.length)) lines.push({ k: 'Reviews', n: String(here.length), text: `${here.length} ${tw.name} customers name ${nm} in their reviews.` });
+    else if (here.length) lines.push({ k: 'Reviews', text: `${tw.name} customers have reviewed us by name for ${nm}.` });
+    const also = mixOf(here).filter((m) => m.slug !== service);
+    if (also.length) lines.push({ k: 'Booked with it', text: `${tw.name} customers who book ${nm} also ask us for ${list(also.slice(0, 2).map((m) => m.name.toLowerCase()))}.` });
+    const cl = crewIn(here).slice(0, 3);
+    if (cl.length) lines.push({ k: 'Crew they name', text: `On ${nm} jobs in ${tw.name}, customers name ${list(cl.map((c) => c.n))} from our crew.` });
+    const kids = childrenOf(tw.slug);
+    if (kids.length) lines.push({ k: 'Neighborhoods', text: `${tw.name} neighborhoods with their own page:`, links: kids.slice(0, 6).map((c) => ({ label: c.name, href: communityHref(c) })) });
+    const other = localServices.filter((l) => l.service === service && l.town !== tw.slug);
+    if (other.length) lines.push({ k: `${gg.name} elsewhere`, text: `We also have ${nm} pages for`, links: other.slice(0, 6).map((l) => ({ label: townBySlug[l.town]?.name ?? l.town, href: `/services/${service}/${l.town}/` })) });
+    const sib = localServices.filter((l) => l.town === tw.slug && l.service !== service);
+    if (sib.length) lines.push({ k: `More in ${tw.name}`, text: `In ${tw.name} we also have pages for`, links: sib.map((l) => ({ label: (serviceBySlug[l.service]?.name ?? l.service).toLowerCase(), href: `/services/${l.service}/${tw.slug}/` })) });
+  }
+}
 if (t) {
   const pool = t.reviewArea ? reviews.filter((r) => r.area === t.reviewArea) : [];
   const ranked = towns.filter((x) => x.reviewArea).map((x) => ({ s: x.slug, c: reviews.filter((r) => r.area === x.reviewArea).length })).sort((a, b) => b.c - a.c);
@@ -79,7 +102,7 @@ if (cm) {
   if (ls.length) lines.push({ k: `${tw!.name} service pages`, text: `For ${cm.name} homes, the ${tw!.name} pages for`, links: ls.map((l) => ({ label: (serviceBySlug[l.service]?.name ?? l.service).toLowerCase(), href: `/services/${l.service}/${tw!.slug}/` })) });
 }
 
-const g = service ? serviceGroups.find((x) => x.slug === service) : undefined;
+const g = service && !combo ? serviceGroups.find((x) => x.slug === service) : undefined;
 if (g) {
   /* Same pool as the page's own reviewsForService(s.reviewTags), so the count matches the page. No site total: it would sit next to "400+". */
   const pool = reviewsFor(g.slug);
