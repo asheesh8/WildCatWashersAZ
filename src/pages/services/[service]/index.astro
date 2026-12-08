@@ -132,7 +132,7 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
 
   {['window-cleaning', 'solar-panel-cleaning'].includes(s.slug) && <SeasonStrip variant={f.season} title={isWindow ? 'When Tucson glass gets dirty' : 'When Tucson panels get dirty'} tone="sky" />}
 
-  {featured && <PullQuote review={featured} heading={`${matched.length} reviews mention our ${s.short.toLowerCase()} work`} tone="plain" look={f.pq} />}
+  {featured && <PullQuote review={featured} heading={matched.length >= 5 ? `${matched.length} reviews mention our ${s.short.toLowerCase()} work` : `What a customer said about our ${s.short.toLowerCase()} work`} tone="plain" look={f.pq} />}
   {reviews.length > 0 && (
     <section class="section-tight">
       <div class="wrap">
