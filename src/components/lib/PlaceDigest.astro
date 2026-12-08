@@ -3,18 +3,19 @@
  * "This place by the numbers", written out in sentences that are computed from the site's own data:
  * review counts and rank, the services those reviews name, the crew they name, review platforms,
  * the neighborhoods with their own pages, service-in-town pages and nearby towns. For a service hub,
- * pass `service` instead: reviews naming it, the towns they come from, what else those customers booked.
+ * pass `service` instead; for a neighborhood page (thin pending HOAs too), pass `community`:
+ * its town's reviews and services, its sibling pages, and service-in-town pages. For a service hub, `service`: reviews naming it, the towns they come from, what else those customers booked.
  * Every sentence carries this page's own names and numbers, so the text is unique to the page.
  * variant: prose (short paragraphs) · facts (term/answer list) · split (sentence left, number right)
  */
 import LxSection from './LxSection.astro';
-import { towns, townBySlug, childrenOf, communityHref } from '@/data/areas';
+import { towns, townBySlug, childrenOf, communityHref, communityBySlug } from '@/data/areas';
 import { localServices } from '@/data/localServices';
 import { reviews } from '@/data/reviews';
 import { company, serviceBySlug } from '@/data/business';
 import { mixOf, serviceGroups, type Shell } from './shell';
-export interface Props extends Shell { town?: string; service?: string; variant?: 'prose' | 'facts' | 'split' }
-const { town: townSlug, service, variant = 'prose', ...shell } = Astro.props;
+export interface Props extends Shell { town?: string; service?: string; community?: string; variant?: 'prose' | 'facts' | 'split' }
+const { town: townSlug, service, community: commSlug, variant = 'prose', ...shell } = Astro.props;
 
 type Line = { k: string; text: string; n?: string; links?: { label: string; href: string }[] };
 const lines: Line[] = [];
@@ -48,6 +49,24 @@ if (t) {
   if (ls.length) lines.push({ k: 'Service pages for this town', text: `${t.name} also has its own page for`, links: ls.map((l) => ({ label: (serviceBySlug[l.service]?.name ?? l.service).toLowerCase(), href: `/services/${l.service}/${t.slug}/` })) });
   const near = t.nearby.map((s) => townBySlug[s]).filter(Boolean);
   if (near.length) lines.push({ k: 'Nearby', text: `The nearest towns we also cover from ${t.name} are`, links: near.map((x) => ({ label: x.name, href: `/areas/${x.slug}/` })) });
+}
+
+const cm = commSlug ? communityBySlug[commSlug] : undefined;
+if (cm) {
+  const tw = townBySlug[cm.parent];
+  const own = reviews.filter((r) => (cm.reviewDetails ?? []).includes(r.detail));
+  if (own.length) lines.push({ k: 'Reviews', n: String(own.length), text: `${own.length} of the reviews on this site name ${cm.name} itself.` });
+  if (tw?.reviewArea) {
+    const pool = reviews.filter((r) => r.area === tw.reviewArea);
+    const mix = mixOf(pool).slice(0, 2);
+    if (pool.length) lines.push({ k: `${tw.name} reviews`, n: String(pool.length), text: `${own.length ? `${pool.length} come` : `${pool.length} of the reviews on this site come`} from ${tw.name} as a whole${mix.length ? `, where ${mix[0].name.toLowerCase()} is named most (${mix[0].count})${mix[1] ? ` and ${mix[1].name.toLowerCase()} next (${mix[1].count})` : ''}` : ''}.` });
+    const crew = crewIn(pool).slice(0, 2);
+    if (crew.length) lines.push({ k: 'Crew', text: `Around ${tw.name}, customers most often name ${list(crew.map((c) => c.n))} from our crew.` });
+  }
+  const sibs = tw ? childrenOf(tw.slug).filter((c) => c.slug !== cm.slug) : [];
+  if (sibs.length) lines.push({ k: 'Neighbors with pages', text: `Other ${tw!.name} neighborhoods with their own page:`, links: sibs.slice(0, 6).map((c) => ({ label: c.name, href: communityHref(c) })) });
+  const ls = tw ? localServices.filter((l) => l.town === tw.slug) : [];
+  if (ls.length) lines.push({ k: `${tw!.name} service pages`, text: `For ${cm.name} homes, the ${tw!.name} pages for`, links: ls.map((l) => ({ label: (serviceBySlug[l.service]?.name ?? l.service).toLowerCase(), href: `/services/${l.service}/${tw!.slug}/` })) });
 }
 
 const g = service ? serviceGroups.find((x) => x.slug === service) : undefined;
