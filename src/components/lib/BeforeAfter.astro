@@ -1,0 +1,59 @@
+---
+/**
+ * Drag-to-compare for a real before/after pair of the same window, panel or surface.
+ * Works without JS (both images show side by side); with JS a keyboard-accessible range slider reveals the after photo.
+ * variant: slider (drag handle) · split (static halves) · toggle (button swaps the two)
+ */
+import LxSection from './LxSection.astro';
+import { Image } from 'astro:assets';
+import { img, altFor, hasImg, focusFor } from '@/data/media';
+import type { Shell } from './shell';
+export interface Props extends Shell { before: string; after: string; caption?: string; start?: number; variant?: 'slider' | 'split' | 'toggle' }
+const { before, after, caption, start = 50, variant = 'slider', ...shell } = Astro.props;
+const ok = hasImg(before) && hasImg(after);
+const A = ok ? img(before) : null, B = ok ? img(after) : null;
+---
+{ok && A && B && (
+  <LxSection {...shell}>
+    <figure class:list={['ba', `ba-${variant}`]} data-ba={variant} style={`--p:${start}%`}>
+      <div class="ba-stage">
+        <div class="ba-img ba-before"><Image src={A} alt={`Before: ${altFor(before)}`} widths={[480, 800, 1100]} sizes="(min-width: 1000px) 900px, 100vw" style={`object-position:${focusFor(before)}`} /><span class="ba-tag">Before</span></div>
+        <div class="ba-img ba-after"><Image src={B} alt={`After: ${altFor(after)}`} widths={[480, 800, 1100]} sizes="(min-width: 1000px) 900px, 100vw" style={`object-position:${focusFor(after)}`} /><span class="ba-tag">After</span></div>
+        {variant === 'slider' && <input class="ba-range" type="range" min="0" max="100" value={start} aria-label="Slide to compare before and after" />}
+      </div>
+      {variant === 'toggle' && <button class="ba-btn" type="button" aria-pressed="false">Show before</button>}
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  </LxSection>
+)}
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ba]').forEach((f) => {
+    f.classList.add('is-js');
+    const r = f.querySelector<HTMLInputElement>('.ba-range');
+    r?.addEventListener('input', () => f.style.setProperty('--p', r.value + '%'));
+    const b = f.querySelector<HTMLButtonElement>('.ba-btn');
+    b?.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); f.classList.toggle('show-before', on); b.textContent = on ? 'Show after' : 'Show before'; });
+  });
+</script>
+<style>
+  .ba { margin: 0; display: grid; gap: .8rem; max-width: 980px; }
+  .ba-stage { display: grid; gap: .8rem; position: relative; }
+  .ba-img { position: relative; border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 4 / 3; }
+  .ba-img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .ba-tag { position: absolute; top: .8rem; left: .8rem; background: rgb(255 255 255 / 92%); color: var(--navy); font-weight: 850; padding: .3rem .8rem; border-radius: var(--radius-pill); font-size: .98rem; }
+  .ba-after .ba-tag { left: auto; right: .8rem; }
+  @media (min-width: 700px) { .ba-stage { grid-template-columns: 1fr 1fr; } }
+  .ba-range { display: none; }
+  /* With JS: stack the two images and clip the after photo. */
+  .ba-slider.is-js .ba-stage, .ba-toggle.is-js .ba-stage { display: block; aspect-ratio: 4 / 3; border-radius: var(--radius-lg); overflow: hidden; }
+  .ba-slider.is-js .ba-img, .ba-toggle.is-js .ba-img { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
+  .ba-slider.is-js .ba-after { clip-path: inset(0 0 0 var(--p)); }
+  .ba-slider.is-js .ba-stage::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--p); width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 15%); pointer-events: none; }
+  .ba-slider.is-js .ba-range { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .ba-slider.is-js .ba-range:focus-visible + * , .ba-slider.is-js:focus-within .ba-stage { outline: 3px solid var(--blue-700); outline-offset: 3px; }
+  .ba-toggle.is-js .ba-before { opacity: 0; transition: opacity .3s var(--ease); }
+  .ba-toggle.is-js.show-before .ba-before { opacity: 1; z-index: 1; }
+  .ba-btn { justify-self: start; min-height: 48px; padding: .6rem 1.3rem; border-radius: var(--radius-pill); border: 2px solid var(--navy); background: #fff; font-weight: 800; color: var(--navy); }
+  .ba-toggle:not(.is-js) .ba-btn { display: none; }
+  figcaption { font-size: 1.04rem; color: var(--ink-2); }
+</style>

@@ -1,0 +1,46 @@
+---
+/**
+ * The page's direct answer, placed in the first screen so answer engines and skimmers get it first
+ * (about 44% of AI citations come from the top 30% of a page). Body supports [label](/path/) links.
+ * variant: card (boxed, light blue rule) · rule (open text with a thick left rule) · split (answer + key facts beside it)
+ */
+import LxSection from './LxSection.astro';
+import DepthText from '../DepthText.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell {
+  question?: string; answer: string; more?: string[];
+  facts?: { label: string; value: string }[]; updated?: string;
+  variant?: 'card' | 'rule' | 'split';
+}
+const { question, answer, more = [], facts = [], updated, variant = 'card', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  <div class:list={['af', `af-${variant}`, variant === 'split' && facts.length > 0 && 'has-facts']}>
+    <div class="af-main">
+      {question && <p class="af-q">{question}</p>}
+      <p class="af-a"><DepthText text={answer} /></p>
+      {more.map((m) => <p class="af-more"><DepthText text={m} /></p>)}
+      {updated && <p class="af-upd">Updated {updated}</p>}
+    </div>
+    {variant === 'split' && facts.length > 0 && (
+      <dl class="af-facts">{facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
+    )}
+  </div>
+</LxSection>
+<style>
+  .af { display: grid; gap: 1.4rem; }
+  .af-main { display: grid; gap: .8rem; }
+  .af-q { font-family: var(--font-display); font-weight: 800; font-size: var(--step-1); color: var(--navy); line-height: 1.2; }
+  .af-a { font-size: clamp(1.2rem, 1.1rem + .5vw, 1.45rem); line-height: 1.5; color: var(--ink); max-width: 62ch; }
+  .af-more { font-size: var(--step-0); color: var(--ink-2); max-width: 64ch; }
+  .af-upd { font-size: .98rem; color: var(--ink-3); }
+  .af-a :global(a), .af-more :global(a) { font-weight: 700; color: var(--blue-700); }
+  .af-card { background: #fff; border: 1px solid var(--line); border-top: 6px solid var(--blue); border-radius: var(--radius-lg); padding: clamp(1.3rem, 1rem + 2vw, 2.4rem); box-shadow: var(--shadow-sm); }
+  .af-rule .af-main { border-left: 6px solid var(--blue); padding-left: clamp(1rem, .6rem + 1.5vw, 1.8rem); }
+  @media (min-width: 900px) { .af-split.has-facts { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 3rem; } }
+  .af-facts { margin: 0; background: var(--blue-50); border-radius: var(--radius); padding: 1.1rem 1.3rem; display: grid; }
+  .af-facts > div { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--blue-200); }
+  .af-facts > div:last-child { border-bottom: 0; }
+  .af-facts dt { font-weight: 800; color: var(--navy); font-size: 1rem; }
+  .af-facts dd { margin: 0; font-size: 1.05rem; color: var(--ink-2); }
+</style>

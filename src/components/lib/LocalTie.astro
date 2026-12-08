@@ -1,0 +1,36 @@
+---
+/**
+ * A real local connection: an award from the local paper, a Wash It Forward clean, a chamber membership.
+ * Only real ties from business.ts or the fact banks. variant: ribbon (slim band) · card (with optional photo) · stamp (round seal + text)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import Photo from '../r/Photo.astro';
+import DepthText from '../DepthText.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { kicker?: string; text: string; href?: string; linkLabel?: string; photo?: string; icon?: string; variant?: 'ribbon' | 'card' | 'stamp' }
+const { kicker, text, href, linkLabel = 'Read more', photo, icon = 'heart', variant = 'card', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  <div class:list={['lt', `lt-${variant}`, photo && variant === 'card' && 'has-photo']}>
+    {variant === 'card' && photo && <Photo k={photo} shapes={[1, 4 / 3]} sizes="(min-width: 900px) 30vw, 100vw" />}
+    {variant === 'stamp' && <span class="lt-seal" aria-hidden="true"><LxIcon name={icon} size={34} /></span>}
+    <div class="lt-body">
+      {kicker && <p class="lt-k">{variant === 'ribbon' && <LxIcon name={icon} size={20} />}{kicker}</p>}
+      <p class="lt-t"><DepthText text={text} /></p>
+      {href && <a class="lt-a" href={href}>{linkLabel}</a>}
+    </div>
+  </div>
+</LxSection>
+<style>
+  .lt { display: grid; gap: 1.2rem; align-items: center; }
+  .lt-k { display: inline-flex; gap: .5rem; align-items: center; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; font-size: .95rem; color: var(--blue-700); }
+  .lt-t { font-size: 1.14rem; line-height: 1.55; color: var(--ink); max-width: 64ch; }
+  .lt-a { font-weight: 800; color: var(--blue-700); }
+  .lt-body { display: grid; gap: .5rem; }
+  .lt-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(1.1rem, 1rem + 1vw, 1.8rem); box-shadow: var(--shadow-sm); }
+  @media (min-width: 800px) { .lt-card.has-photo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 2rem; } }
+  .lt-ribbon { background: var(--blue-100); border-radius: var(--radius); padding: .9rem 1.3rem; }
+  .lt-stamp { grid-template-columns: auto minmax(0, 1fr); gap: 1.3rem; }
+  .lt-seal { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; color: var(--navy); background: radial-gradient(circle, #fff 55%, var(--blue-100) 56%); border: 3px dashed var(--blue); }
+</style>

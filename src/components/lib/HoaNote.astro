@@ -1,0 +1,31 @@
+---
+/**
+ * For HOA communities: a practical note to check architectural review before visible exterior changes
+ * (solar screen colour, pigeon mesh). Never claims to know a specific HOA's rules unless passed `rule`.
+ * variant: callout (amber-free calm note) · checklist (what to ask your HOA) · inline (one line)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell { place?: string; rule?: string; items?: string[]; variant?: 'callout' | 'checklist' | 'inline' }
+const { place, rule, items = ['Which solar screen colours and shade percentages are approved', 'Whether pigeon-proofing mesh needs sign-off', 'Any days or hours when work isn’t allowed', 'Gate access for the crew on the day'], variant = 'callout', ...shell } = Astro.props;
+const lead = rule ?? `If ${place ?? 'your community'} has an architectural review committee, check with them before visible exterior changes like new solar screens or pigeon mesh. Cleaning never needs approval.`;
+---
+<LxSection {...shell}>
+  {variant === 'inline' ? <p class="hn-inline"><LxIcon name="building" size={20} /> {lead}</p> : (
+    <div class:list={['hn', `hn-${variant}`]}>
+      <p class="hn-lead"><span class="hn-ic"><LxIcon name="building" size={24} /></span>{lead}</p>
+      {variant === 'checklist' && <ul role="list">{items.map((i) => <li><LxIcon name="check" size={20} />{i}</li>)}</ul>}
+    </div>
+  )}
+</LxSection>
+<style>
+  .hn { background: var(--blue-50); border: 1px solid var(--blue-200); border-radius: var(--radius); padding: 1.2rem 1.4rem; display: grid; gap: .9rem; }
+  .hn-lead { display: flex; gap: .9rem; align-items: flex-start; font-size: 1.1rem; line-height: 1.55; color: var(--ink); }
+  .hn-ic { color: var(--blue-700); flex: none; margin-top: .1rem; }
+  ul { list-style: none; margin: 0; padding: 0 0 0 2.4rem; display: grid; gap: .5rem; }
+  li { display: flex; gap: .6rem; align-items: flex-start; font-size: 1.06rem; color: var(--ink-2); }
+  li :global(svg) { color: var(--blue-700); flex: none; margin-top: .2rem; }
+  .hn-inline { display: flex; gap: .6rem; align-items: flex-start; font-size: 1.05rem; color: var(--ink-2); }
+  .hn-inline :global(svg) { flex: none; margin-top: .2rem; color: var(--blue-700); }
+</style>

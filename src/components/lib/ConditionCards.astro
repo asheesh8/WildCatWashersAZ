@@ -1,0 +1,60 @@
+---
+/**
+ * The local conditions that change the work here (dust, hard water, monsoon, mine dust, snowbird timing...).
+ * Items are {title?, body, icon?}. Pass raw strings (town.conditions) and a title/icon is guessed from keywords.
+ * variant: cards (icon cards) · list (icon + text rows) · numbered (big numerals, editorial) · split (first item big, rest small)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import DepthText from '../DepthText.astro';
+import type { Shell } from './shell';
+type Item = { title?: string; body: string; icon?: string };
+export interface Props extends Shell { items: (Item | string)[]; variant?: 'cards' | 'list' | 'numbered' | 'split' }
+const { items, variant = 'cards', ...shell } = Astro.props;
+const guess = (b: string): [string, string] => {
+  const s = b.toLowerCase();
+  if (/\bmine\b|\bmines\b|mining/.test(s)) return ['Mine dust', 'dust'];
+  if (/monsoon|storm/.test(s)) return ['Monsoon storms', 'storm'];
+  if (/hard|mineral|spot/.test(s)) return ['Hard water', 'droplet'];
+  if (/pollen/.test(s)) return ['Spring pollen', 'leaf'];
+  if (/seasonal|arrive|snowbird/.test(s)) return ['Seasonal homes', 'plane'];
+  if (/sun|heat|uv/.test(s)) return ['Sun and heat', 'sun'];
+  if (/irrigation|sprinkler/.test(s)) return ['Irrigation spray', 'droplet'];
+  if (/hoa|architectural/.test(s)) return ['HOA rules', 'building'];
+  if (/dust/.test(s)) return ['Desert dust', 'dust'];
+  return ['Local conditions', 'mountain'];
+};
+const list = items.map((it) => {
+  const o = typeof it === 'string' ? { body: it } : it;
+  const [t, ic] = guess(o.body + ' ' + (o.title ?? ''));
+  return { title: o.title ?? t, body: o.body, icon: o.icon ?? ic };
+});
+---
+<LxSection {...shell}>
+  <ol class:list={['cc', `cc-${variant}`]} role="list">
+    {list.map((c, i) => (
+      <li>
+        {variant === 'numbered' ? <span class="cc-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span> : <span class="cc-ic"><LxIcon name={c.icon} size={variant === 'list' ? 24 : 28} /></span>}
+        <div><h3 class="cc-t">{c.title}</h3><p class="cc-b"><DepthText text={c.body} /></p></div>
+      </li>
+    ))}
+  </ol>
+</LxSection>
+<style>
+  .cc { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .cc-t { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; color: var(--navy); line-height: 1.2; margin-bottom: .35rem; }
+  .cc-b { font-size: 1.08rem; color: var(--ink-2); line-height: 1.55; }
+  .cc-ic { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--blue-100); color: var(--navy); flex: none; }
+  .cc-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .cc-cards li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem; display: grid; gap: .9rem; align-content: start; box-shadow: var(--shadow-xs); }
+  .cc-list li { display: flex; gap: 1rem; align-items: flex-start; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  .cc-list li:last-child { border-bottom: 0; }
+  .cc-list .cc-ic { width: 44px; height: 44px; border-radius: 50%; }
+  .cc-numbered { counter-reset: none; }
+  .cc-numbered li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 1rem; padding: 1.2rem 0; border-top: 1px solid var(--line-strong); }
+  .cc-num { font-family: var(--font-display); font-weight: 850; font-size: 2.4rem; line-height: 1; color: var(--blue-600); }
+  .cc-split { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .cc-split li { padding: 1.2rem; border-radius: var(--radius); background: #fff; border: 1px solid var(--line); display: grid; gap: .7rem; align-content: start; }
+  .cc-split li:first-child { grid-column: 1 / -1; background: var(--blue-50); border-color: var(--blue-200); }
+  @media (min-width: 800px) { .cc-split li:first-child { grid-template-columns: auto minmax(0, 1fr); gap: 1.3rem; padding: 1.8rem; } .cc-split li:first-child .cc-t { font-size: 1.6rem; } .cc-split li:first-child .cc-b { font-size: 1.2rem; } }
+</style>
