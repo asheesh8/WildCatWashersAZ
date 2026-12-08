@@ -131,6 +131,7 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
     )}
     {look === 'ticket' && (
       <aside class="fh-media fh-ticket" aria-label={factsTitle}>
+        {shots[0] && <div class="fh-tk-photo"><Photo k={shots[0]} ratio={ratioOf(shots[0]) >= 1.25 ? 2.4 : 1.9} eager look="bare" sizes="(min-width: 1000px) 34vw, 92vw" widths={[400, 600, 800]} /></div>}
         <p class="fh-tk-top"><span>Wildcat Washers</span><span>Job notes</span></p>
         <h2 class="fh-tk-h">{factsTitle}</h2>
         <dl>{ticketFacts.map((f) => <div><dt>{f.term}</dt><dd>{f.body}</dd></div>)}</dl>
@@ -228,6 +229,8 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
   aside.fh-ticket::before, aside.fh-ticket::after { content: ''; position: absolute; top: 50%; width: 22px; height: 22px; border-radius: 50%; background: var(--blue-50); border: 2px dashed var(--navy); translate: 0 -50%; }
   aside.fh-ticket::before { left: -13px; clip-path: inset(0 0 0 50%); }
   aside.fh-ticket::after { right: -13px; clip-path: inset(0 50% 0 0); }
+  .fh-tk-photo { margin: -.3rem -.4rem .3rem; border-radius: calc(var(--radius) - 6px); overflow: hidden; }
+  .fh-sky:not(.has-answer) .fh-medals li { width: clamp(104px, 17vw, 220px); }
   .fh-tk-top { display: flex; justify-content: space-between; gap: 1rem; font-size: .92rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue-700); }
   .fh-tk-h { font-family: var(--font-display); font-weight: 900; font-size: 1.35rem; line-height: 1.15; color: var(--navy); }
   .fh-ticket dl { margin: 0; display: grid; }
