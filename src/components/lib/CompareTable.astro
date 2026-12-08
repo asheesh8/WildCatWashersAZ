@@ -13,7 +13,7 @@ const { columns, rows, highlight, caption, variant = 'table', ...shell } = Astro
 ---
 <LxSection {...shell}>
   {variant === 'table' ? (
-    <div class="ct-scroll">
+    <div class="ct-scroll" tabindex="0" role="region" aria-label="Comparison table, scroll sideways on small screens">
       <table class="ct">
         {caption && <caption class="sr-only">{caption}</caption>}
         <thead><tr><td></td>{columns.map((c, i) => <th scope="col" class:list={[i === highlight && 'is-hi']}>{c}</th>)}</tr></thead>

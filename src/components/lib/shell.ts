@@ -35,3 +35,9 @@ export function trim(text: string, max = 280) {
   const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
   return (end > 60 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '')) + ' …';
 }
+
+/**
+ * Review text the site may quote. Lines about college or students stay off the site (they imply a
+ * University of Arizona tie; see depth.ts notes on R064, R073, R075, R082). "Wildcats" quotes are fine.
+ */
+export const quotable = (text: string) => !/college|universit|\bU of A\b|\bUA\b|student/i.test(text);

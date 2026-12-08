@@ -7,7 +7,7 @@
  */
 import LxSection from './LxSection.astro';
 import { reviews as all, pick, displayName, placeLabel, serviceLabels, type Review } from '@/data/reviews';
-import { trim, type Shell } from './shell';
+import { trim, quotable, type Shell } from './shell';
 export interface Props extends Shell {
   reviews?: Review[]; area?: string; details?: string[]; tags?: string[]; exclude?: number[];
   count?: number; seed?: number; max?: number; showService?: boolean;
@@ -16,14 +16,16 @@ export interface Props extends Shell {
 const { reviews: given, area, details, tags, exclude = [], count = 6, seed = 0, max = 300, showService = true, variant = 'columns', moreHref, moreLabel = 'Read more reviews', ...shell } = Astro.props;
 let pool = given ?? all.filter((r) => (!area && !details) || (area && r.area === area) || (details && details.includes(r.detail)));
 if (tags) pool = pool.filter((r) => r.services.some((s) => tags.includes(s)));
-pool = pool.filter((r) => !exclude.includes(r.n));
+pool = pool.filter((r) => !exclude.includes(r.n) && quotable(r.text));
 const list = given ? pool.slice(0, count) : pick(pool, count, { seed, max: 600 });
 const card = (r: Review, big = false) => ({ r, text: trim(r.text, big ? max * 1.6 : max), place: placeLabel(r) });
+/* rail always swipes; columns and lead turn into a swipe row on phones, so they need keyboard focus too. */
+const swipe = variant !== 'list';
 const items = list.map((r, i) => card(r, variant === 'lead' && i === 0));
 ---
 {items.length > 0 && (
   <LxSection {...shell}>
-    <div class:list={['lr', `lr-${variant}`]} tabindex={variant === 'rail' ? 0 : undefined} role={variant === 'rail' ? 'region' : undefined} aria-label={variant === 'rail' ? 'Reviews, scroll sideways for more' : undefined}>
+    <div class:list={['lr', `lr-${variant}`]} tabindex={swipe ? 0 : undefined} role={swipe ? 'region' : undefined} aria-label={swipe ? 'Reviews, scroll sideways for more' : undefined}>
       {items.map(({ r, text, place }, i) => (
         <figure class:list={['lr-card', variant === 'lead' && i === 0 && 'is-lead']}>
           <span class="stars" role="img" aria-label="Five stars">★★★★★</span>

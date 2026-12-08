@@ -1,0 +1,109 @@
+---
+/**
+ * What customers in one place (or for one service) actually talk about, counted from the reviews
+ * and quoted verbatim, one sentence per topic. Text is computed from this page's own review pool,
+ * so it is unique to the page (towns and service hubs were under 36% unique text in the gauntlet).
+ * Pass `area`, `details` or service `tags` (or `reviews`), and `place` for the sentences.
+ * `exclude` keeps out reviews quoted elsewhere on the page; `seed` rotates which sentence is quoted.
+ * variant: bars (count bars + quote) · quotes (topic heading + quote cards) · prose (one counted paragraph + quotes list)
+ */
+import LxSection from './LxSection.astro';
+import { reviews as all, displayName, type Review } from '@/data/reviews';
+import { quotable, type Shell } from './shell';
+export interface Props extends Shell {
+  reviews?: Review[]; area?: string; details?: string[]; tags?: string[]; exclude?: number[];
+  place?: string; seed?: number; topics?: number; variant?: 'bars' | 'quotes' | 'prose';
+}
+const { reviews: given, area, details, tags, exclude = [], place, seed = 0, topics: maxTopics = 5, variant = 'bars', ...shell } = Astro.props;
+let pool = given ?? all.filter((r) => (!area && !details) || (area && r.area === area) || (details && details.includes(r.detail)));
+if (tags) pool = pool.filter((r) => r.services.some((s) => tags.includes(s)));
+pool = pool.filter((r) => !exclude.includes(r.n));
+
+const TOPICS: { key: string; label: string; phrase: string; re: RegExp }[] = [
+  { key: 'screens', label: 'Screens', phrase: 'mention their screens', re: /\bscreens?\b/i },
+  { key: 'tracks', label: 'Tracks and sills', phrase: 'bring up tracks or sills', re: /\btracks?\b|\bsills?\b/i },
+  { key: 'water', label: 'Hard water spots', phrase: 'talk about hard water or spots', re: /hard water|water spots?|\bspots\b|mineral/i },
+  { key: 'solar', label: 'Solar panels', phrase: 'mention solar panels', re: /solar|\bpanels\b/i },
+  { key: 'time', label: 'On time', phrase: 'say the crew was on time or prompt', re: /on time|punctual|\bprompt|right on schedule|showed up when/i },
+  { key: 'polite', label: 'Polite crew', phrase: 'call the crew polite, friendly or respectful', re: /polite|courteous|respectful|friendly|kind\b|nice young/i },
+  { key: 'care', label: 'Care in the home', phrase: 'notice the care taken inside the home', re: /shoe|booties|drop cloth|careful|cover(ed|s)? (the|our)|clean(ed)? up after/i },
+  { key: 'thorough', label: 'Thorough work', phrase: 'call the work thorough or detailed', re: /thorough|meticulous|attention to detail|detail(ed)?\b/i },
+  { key: 'pets', label: 'Pets', phrase: 'mention a dog or cat', re: /\bdogs?\b|\bcats?\b|\bpets?\b|\bpup/i },
+  { key: 'again', label: 'Booking again', phrase: 'say they will book again or already have', re: /\bagain\b|go-to|\bregular(ly)?\b|every (year|season|few months)|second time|repeat/i },
+];
+const sentencesOf = (t: string) => t.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]+/g)?.map((s) => s.trim()) ?? [t];
+const balanced = (s: string) => (s.match(/\(/g)?.length ?? 0) === (s.match(/\)/g)?.length ?? 0);
+const safe = (s: string) => !/\$|\d+\s*(dollars|bucks)|\bUA\b|pric|cost|cheap|expensive|afford|discount/i.test(s) && balanced(s) && s.length >= 25 && s.length <= 190 && quotable(s);
+const used = new Set<number>();
+const found = TOPICS.map((t) => {
+  const hits = pool.filter((r) => t.re.test(r.text));
+  const cands = hits.flatMap((r) => sentencesOf(r.text).filter((s) => t.re.test(s) && safe(s)).map((s) => ({ r, s })));
+  const rot = cands.length ? (seed + t.key.length) % cands.length : 0;
+  const order = [...cands.slice(rot), ...cands.slice(0, rot)];
+  const q = order.find((c) => !used.has(c.r.n));
+  if (q) used.add(q.r.n);
+  return { ...t, count: hits.length, quote: q };
+}).filter((t) => t.count >= 2 && t.count < pool.length && t.quote).sort((a, b) => b.count - a.count).slice(0, maxTopics);
+const total = pool.length;
+const max = Math.max(1, ...found.map((t) => t.count));
+const who = place ? `${place} reviews` : 'reviews';
+const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const prose = found.length
+  ? `Of the ${total} ${who} on this site, ${list(found.slice(0, 3).map((t) => `${t.count} ${t.phrase}`))}.`
+  : '';
+---
+{found.length > 0 && total >= 4 && (
+  <LxSection {...shell}>
+    {variant === 'bars' && (
+      <div class="rd-bars">
+        <p class="rd-sum">Counted from {total} {who}. Each line quotes one of them word for word.</p>
+        {found.map((t) => (
+          <div class="rd-row">
+            <div class="rd-top"><strong>{t.label}</strong><span>{t.count} of {total}</span></div>
+            <div class="rd-bar" aria-hidden="true"><span style={`width:${Math.round((t.count / max) * 100)}%`}></span></div>
+            <p class="rd-q">“{t.quote!.s}” <em>{displayName(t.quote!.r)}</em></p>
+          </div>
+        ))}
+      </div>
+    )}
+    {variant === 'quotes' && (
+      <div class="rd-cards">
+        {found.map((t) => (
+          <figure class="rd-card">
+            <p class="rd-lab">{t.label} <span>{t.count} {t.count === 1 ? 'review' : 'reviews'}</span></p>
+            <blockquote><p>“{t.quote!.s}”</p></blockquote>
+            <figcaption>{displayName(t.quote!.r)}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+    {variant === 'prose' && (
+      <div class="rd-prose">
+        <p class="rd-lead">{prose}</p>
+        <ul role="list">{found.map((t) => <li><strong>{t.label}.</strong> “{t.quote!.s}” <em>{displayName(t.quote!.r)}</em></li>)}</ul>
+      </div>
+    )}
+  </LxSection>
+)}
+<style>
+  .rd-sum { color: var(--ink-2); font-size: 1.04rem; margin: 0 0 .4rem; }
+  .rd-bars { display: grid; gap: 1.1rem; max-width: 880px; }
+  .rd-row { display: grid; gap: .35rem; }
+  .rd-top { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.08rem; color: var(--navy); }
+  .rd-top span { color: var(--ink-3); font-weight: 700; white-space: nowrap; }
+  .rd-bar { height: 10px; border-radius: 10px; background: var(--blue-50); overflow: hidden; }
+  .rd-bar span { display: block; height: 100%; background: var(--blue); border-radius: 10px; }
+  .rd-q { margin: .1rem 0 0; color: var(--ink); font-size: 1.04rem; line-height: 1.55; }
+  .rd-q em, .rd-prose em { font-style: normal; color: var(--ink-3); font-weight: 650; white-space: nowrap; }
+  .rd-q em::before, .rd-prose em::before { content: '— '; }
+  .rd-cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .rd-card { margin: 0; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: var(--radius-sm); padding: 1rem 1.15rem; display: grid; gap: .5rem; align-content: start; }
+  .rd-lab { font-weight: 800; color: var(--navy); margin: 0; display: flex; justify-content: space-between; gap: .6rem; }
+  .rd-lab span { color: var(--ink-3); font-weight: 650; font-size: .95rem; white-space: nowrap; }
+  .rd-card blockquote { margin: 0; } .rd-card blockquote p { margin: 0; font-size: 1.06rem; line-height: 1.55; color: var(--ink); }
+  .rd-card figcaption { color: var(--ink-3); font-size: .95rem; font-weight: 650; }
+  .rd-prose { max-width: 820px; display: grid; gap: .9rem; }
+  .rd-lead { font-size: var(--step-1); line-height: 1.45; color: var(--navy); font-weight: 600; margin: 0; }
+  .rd-prose ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .7rem; }
+  .rd-prose li { font-size: 1.06rem; line-height: 1.55; color: var(--ink); padding-left: 1rem; border-left: 3px solid var(--blue-200); }
+</style>
