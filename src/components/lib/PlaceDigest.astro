@@ -47,7 +47,7 @@ if (combo) {
     const nm = gg.name.toLowerCase();
     const all = reviewsFor(gg.slug);
     const here = tw.reviewArea ? all.filter((r) => r.area === tw.reviewArea) : [];
-    if (big(here.length)) lines.push({ k: 'Reviews', n: String(here.length), text: `${here.length} ${tw.name} customers name ${nm} in their reviews.` });
+    if (big(here.length)) lines.push({ k: 'Reviews', n: String(here.length), text: `${here.length} ${tw.name} reviews name ${nm}.` });
     else if (here.length) lines.push({ k: 'Reviews', text: `${tw.name} customers have reviewed us by name for ${nm}.` });
     const also = mixOf(here).filter((m) => m.slug !== service);
     if (also.length) lines.push({ k: 'Booked with it', text: `${tw.name} customers who book ${nm} also ask us for ${list(also.slice(0, 2).map((m) => m.name.toLowerCase()))}.` });
@@ -67,7 +67,7 @@ if (t) {
   const rank = ranked.findIndex((x) => x.s === t.slug);
   const mix = mixOf(pool).slice(0, 3);
   if (big(pool.length)) {
-    lines.push({ k: 'Reviews', n: String(pool.length), text: `${pool.length} ${t.name} customers have reviewed us${rank === 0 ? ', more than in any other town we work in' : rank > 0 && rank < 4 ? `, the ${ord[rank]} most of any town we work in` : ''}.` });
+    lines.push({ k: 'Reviews', n: String(pool.length), text: `${pool.length} reviews come from ${t.name}${rank === 0 ? ', more than from any other town we work in' : rank > 0 && rank < 4 ? `, the ${ord[rank]} most of any town we work in` : ''}.` });
     if (mix.length) lines.push({ k: 'What they booked', n: big(mix[0].count) ? String(mix[0].count) : undefined, text: `${big(mix[0].count) ? `${mix[0].name} comes up in ${mix[0].count} of those reviews` : `${mix[0].name} comes up most`}${mix.length > 1 ? `, then ${list(mix.slice(1).map((m) => withN(m.name.toLowerCase(), m.count)))}` : ''}.` });
     const cl = crewLine(crewIn(pool).slice(0, 3), `${t.name} reviews`); if (cl) lines.push(cl);
     const plats = platformsIn(pool).filter(([, c]) => big(c)).slice(0, 3);
@@ -87,11 +87,11 @@ const cm = commSlug ? communityBySlug[commSlug] : undefined;
 if (cm) {
   const tw = townBySlug[cm.parent];
   const own = reviews.filter((r) => (cm.reviewDetails ?? []).includes(r.detail));
-  if (own.length) lines.push({ k: 'Reviews', n: big(own.length) ? String(own.length) : undefined, text: big(own.length) ? `${own.length} customers have reviewed us by the name ${cm.name}.` : `${cm.name} customers have reviewed us by name.` });
+  if (own.length) lines.push({ k: 'Reviews', n: big(own.length) ? String(own.length) : undefined, text: big(own.length) ? `${own.length} reviews name ${cm.name} itself.` : `${cm.name} customers have reviewed us by name.` });
   if (tw?.reviewArea) {
     const pool = reviews.filter((r) => r.area === tw.reviewArea);
     const mix = mixOf(pool).slice(0, 2);
-    if (big(pool.length)) lines.push({ k: `${tw.name} reviews`, n: String(pool.length), text: `Across ${tw.name}, ${pool.length} customers have reviewed us${mix.length ? `, and ${mix[0].name.toLowerCase()} is the service they name most${mix[1] ? `, then ${mix[1].name.toLowerCase()}` : ''}` : ''}.` });
+    if (big(pool.length)) lines.push({ k: `${tw.name} reviews`, n: String(pool.length), text: `${pool.length} reviews come from ${tw.name} as a whole${mix.length ? `, and ${mix[0].name.toLowerCase()} is the service they name most${mix[1] ? `, then ${mix[1].name.toLowerCase()}` : ''}` : ''}.` });
     else if (mix.length) lines.push({ k: `${tw.name} reviews`, text: `${tw.name} customers have reviewed us for ${list(mix.map((m) => m.name.toLowerCase()))}.` });
     const crew = crewIn(pool).slice(0, 2);
     if (crew.length) lines.push({ k: 'Crew', text: `Around ${tw.name}, customers most often name ${list(crew.map((c) => c.n))} from our crew.` });
@@ -107,11 +107,11 @@ if (g) {
   /* Same pool as the page's own reviewsForService(s.reviewTags), so the count matches the page. No site total: it would sit next to "400+". */
   const pool = reviewsFor(g.slug);
   const nm = g.name.toLowerCase();
-  if (big(pool.length)) lines.push({ k: 'Reviews', n: String(pool.length), text: `${pool.length} customers name ${nm} in their reviews, in their own words.` });
+  if (big(pool.length)) lines.push({ k: 'Reviews', n: String(pool.length), text: `${pool.length} reviews name ${nm} in the customer’s own words.` });
   const areas = Object.entries(pool.reduce<Record<string, number>>((m, r) => (towns.some((x) => x.reviewArea === r.area) ? ((m[r.area] = (m[r.area] ?? 0) + 1), m) : m), {})).sort((a, b) => b[1] - a[1]).slice(0, 3);
   if (areas.length) lines.push({ k: 'Where they live', n: big(areas[0][1]) ? String(areas[0][1]) : undefined, text: `Of those that name a town, most come from ${list(areas.map(([a, c]) => withN(a, c)))}.` });
   const other = mixOf(pool).filter((m) => m.slug !== service && big(m.count)).slice(0, 2);
-  if (other.length) lines.push({ k: 'Booked with it', n: String(other[0].count), text: `${other.map((m, i) => `${m.count} ${i === 0 ? 'of those customers ' : ''}also name ${m.name.toLowerCase()}`).join(', and ')}.` });
+  if (other.length) lines.push({ k: 'Booked with it', n: String(other[0].count), text: `${other.map((m, i) => `${m.count} ${i === 0 ? 'of those reviews ' : ''}also name ${m.name.toLowerCase()}`).join(', and ')}.` });
   const cl = crewLine(crewIn(pool).slice(0, 3), 'of those reviews'); if (cl) lines.push(cl);
   const ls = localServices.filter((l) => l.service === service);
   if (ls.length) lines.push({ k: 'Town pages', n: String(ls.length), text: `${g.name} has its own page for`, links: ls.map((l) => ({ label: townBySlug[l.town]?.name ?? l.town, href: `/services/${service}/${l.town}/` })) });
