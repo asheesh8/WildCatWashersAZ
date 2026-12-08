@@ -39,7 +39,7 @@ export function townReviews(t: Town, count = 6, seed = 0): ReviewSet {
     if (!metroTaken.has(key)) {
       const pool = metroReviews(t.slug);
       const free = pool.filter((r) => !metroUsed.has(r.n));
-      const got = pick(free.length >= 3 ? free : pool, Math.min(4, count - shown.length), { seed });
+      const got = pick(free.length >= 3 ? free : pool, Math.min(3, count - shown.length), { seed });
       if (count <= 6) got.forEach((r) => metroUsed.add(r.n));
       metroTaken.set(key, got);
     }

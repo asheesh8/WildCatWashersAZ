@@ -2,6 +2,9 @@
 import Base from '@/layouts/Base.astro';
 import Hero from '@/components/f/Hero.astro';
 import SeasonStrip from '@/components/lib/SeasonStrip.astro';
+import ReviewDigest from '@/components/lib/ReviewDigest.astro';
+import ServiceTownNotes from '@/components/lib/ServiceTownNotes.astro';
+import { hashSeed } from '@/data/reviews';
 import { formatFor } from '@/lib/format';
 import HeroSplit from '@/components/r/HeroSplit.astro';
 import Ledger from '@/components/r/Ledger.astro';
@@ -139,6 +142,8 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
     </section>
   )}
 
+  <ReviewDigest tags={s.reviewTags} place={s.name.toLowerCase()} title={`What ${s.name.toLowerCase()} customers bring up`} variant={f.digest} seed={hashSeed(url)} exclude={[featured, ...reviews].filter(Boolean).map((r) => r!.n)} tone="mist" />
+
   {isWindow && <ClubBlock collapse />}
 
   {subPages.length > 0 && (
@@ -149,6 +154,8 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
       </div>
     </section>
   )}
+
+  <ServiceTownNotes service={s.slug} serviceName={s.name} title={`${s.name}, town by town`} variant={f.towns} max={8} />
 
   <section class="section-tight bg-mist">
     <div class="wrap">
