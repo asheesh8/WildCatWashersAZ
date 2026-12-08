@@ -150,7 +150,7 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} neighbors say`, 
   {(kids.length > 0 || secs.length > 0) && (
     f.where === 'directory'
       ? <Directory title={`Where we work in ${t.name}`} links={kids.map((c) => ({ name: c.name, href: communityHref(c) }))} named={secs} id="where" />
-      : <PlaceIndex title={`Where we work in ${t.name}`} items={[...kids.map((c) => ({ name: c.name, href: communityHref(c) })), ...secs]} variant={f.where} id="where" tone={f.where === 'cards' ? 'mist' : 'white'} />
+      : <div data-mfold={whereTotal > 5 ? '' : undefined} class="mf-wrap"><PlaceIndex title={`Where we work in ${t.name}`} items={[...kids.map((c) => ({ name: c.name, href: communityHref(c) })), ...secs]} variant={f.where} id="where" tone={f.where === 'cards' ? 'mist' : 'white'} /></div>
   )}
 
   {!early && featured && !heroVoice && <PullQuote review={featured} heading={aTown} tone="mist" look={f.pq} />}
