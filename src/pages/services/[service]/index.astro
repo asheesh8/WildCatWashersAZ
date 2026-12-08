@@ -1,5 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro';
+import Hero from '@/components/f/Hero.astro';
+import { formatFor } from '@/lib/format';
 import HeroSplit from '@/components/r/HeroSplit.astro';
 import Ledger from '@/components/r/Ledger.astro';
 import ZigZag from '@/components/r/ZigZag.astro';
@@ -67,6 +69,10 @@ const film = s.gallery.filter((x) => !used.has(sceneOf(x)));
 const onPage = [s.image, fiveImage, ...relatedImages];
 /* Answer guides that lead to this service: the hub links every one (phones show six, then "Show more"). */
 const answers = guidePages.filter((p) => p.g.service === s.slug || (s.slug === 'solar-panel-pigeon-proofing' && p.url === '/guides/bird-droppings-on-solar-panels/')).sort((a, b) => a.row.id - b.row.id);
+/* Format (src/lib/format.ts): this hub's own hero, section looks and running order. */
+const fmt = formatFor(url, 'hub');
+const f = fmt.picks;
+const middle = f.order.split('-');
 const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/${s.slug}/${t.slug}/`, name: t.name } : { href: townHref(t.slug), name: t.name }));
 ---
 <Base
@@ -75,9 +81,12 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
   breadcrumbs={crumbs}
   schema={[serviceSchema(s), faqSchema(faqs)]}
   ctaService={s.slug}
+  format={fmt.id}
 >
-  <HeroSplit title={title} lede={heroLede} crumbs={crumbs} photos={[s.image, second].filter(Boolean) as string[]} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}`} flip={vary(url, 2, 'hero') === 1} />
-  <TrustRow />
+  {f.hero === 'split'
+    ? <HeroSplit title={title} lede={heroLede} crumbs={crumbs} photos={[s.image, second].filter(Boolean) as string[]} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}`} flip={vary(url, 2, 'hero') === 1} />
+    : <Hero look={f.hero} title={title} lede={heroLede} crumbs={crumbs} photos={[s.image, second].filter(Boolean) as string[]} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}`} flip={vary(url, 2, 'hero') === 1} track="service-hero" size="xl" />}
+  <TrustRow tone={f.trust} />
 
   {isWindow ? (
     <FiveInOne image={fiveImage} />
@@ -94,24 +103,27 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
     </section>
   )}
 
-  <ZigZag title={isWindow ? 'Why the whole window matters' : `Why ${s.name.toLowerCase()} matters here`} rows={whyRows} startRight={vary(url, 2, 'zz') === 1} />
+  {middle.map((k) => k === 'why' ? (
+    <ZigZag title={isWindow ? 'Why the whole window matters' : `Why ${s.name.toLowerCase()} matters here`} rows={whyRows} startRight={vary(url, 2, 'zz') === 1} look={f.why} />
+  ) : k === 'film' ? (
+    <Filmstrip keys={film} title="From recent jobs" avoid={onPage} max={4} tone="mist" />
+  ) : k === 'who' ? (
+    <WhoComes url={url} />
+  ) : (
+    <Ledger title="At a glance" tone="blue" rows={[
+      { term: 'How it’s priced', body: s.pricing },
+      { term: 'How often', body: s.frequency },
+      { term: 'How long it takes', body: s.duration },
+      ...(s.limits.length ? [{ term: 'What we won’t promise', body: s.limits.join(' ') }] : []),
+    ]} />
+  ))}
 
-  <Filmstrip keys={film} title="From recent jobs" avoid={onPage} max={4} tone="mist" />
-
-  <WhoComes url={url} />
-  <Ledger title="At a glance" tone="blue" rows={[
-    { term: 'How it’s priced', body: s.pricing },
-    { term: 'How often', body: s.frequency },
-    { term: 'How long it takes', body: s.duration },
-    ...(s.limits.length ? [{ term: 'What we won’t promise', body: s.limits.join(' ') }] : []),
-  ]} />
-
-  {featured && <PullQuote review={featured} heading={`${matched.length} reviews mention our ${s.short.toLowerCase()} work`} tone="plain" />}
+  {featured && <PullQuote review={featured} heading={`${matched.length} reviews mention our ${s.short.toLowerCase()} work`} tone="plain" look={f.pq} />}
   {reviews.length > 0 && (
     <section class="section-tight">
       <div class="wrap">
         {!featured && <h2 class="h2" style="margin-bottom:1.6rem">What customers say about our {s.short.toLowerCase()} work</h2>}
-        <ReviewGrid reviews={reviews} />
+        <ReviewGrid reviews={reviews} look={f.rev} />
         <p style="margin-top:1.6rem"><a class="text-link" href="/reviews/">Read all our reviews <Icon name="arrow" size={20} /></a></p>
       </div>
     </section>
@@ -152,7 +164,7 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
   </section>
 
   {/* One section for the quick answers and the guide links, so phones don't scroll through two in a row. */}
-  <FaqList items={faqs} title={`${s.name} questions`} openFirst={false}>
+  <FaqList items={faqs} title={`${s.name} questions`} openFirst={false} look={f.faq}>
     {answers.length > 0 && (
       <div class="svc-ans" data-mfold>
         <h3 class="h3" style="margin-bottom:.8rem">More answers about {s.name.toLowerCase()} ({answers.length})</h3>

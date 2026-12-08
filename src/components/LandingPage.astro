@@ -5,6 +5,8 @@
  * src/data/landing; the H1 and FAQ refs come from the plan row.
  */
 import Base from '@/layouts/Base.astro';
+import Hero from '@/components/f/Hero.astro';
+import { formatFor } from '@/lib/format';
 import HeroBrief from '@/components/r/HeroBrief.astro';
 import WhoComes from '@/components/r/WhoComes.astro';
 import HeroBanner from '@/components/r/HeroBanner.astro';
@@ -83,13 +85,24 @@ const reviewsTitle = isCommercial ? say(l.url, 'rev-h', ['What customers say abo
 const bannerPhoto = fam === 'commercial' && commercialWide.length ? rotateFrom(commercialWide, siblings, l.url) : heroPhoto;
 const pool2 = (heroPools[family] ?? []).filter((k) => sceneOf(k) !== sceneOf(heroPhoto) && !weakHero.has(k));
 const second = pool2.length ? rotateFrom(pool2, siblings, l.url) : undefined;
+/* Format (src/lib/format.ts): this page's own hero, section looks and running order. */
+const fmt = formatFor(l.url, 'landing');
+const f = fmt.picks;
+const middle = f.order.split('-');
+const ctaHref = quote ?? `/quote/?service=${s.slug}`;
+const eyebrowText = fam === 'commercial' ? 'Commercial' : fam === 'audience' ? `For ${whoBySlug[slug] ?? 'you'}` : s.name;
+const stepItems = fam === 'audience' && f.hero === 'own' ? l.points.slice(5) : l.points;
+const stepsTitle = fam === 'sub' ? 'How it works' : fam === 'commercial' ? say(l.url, 'how-h', ['How it works on a commercial property', 'How a commercial job runs', 'Working on your property']) : f.hero === 'own' ? 'Also worth knowing' : say(l.url, 'how-h', ['What you can count on', 'How we work with you', 'The short version']);
+const detailTitle = say(l.url, 'det-h', fam === 'commercial' ? ['The details', 'What to know', 'Specifics'] : ['The details', 'What to know', 'Good to know']);
+const ticket = [{ term: 'Service', body: s.name }, { term: 'How it’s quoted', body: 'Up front, by phone, in a few minutes.' }, { term: 'When you pay', body: 'After you’ve seen the work. You don’t pay until you’re happy.' }, { term: 'Days we work', body: 'Seven days a week.' }];
 const propertyLabel = row.h1.replace(/^(Commercial )?(Window Cleaning|Exterior Cleaning|Solar Panel Cleaning)( and [^,]+)? for /i, '').replace(/ in Tucson.*$/i, '');
 ---
-<Base title={title} description={description} breadcrumbs={crumbs} schema={[svc, ...(items.length ? [faqSchema(items)] : [])]} ctaService={s.slug}>
-  {fam === 'audience' && <HeroBrief title={row.h1} lede={heroLede} crumbs={crumbs} who={whoBySlug[slug] ?? 'you'} points={l.points} ctaHref={quote ?? `/quote/?service=${s.slug}`} />}
-  {fam === 'commercial' && <HeroBanner title={row.h1} lede={heroLede} crumbs={crumbs} photo={bannerPhoto} label="Commercial" ctaHref={quote ?? `/quote/?service=${s.slug}`} />}
-  {fam === 'sub' && <HeroSplit title={row.h1} lede={heroLede} crumbs={crumbs} photos={[heroPhoto, second].filter(Boolean) as string[]} ctaHref={quote ?? `/quote/?service=${s.slug}`} tagline={s.name} flip={vary(l.url, 2, 'hero') === 1} />}
-  <TrustRow tone={fam === 'audience' ? 'white' : 'navy'} />
+<Base title={title} description={description} breadcrumbs={crumbs} schema={[svc, ...(items.length ? [faqSchema(items)] : [])]} ctaService={s.slug} format={fmt.id}>
+  {f.hero !== 'own' && <Hero look={f.hero} title={row.h1} eyebrow={eyebrowText} lede={heroLede} crumbs={crumbs} photos={[fam === 'commercial' ? bannerPhoto : heroPhoto, second].filter(Boolean) as string[]} ctaHref={ctaHref} facts={ticket} factsTitle={row.h1.length < 44 ? row.h1 : s.name} flip={vary(l.url, 2, 'hero') === 1} track="landing-hero" />}
+  {f.hero === 'own' && fam === 'audience' && <HeroBrief title={row.h1} lede={heroLede} crumbs={crumbs} who={whoBySlug[slug] ?? 'you'} points={l.points} ctaHref={ctaHref} />}
+  {f.hero === 'own' && fam === 'commercial' && <HeroBanner title={row.h1} lede={heroLede} crumbs={crumbs} photo={bannerPhoto} label="Commercial" ctaHref={ctaHref} />}
+  {f.hero === 'own' && fam === 'sub' && <HeroSplit title={row.h1} lede={heroLede} crumbs={crumbs} photos={[heroPhoto, second].filter(Boolean) as string[]} ctaHref={ctaHref} tagline={s.name} flip={vary(l.url, 2, 'hero') === 1} />}
+  <TrustRow tone={f.trust} />
 
   {leadRest && (
     <section class="section-tight lead-sec">
@@ -102,30 +115,32 @@ const propertyLabel = row.h1.replace(/^(Commercial )?(Window Cleaning|Exterior C
       </div>
     </section>
   )}
-  {fam === 'sub' && <StepsRail title="How it works" steps={l.points} />}
-  {fam === 'commercial' && <RuledList title={say(l.url, 'how-h', ['How it works on a commercial property', 'How a commercial job runs', 'Working on your property'])} items={l.points} size="md" tone="plain" />}
-  {fam === 'audience' && l.points.length > 5 && <RuledList title="Also worth knowing" items={l.points.slice(5)} size="md" tone="plain" />}
   {fam === 'audience' && !whoLate && <WhoComes url={l.url} avoid={[...set.local, ...set.more].map((r) => r.n)} />}
 
-  {reviewsFirst && <ReviewSetBlock set={set} title={reviewsTitle} />}
-
-  {d?.sections && fam === 'commercial' ? <Ledger title={say(l.url, 'det-h', ['The details', 'What to know', 'Specifics'])} tone="mist" rows={d.sections.map((x) => ({ term: x.h, body: x.p }))} />
-   : d?.sections ? <DepthSections sections={d.sections} heading={say(l.url, 'det-h', ['The details', 'What to know', 'Good to know'])} tone="mist" variant={fam === 'audience' ? 'prose' : 'block'} /> : (
-  <section class="section-tight bg-mist">
-    <div class="wrap-narrow body">
-      {l.sections.map((sec) => (
-        <section>
-          <h2 class="h3">{sec.h}</h2>
-          {sec.p.map((t) => <p>{t}</p>)}
-        </section>
-      ))}
-    </div>
-  </section>
-  )}
+  {middle.map((k) => k === 'steps' ? (
+    stepItems.length > 0 && (f.steps === 'rail' && stepItems.length <= 5
+      ? <StepsRail title={stepsTitle} steps={stepItems} />
+      : <RuledList title={stepsTitle} items={stepItems} size="md" tone="plain" look={f.steps === 'rail' ? 'num' : f.steps} />)
+  ) : k === 'rev' ? (
+    <ReviewSetBlock set={set} title={reviewsTitle} look={f.rev} />
+  ) : d?.sections && f.depth === 'ledger' ? (
+    <Ledger title={detailTitle} tone="mist" rows={d.sections.map((x) => ({ term: x.h, body: x.p }))} />
+  ) : d?.sections ? (
+    <DepthSections sections={d.sections} heading={detailTitle} tone="mist" look={f.depth} />
+  ) : (
+    <section class="section-tight bg-mist">
+      <div class="wrap-narrow body">
+        {l.sections.map((sec) => (
+          <section>
+            <h2 class="h3">{sec.h}</h2>
+            {sec.p.map((t) => <p>{t}</p>)}
+          </section>
+        ))}
+      </div>
+    </section>
+  ))}
 
   {fam === 'audience' && whoLate && <WhoComes url={l.url} avoid={[...set.local, ...set.more].map((r) => r.n)} />}
-
-  {!reviewsFirst && <ReviewSetBlock set={set} title={reviewsTitle} />}
 
   {sharedFaqs.length > 0 && (
     <section class="section-tight bg-mist">
@@ -136,18 +151,26 @@ const propertyLabel = row.h1.replace(/^(Commercial )?(Window Cleaning|Exterior C
     </section>
   )}
 
-  {items.length > 0 && <FaqList items={items} links={links} title={say(l.url, 'faq-h', ['Questions we get about this', 'What people ask us', 'Short answers'])} openFirst={items.length < 4} />}
+  {items.length > 0 && <FaqList items={items} links={links} title={say(l.url, 'faq-h', ['Questions we get about this', 'What people ask us', 'Short answers'])} openFirst={items.length < 4} look={f.faq} />}
 
   {related.length > 0 && (
     <section class="section-tight">
       <div class="wrap">
         <h2 class="h3" style="margin-bottom:1rem">{say(l.url, 'rel-h', ['Related', 'See also', 'Keep reading'])}</h2>
-        <ul class="chips" role="list">{related.map((r) => <li><a href={r.href}><Icon name="arrow" size={18} />{r.label}</a></li>)}</ul>
+        <ul class:list={['chips', f.rel !== 'chips' && `rel-${f.rel}`]} role="list" data-look={f.rel}>{related.map((r) => <li><a href={r.href}><Icon name="arrow" size={18} />{r.label}</a></li>)}</ul>
       </div>
     </section>
   )}
 </Base>
 <style>
+  /* Format: related links as ruled rows or cards */
+  .chips.rel-rows { display: grid; gap: 0 2.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .chips.rel-rows a { display: flex; flex-direction: row-reverse; justify-content: space-between; width: 100%; min-height: 56px; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: none; padding: .6rem 0; }
+  @media (min-width: 760px) {
+    .chips.rel-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+    .chips.rel-cards a { display: flex; flex-direction: column-reverse; align-items: flex-start; justify-content: space-between; height: 100%; min-height: 8rem; padding: 1.2rem; border: 0; border-radius: var(--radius-lg); background: var(--blue-50); font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+    .chips.rel-cards a:hover { background: var(--blue-100); }
+  }
   .lead-rest { font-size: 1.15rem; line-height: 1.6; color: var(--ink-2); max-width: 60ch; margin-bottom: 1.8rem; }
   .lp { display: grid; gap: clamp(1.6rem, 1rem + 3vw, 3.5rem); }
   @media (min-width: 1000px) { .lp { grid-template-columns: 1.3fr 1fr; align-items: start; } }

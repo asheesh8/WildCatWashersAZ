@@ -8,6 +8,8 @@
  * not repeated (doorway-page guard).
  */
 import Base from '@/layouts/Base.astro';
+import Hero from '@/components/f/Hero.astro';
+import { formatFor } from '@/lib/format';
 import HeroPostcard from '@/components/r/HeroPostcard.astro';
 import NoteCard from '@/components/r/NoteCard.astro';
 import RuledList from '@/components/r/RuledList.astro';
@@ -93,6 +95,18 @@ const filmTitle = filmShown.every((k) => photoTown[k] === town.slug)
   : say(url, 'film-h', ['Recent jobs across the Tucson area', 'Recent work around Tucson', 'A few of our recent jobs']);
 /* The phone number never breaks across lines in the hero copy. */
 const keepPhone = (s: string) => s.replace(/\(520\) 525-0084/g, '(520)\u00a0525-\u20600084');
+/* Format (src/lib/format.ts): this page's own hero, section looks and running order. */
+const fmt = formatFor(url, 'community');
+const f = fmt.picks;
+const heroVoice = f.hero === 'voice' && featured;
+const middle = f.order.split('-');
+const listNames = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
+const ticket = [
+  ...(set.count > 0 ? [{ term: 'Reviews from here', body: `${set.count} five-star review${set.count === 1 ? '' : 's'} from ${c.name} customers.` }] : []),
+  ...(mentioned.length ? [{ term: 'Reviewed here for', body: `${listNames(mentioned.map((m) => m.label))}.` }] : []),
+  { term: 'How it’s quoted', body: 'Per pane, up front, by phone, in a few minutes.' },
+  { term: 'When you pay', body: 'After you’ve walked the job with the crew.' },
+];
 const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.replace(/^(Yes|We do|Wildcat Washers)\.\s*/, '')} Call ${company.phone}.`);
 ---
 <Base
@@ -106,12 +120,15 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
   ctaArea={town.slug}
   ctaPlace={c.name}
   noindex={c.pending}
+  format={fmt.id}
 >
-  <HeroPostcard title={h1} lede={keepPhone(d?.answer ?? c.lead)} crumbs={crumbs} photo={hero} place={c.name} town={townName} kind={kindLabel} ctaHref={`/quote/?area=${town.slug}`} flip={flipHero} />
-  <TrustRow tone="light" />
+  {f.hero === 'postcard'
+    ? <HeroPostcard title={h1} lede={keepPhone(d?.answer ?? c.lead)} crumbs={crumbs} photo={hero} place={c.name} town={townName} kind={kindLabel} ctaHref={`/quote/?area=${town.slug}`} flip={flipHero} />
+    : <Hero look={f.hero} title={h1} eyebrow={`${kindLabel} in ${townName}`} lede={keepPhone(d?.answer ?? c.lead)} crumbs={crumbs} photos={[hero, ...photos.gallery.slice(0, f.hero === 'sky' ? 2 : 1)]} ctaHref={`/quote/?area=${town.slug}`} review={featured} facts={ticket} factsTitle={`${c.name} at our desk`} flip={flipHero} track="community-hero" />}
+  <TrustRow tone={f.trust} />
 
   <section class="section">
-    <div class="wrap place">
+    <div class:list={['wrap place', `is-${f.intro}`]} data-look={f.intro}>
       <div class="place-copy">
         <h2 class="h2">{c.kind === 'hoa' ? `Serving ${c.name} homeowners${c.hoa ? ' and the HOA' : ''}` : `Window cleaning for ${c.name} homes`}</h2>
         <p class="lede">{c.intro}</p>
@@ -127,20 +144,21 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
   </section>
 
 
-  {d?.sections && <DepthSections sections={d.sections} heading={d.heading ?? `Local to ${c.name}`} tone={condFirst ? 'plain' : 'mist'} mfold />}
-
-  {c.known && c.known.length > 0 && (
-    <section class="section-tight" data-mfold>
-      <div class="wrap known">
-        <h2 class="h3">{c.name} at a glance</h2>
-        <ul role="list">{c.known.map((k) => <li><Icon name="home" size={20} /><span>{k}</span></li>)}</ul>
-        {c.hoaReview && <p class="hoa-note"><Icon name="shield" size={20} /><span>Solar screens and pigeon mesh change how the outside of a home looks. If {c.name} has architectural review, check with it before an install.</span></p>}
-      </div>
-    </section>
-  )}
-
-
-  <Filmstrip keys={photos.gallery} title={filmTitle} max={3} />
+  {middle.map((k) => k === 'depth' ? (
+    d?.sections && <DepthSections sections={d.sections} look={f.depth} heading={d.heading ?? `Local to ${c.name}`} tone={condFirst ? 'plain' : 'mist'} mfold />
+  ) : k === 'known' ? (
+    c.known && c.known.length > 0 && (
+      <section class="section-tight" data-mfold data-sec="known" data-look={f.known}>
+        <div class:list={['wrap known', `kn-${f.known}`]}>
+          <h2 class="h3">{c.name} at a glance</h2>
+          <ul role="list">{c.known.map((k) => <li><Icon name="home" size={20} /><span>{k}</span></li>)}</ul>
+          {c.hoaReview && <p class="hoa-note"><Icon name="shield" size={20} /><span>Solar screens and pigeon mesh change how the outside of a home looks. If {c.name} has architectural review, check with it before an install.</span></p>}
+        </div>
+      </section>
+    )
+  ) : (
+    <Filmstrip keys={photos.gallery} title={filmTitle} max={3} avoid={f.hero === 'postcard' ? [] : photos.gallery.slice(0, f.hero === 'sky' ? 2 : f.hero === 'duo' ? 1 : 0)} />
+  ))}
 
   {c.sections && c.sections.length > 0 && (
     <section class="section-tight" data-mfold>
@@ -154,8 +172,8 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
     </section>
   )}
 
-  {featured && <PullQuote review={featured} heading={`From a ${c.name} customer`} tone={vary(url, 2, 'pq') ? 'blue' : 'mist'} />}
-  {(restSet.local.length > 0 || restSet.more.length > 0) && <ReviewSetBlock set={restSet} title={set.count ? say(url, 'rev-h', [`What ${c.name} residents say`, `Reviews from ${c.name}`, `${c.name} customers, in their words`]) : say(url, 'rev-h', [`What ${townName} neighbors say`, `Reviews from around ${townName}`, `From customers near ${c.name}`])} />}
+  {featured && !heroVoice && <PullQuote review={featured} heading={`From a ${c.name} customer`} tone={vary(url, 2, 'pq') ? 'blue' : 'mist'} look={f.pq} />}
+  {(restSet.local.length > 0 || restSet.more.length > 0) && <ReviewSetBlock set={restSet} look={f.rev} title={set.count ? say(url, 'rev-h', [`What ${c.name} residents say`, `Reviews from ${c.name}`, `${c.name} customers, in their words`]) : say(url, 'rev-h', [`What ${townName} neighbors say`, `Reviews from around ${townName}`, `From customers near ${c.name}`])} />}
 
   {hoaFaqs.length > 0 && (
     <section class="section-tight bg-mist" data-mfold>
@@ -180,7 +198,7 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
   )}
 
   {(placeFaqs.length > 0 || seniorFaqs.length > 0) && (
-    <FaqList items={[...placeFaqs, ...seniorFaqs]} links={faqLinks} title={`${c.name} questions`} phoneClosed mfold>
+    <FaqList items={[...placeFaqs, ...seniorFaqs]} links={faqLinks} title={`${c.name} questions`} phoneClosed mfold look={f.faq}>
       {/* One questions section, not two: the ones answered on their own pages follow as links. */}
       {askedElsewhere.length > 0 && (
         <div class="asked">
@@ -206,6 +224,24 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
   .place { display: grid; gap: clamp(1.6rem, 1rem + 3vw, 3.5rem); }
   @media (min-width: 1000px) { .place { grid-template-columns: 1.3fr 1fr; align-items: start; } }
   .place-copy { display: grid; gap: 1.1rem; }
+  /* Format: the note sits right, left, or under the copy as a wide card. */
+  @media (min-width: 1000px) {
+    .place.is-note-left { grid-template-columns: 1fr 1.3fr; }
+    .place.is-note-left > :global(.note) { order: -1; rotate: -1deg; }
+    .place.is-note-below { grid-template-columns: minmax(0, 1fr); max-width: 60rem; }
+    .place.is-note-below > :global(.note) { max-width: none; }
+  }
+  /* Format: "at a glance" as a ruled list, tiles, or one strip of facts. */
+  @media (min-width: 760px) {
+    .kn-tiles.known { grid-template-columns: minmax(0, 1fr); }
+    .kn-tiles ul { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .9rem; }
+    .kn-tiles li { background: var(--blue-50); border: 0; border-radius: var(--radius); padding: 1.1rem 1.2rem; flex-direction: column; color: var(--navy); font-weight: 600; }
+    .kn-tiles .hoa-note { grid-column: auto; }
+    .kn-strip.known { grid-template-columns: minmax(0, 1fr); border-block: 2px solid var(--navy); padding-block: 1.4rem; }
+    .kn-strip ul { display: flex; flex-wrap: wrap; gap: .6rem 2.2rem; }
+    .kn-strip li { border: 0; padding: 0; flex: 1 1 280px; }
+    .kn-strip .hoa-note { grid-column: auto; }
+  }
   .place-copy p:not(.eyebrow):not(.lede) { font-size: 1.12rem; color: var(--ink-2); }
   .differs { display: flex; gap: .6rem; align-items: flex-start; padding: .9rem 0; border-block: 1px solid var(--line-strong); font-weight: 600; color: var(--navy) !important; }
   .differs :global(svg) { flex: none; margin-top: .2rem; color: var(--blue-700); }

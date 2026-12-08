@@ -10,7 +10,7 @@ const items: { icon: string; text: string; href?: string }[] = [
   { icon: 'calendar', text: '14-Day Spotless Guarantee' },
 ];
 ---
-<div class:list={['trow', tone !== 'navy' && `trow-${tone}`]}>
+<div class:list={['trow', tone !== 'navy' && `trow-${tone}`]} data-look={tone}>
   <ul class="wrap" role="list">
     {items.map((i) => <li><span class="ti"><Icon name={i.icon} size={20} /></span>{i.href ? <a href={i.href}>{i.text}</a> : i.text}</li>)}
   </ul>

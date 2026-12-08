@@ -1,12 +1,20 @@
 ---
 import ReviewCard from './ReviewCard.astro';
 import type { Review } from '@/data/reviews';
-export interface Props { reviews: Review[] }
-const { reviews } = Astro.props;
+export interface Props { reviews: Review[]; /** Format look: an even grid, a wall of cards at their own heights, or the first review large. */ look?: 'grid' | 'wall' | 'lead' }
+const { reviews, look = 'grid' } = Astro.props;
+const k = reviews.length >= 3 ? look : 'grid';
 ---
-<div class="rgrid m-swipe">
+<div class:list={['rgrid m-swipe', k !== 'grid' && `rg-${k}`]} data-look={k}>
   {reviews.map((r) => <ReviewCard review={r} solo={reviews.length === 1} />)}
 </div>
 <style>
   .rgrid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: stretch; }
+  @media (min-width: 760px) {
+    .rg-wall { display: block; columns: 3 300px; column-gap: 1rem; }
+    .rg-wall > :global(*) { break-inside: avoid; margin-bottom: 1rem; height: auto; }
+    .rg-lead { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+    .rg-lead > :global(:first-child) { grid-column: span 2; grid-row: span 2; background: var(--blue-50); border-color: var(--blue-200); }
+    .rg-lead > :global(:first-child blockquote p) { font-size: 1.3rem; line-height: 1.5; color: var(--navy); }
+  }
 </style>

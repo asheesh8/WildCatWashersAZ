@@ -6,6 +6,8 @@
  * short summary with a link to the service hub, not a copy of it.
  */
 import Base from '@/layouts/Base.astro';
+import Hero from '@/components/f/Hero.astro';
+import { formatFor } from '@/lib/format';
 import HeroField from '@/components/r/HeroField.astro';
 import Filmstrip from '@/components/r/Filmstrip.astro';
 import PullQuote from '@/components/r/PullQuote.astro';
@@ -109,6 +111,13 @@ const facts = [
 const keepPhone = (s: string) => s.replace(/\(520\) 525-0084/g, '(520)\u00a0525-\u20600084');
 const featured = set.local.find((r) => r.text.length >= 90 && r.text.length <= 320);
 const restSet = featured ? { ...set, local: set.local.filter((r) => r.n !== featured.n) } : set;
+/* Format (src/lib/format.ts): this page's own hero, section looks and running order. */
+const fmt = formatFor(url, 'service-town');
+const f = fmt.picks;
+const heroVoice = f.hero === 'voice' && featured;
+const middle = f.order.split('-');
+const heroPhotos = [photo, ...photos.gallery.filter((g) => !foreign(g) && !weakHero.has(g))].slice(0, 2);
+const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} customers say`, `${s.name} reviews from ${t.name}`, `From customers in ${t.name}`]) : say(url, 'rev-h', [`${s.name} reviews from across Greater Tucson`, `What Tucson-area customers say about our ${s.name.toLowerCase()}`, `${s.name} reviews from around the metro`]);
 ---
 <Base
   title={title}
@@ -118,15 +127,18 @@ const restSet = featured ? { ...set, local: set.local.filter((r) => r.n !== feat
   ctaService={s.slug}
   ctaArea={t.slug}
   ctaPlace={short}
+  format={fmt.id}
 >
-  <HeroField title={h1} lede={keepPhone(d?.answer ?? proofLede)} crumbs={crumbs} photo={photo} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}&area=${t.slug}`} facts={facts} factsTitle={`${s.name} in ${t.name}`} flip={vary(url, 2, 'hero') === 1} />
-  <TrustRow tone={vary(url, 2, 'trow') ? 'navy' : 'light'} />
+  {f.hero === 'field'
+    ? <HeroField title={h1} lede={keepPhone(d?.answer ?? proofLede)} crumbs={crumbs} photo={photo} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}&area=${t.slug}`} facts={facts} factsTitle={`${s.name} in ${t.name}`} flip={vary(url, 2, 'hero') === 1} />
+    : <Hero look={f.hero} title={h1} lede={keepPhone(d?.answer ?? proofLede)} crumbs={crumbs} photos={heroPhotos} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}&area=${t.slug}`} facts={facts} factsTitle={`${s.name} in ${t.name}`} review={featured} flip={vary(url, 2, 'hero') === 1} track="service-town-hero" size="xl" />}
+  <TrustRow tone={f.trust} />
 
   <section class="section">
-    <div class="wrap local">
+    <div class:list={['wrap local', `is-${f.local}`]} data-look={f.local}>
       <div class="local-copy">
         <h2 class="h2">{d?.heading ?? ls.angle.title}</h2>
-        {d?.sections ? <DepthSections sections={d.sections} variant="inline" /> : ls.angle.body.map((p, i) => <p class:list={[i === 0 && 'lede']}>{p}</p>)}
+        {d?.sections ? <DepthSections sections={d.sections} variant="inline" look={f.local === 'aside-band' ? f.depth : f.depth === 'pairs' ? 'inline' : f.depth} /> : ls.angle.body.map((p, i) => <p class:list={[i === 0 && 'lede']}>{p}</p>)}
       </div>
       <aside class="svc reveal">
         <h3 class="h3">{say(url, 'basics-h', [`${s.name}: the basics`, `${s.name} at a glance`, `About our ${s.name.toLowerCase()}`])}</h3>
@@ -140,15 +152,17 @@ const restSet = featured ? { ...set, local: set.local.filter((r) => r.n !== feat
     </div>
   </section>
 
-  {featured && <PullQuote review={featured} heading={`${/^[AEIOU]/.test(t.name) ? "An" : "A"} ${t.name} customer`} tone={vary(url, 2, 'pq') ? 'blue' : 'mist'} />}
-
-  <Filmstrip keys={photos.gallery} title={say(url, 'film-h', [`More ${s.name.toLowerCase()} jobs`, `Recent ${s.name.toLowerCase()} work`, 'From our recent jobs'])} avoid={[photo]} max={3} />
-
-  <ReviewSetBlock set={restSet} title={set.count ? say(url, 'rev-h', [`What ${t.name} customers say`, `${s.name} reviews from ${t.name}`, `From customers in ${t.name}`]) : say(url, 'rev-h', [`${s.name} reviews from across Greater Tucson`, `What Tucson-area customers say about our ${s.name.toLowerCase()}`, `${s.name} reviews from around the metro`])} />
+  {middle.map((k) => k === 'pq' ? (
+    featured && !heroVoice && <PullQuote review={featured} heading={`${/^[AEIOU]/.test(t.name) ? "An" : "A"} ${t.name} customer`} tone={vary(url, 2, 'pq') ? 'blue' : 'mist'} look={f.pq} />
+  ) : k === 'film' ? (
+    <Filmstrip keys={photos.gallery} title={say(url, 'film-h', [`More ${s.name.toLowerCase()} jobs`, `Recent ${s.name.toLowerCase()} work`, 'From our recent jobs'])} avoid={f.hero === 'duo' ? heroPhotos : [photo]} max={3} />
+  ) : (
+    <ReviewSetBlock set={restSet} title={revTitle} look={f.rev} />
+  ))}
 
   {/* One questions block on the page: this town's answers, then the guides and shared answers as links. */}
   {placeFaqs.length > 0 ? (
-    <FaqList items={placeFaqs} links={faqLinks} title={d?.faq ? `${s.name} in ${t.name}: questions` : `Serving ${t.name}`} phoneClosed mfold>
+    <FaqList items={placeFaqs} links={faqLinks} title={d?.faq ? `${s.name} in ${t.name}: questions` : `Serving ${t.name}`} phoneClosed mfold look={f.faq}>
       {ansItems.length > 0 && (
         <div class="ans-in">
           <h3 class="h3">Straight answers for {t.name} owners</h3>
@@ -189,6 +203,14 @@ const restSet = featured ? { ...set, local: set.local.filter((r) => r.n !== feat
 <style>
   .local { display: grid; gap: clamp(1.6rem, 1rem + 3vw, 3.5rem); }
   @media (min-width: 1000px) { .local { grid-template-columns: 1.3fr 1fr; align-items: start; } }
+  /* Format: the basics card sits right, left, or across the top as a band. */
+  @media (min-width: 1000px) {
+    .local.is-aside-left { grid-template-columns: 1fr 1.3fr; }
+    .local.is-aside-left > .svc { order: -1; }
+    .local.is-aside-band { grid-template-columns: minmax(0, 1fr); }
+    .local.is-aside-band > .svc { order: -1; position: static; border-top: 0; background: var(--blue-50); border-radius: var(--radius-lg); padding: 1.4rem 1.6rem; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 1rem 2rem; }
+    .local.is-aside-band > .svc ul { display: none; }
+  }
   .local-copy { --stack-gap: 1.1rem; display: grid; gap: 1.1rem; }
   .local-copy p:not(.eyebrow):not(.lede) { font-size: 1.12rem; color: var(--ink-2); }
   .svc { --stack-gap: .8rem; border-top: 3px solid var(--navy); padding: 1.2rem 0 0; display: grid; gap: .8rem; align-content: start; }

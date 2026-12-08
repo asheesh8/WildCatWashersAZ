@@ -2,12 +2,12 @@
 import ReviewGrid from './ReviewGrid.astro';
 import Icon from './Icon.astro';
 import type { ReviewSet } from '@/lib/local';
-export interface Props { set: ReviewSet; title: string }
-const { set, title } = Astro.props;
+export interface Props { set: ReviewSet; title: string; look?: 'grid' | 'wall' | 'lead'; tone?: 'plain' | 'mist' }
+const { set, title, look = 'grid', tone = 'plain' } = Astro.props;
 // Phones: when a page has its own local reviews, the wider-area set waits behind a button (saves a full swipe row of scrolling).
 const fold = set.local.length > 0 && set.more.length > 0;
 ---
-<section class="section">
+<section class:list={['section', tone === 'mist' && 'bg-mist']} data-sec="reviews">
   <div class="wrap">
     <div class="section-head">
       <h2 class="h2 sweep">{title}</h2>
@@ -16,13 +16,13 @@ const fold = set.local.length > 0 && set.more.length > 0;
       <>
         {/* The label only earns its line when a second, wider group follows; alone it repeats the heading. */}
         {set.more.length > 0 && <p class="rs-label">{set.localLabel}</p>}
-        <ReviewGrid reviews={set.local} />
+        <ReviewGrid reviews={set.local} look={look} />
       </>
     )}
     {set.more.length > 0 && (
       <div id="rs-more" class:list={['rs-more', fold && 'is-fold']}>
         {set.local.length > 0 && <p class="rs-label" style="margin-top:2rem">{set.moreLabel}</p>}
-        <ReviewGrid reviews={set.more} />
+        <ReviewGrid reviews={set.more} look={look} />
       </div>
     )}
     {fold && (
