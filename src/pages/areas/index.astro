@@ -12,6 +12,23 @@ const tiers = [
   { t: 2, label: 'Across the metro' },
   { t: 3, label: 'Further out' },
 ];
+/* The town pages carry the full descriptions. Here each town gets the same facts in short, plain sentences. */
+const plain: Record<string, string> = {
+  'green-valley': 'Southern Arizona’s retirement capital. Thirty miles of neighborhoods along I-19, built around GVR centers and golf.',
+  saddlebrooke: 'A large 55+ resort community north of Catalina. Golf, clubhouses and single-story homes that face the mountains.',
+  'catalina-foothills': 'Custom homes on the south slopes of the Santa Catalinas. Some of the largest glass in the metro.',
+  'oro-valley': 'A northwest suburb along Oracle Road, with Pusch Ridge views. Known for golf and bike lanes.',
+  'tanque-verde': 'The semi-rural east side, at the foot of the Rincons. Horse properties, acreage and long private driveways.',
+  tucson: 'A desert city of single-story stucco and adobe homes. Dust, hard water and 300+ days of sun keep glass dirty all year.',
+  marana: 'A fast-growing town northwest of Tucson on I-10. It runs from Continental Ranch up to Dove Mountain.',
+  'casas-adobes': 'An established northwest area between Oracle and La Cholla. Ranch homes, mature yards and Tucson National.',
+  sahuarita: 'A family town on I-19 between Tucson and Green Valley. Much of it is built around Rancho Sahuarita and its lake.',
+  catalina: 'A small community north of Oro Valley on Oracle Road. The last stop before SaddleBrooke.',
+  'vail-az': 'A southeast community off I-10, past Houghton. Newer subdivisions with the Rincons behind them.',
+  'corona-de-tucson': 'A small, newer community near Vail, against the Santa Rita foothills. Mountain views and owner-occupied homes.',
+  tubac: 'The historic arts village 45 minutes south on I-19. Galleries, a golf resort and homes with big view windows.',
+  sonoita: 'Wine country an hour southeast on Highway 83. View homes on acreage, wineries and ranch estates.',
+};
 ---
 <Base format="CORE-03" title="Service Areas Across Greater Tucson | Wildcat Washers" description={`${company.serviceAreaStatement}: Green Valley, SaddleBrooke, Oro Valley, Catalina Foothills, Marana and more.`} breadcrumbs={crumbs}>
   <PageHero trust eyebrow="Where we work" title={h1For('/areas/', 'Service Areas Across Greater Tucson and Southern Arizona')} lede={`Based in Tucson at ${company.address.street}, and out across the metro seven days a week. If you don’t see your neighborhood, call. We probably cover it.`} crumbs={crumbs} image="crew-chamber-of-commerce" />
@@ -26,7 +43,7 @@ const tiers = [
             {list.map((town) => (
               <li class="reveal">
                 <a class="town-name" href={townHref(town.slug)}><Icon name="pin" size={22} />{town.name}<Icon name="arrow" size={20} /></a>
-                <p>{town.intro.split('. ')[0].replace(/\.$/, '')}.</p>
+                <p>{plain[town.slug] ?? `${town.intro.split('. ')[0].replace(/\.$/, '')}.`}</p>
                 {childrenOf(town.slug).length > 0 && (
                   <ul class="subs" role="list">{childrenOf(town.slug).map((c) => <li><a href={communityHref(c)}>{c.name}</a></li>)}</ul>
                 )}

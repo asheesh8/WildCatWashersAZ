@@ -113,6 +113,7 @@ const differsText = (otherParts.length ? otherParts : notPageNote.length ? notPa
 const differsLink = communities.filter((x) => x.slug !== c.slug && !x.pending && differsText.includes(x.name)).sort((a, b) => differsText.indexOf(a.name) - differsText.indexOf(b.name))[0];
 /* A one-line note sits in the intro; only a longer comparison gets a band of its own. */
 /* Closing order (reviews, numbers block, HOA links), seeded per page. */
+const noteLate = formatFor(url, 'community').picks.intro === 'note-below';
 const tailOrder = ([['rev', 'nums', 'hoa'], ['hoa', 'rev', 'nums'], ['nums', 'hoa', 'rev']] as const)[vary(url, 3, 'tail')];
 const differsInline = formatFor(url, 'community').picks.differs === 'own' || differsText.length < 160;
 const differsAt = differsLink ? differsText.indexOf(differsLink.name) : -1;
@@ -184,7 +185,7 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
         {/* The desert conditions are the town's (community angles are metro-wide), so they live on the town page, linked once here. */}
         <p class="cond-link">{condLine === 0 && <><a href={`${townHref(town.slug)}#conditions`}>What {townPoss} dust and hard water do to glass</a>, and why it calls for the whole window cleaned.</>}{condLine === 1 && <>Dust and hard water are the same here as across {townName}. <a href={`${townHref(town.slug)}#conditions`}>How they mark {c.name} glass, and what we do about it</a>.</>}{condLine === 2 && <>Wondering why the spots come back? <a href={`${townHref(town.slug)}#conditions`}>The {townName} dust and water story</a> explains it.</>}{condLine === 3 && <>The spots on {c.name} glass have a cause. <a href={`${townHref(town.slug)}#conditions`}>What {townName} weather does to windows</a>.</>}{condLine === 4 && <>In {c.name}, dust, monsoon rain and hard water each leave their own mark. <a href={`${townHref(town.slug)}#conditions`}>Read how each one shows up in {townName}</a>.</>}</p>
       </div>
-      <NoteCard to={`${c.name} homeowners`} title={c.emphasis.title} body={c.emphasis.body} />
+      {!noteLate && <NoteCard to={`${c.name} homeowners`} title={c.emphasis.title} body={c.emphasis.body} />}
     </div>
   </section>
 
@@ -207,6 +208,9 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
     <><ServiceMix details={c.reviewDetails} reviews={c.reviewDetails ? undefined : set.local} place={c.name} variant={f.mix} tone="sky" width="narrow" />
     <Filmstrip keys={photos.gallery} title={filmTitle} max={3} avoid={f.hero === 'postcard' ? [] : photos.gallery.slice(0, f.hero === 'sky' ? 2 : ['duo', 'band'].includes(f.hero) ? 1 : 0)} /></>
   ))}
+
+  {/* Pages whose format sets the note below the intro carry it here, after the middle sections, so the page's second screen differs from its siblings. */}
+  {noteLate && <section class="section-tight" data-sec="note"><div class="wrap-narrow"><NoteCard to={`${c.name} homeowners`} title={c.emphasis.title} body={c.emphasis.body} /></div></section>}
 
   {c.sections && c.sections.length > 0 && (
     <section class="section-tight" data-mfold>

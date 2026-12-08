@@ -6,7 +6,25 @@ import { landingsUnder } from '@/data/landing';
 import { planFor } from '@/data/plan';
 const crumbs = [{ name: 'Who we help', href: '/who-we-help/' }];
 const first = (t: string) => t.split(/(?<=[.!?])\s+(?=[A-Z])/)[0];
-const card = (l: { url: string; lede: string }) => ({ url: l.url, h1: planFor(l.url)!.h1, line: first(l.lede) });
+/* Each page's own lede is long; the index says what the page covers in one short line. */
+const plain: Record<string, string> = {
+  '/who-we-help/real-estate-agents/': 'Clean glass before the listing photos and showings. Inside and out, with hard water spots buffed off.',
+  '/who-we-help/property-managers/': 'Rental turnovers, vacation rentals and regular upkeep. Several properties can run on one schedule with one contact.',
+  '/who-we-help/painting-contractors/': 'We do the pre-paint wash, so you don’t haul the gear. Stucco, block walls, trim, fences and gates, washed ahead of your crew.',
+  '/who-we-help/builders-new-construction/': 'Builder dust and residue cleared before handover. We also pressure wash walls, walkways and driveways.',
+  '/who-we-help/hoas-communities/': 'Clubhouses, common areas, pools and rec centers on a schedule. Walkways and entries can be pressure washed too.',
+  '/who-we-help/senior-living/': 'Careful, quiet window cleaning for senior communities. We work around residents’ routines, early, late or on weekends.',
+  '/who-we-help/snowbirds-seasonal-residents/': 'Clean windows timed to the day you arrive. Share your travel dates and we schedule ahead. Nobody has to be home.',
+  '/commercial/storefronts-retail/': 'Clear storefront glass, entry doors and display windows. We come before open, after close or on weekends.',
+  '/commercial/office-buildings/': 'Business parks, professional offices and co-working spaces. We work before the workday, after hours or on weekends.',
+  '/commercial/medical-dental/': 'Cleaned around patient hours. Before patients arrive, once the doors close, or on a Saturday.',
+  '/commercial/restaurants-hospitality/': 'Scheduled before service or after close. Cafés, breweries, hotels, resorts and event venues can book any day.',
+  '/commercial/country-clubs-golf/': 'Clubhouse glass kept clear for members. Pro shops, dining rooms and fitness areas, cleaned before the first tee time.',
+  '/commercial/multifamily-apartments/': 'Leasing offices, clubhouses, pools and unit exteriors. One complex or a whole portfolio, on one schedule.',
+  '/commercial/commercial-solar/': 'Rooftop arrays, ground mounts and large installations. Cleaned by hand with deionized water. No harsh chemicals or stiff brushes.',
+  '/commercial/schools-churches-civic/': 'Scheduled around classes, services and events. Schools, daycares, churches, libraries and municipal buildings.',
+};
+const card = (l: { url: string; lede: string }) => ({ url: l.url, h1: planFor(l.url)!.h1, line: plain[l.url] ?? first(l.lede) });
 const groups = [
   { title: 'People we work with', intro: 'Homeowners first, then the people who look after homes for a living.', items: landingsUnder('/who-we-help/').map(card) },
   { title: 'Buildings and businesses', intro: 'Storefronts, offices, clubs and anything else with glass the public sees.', items: landingsUnder('/commercial/').map(card) },
