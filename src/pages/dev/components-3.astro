@@ -23,33 +23,33 @@ const C = (s: string) => communityBySlug[s];
 const heads = communities.map((c) => ({ c, h: placeHeadline(c) }));
 ---
 <Base title="Component library 3" description="Internal component catalog." noindex hideCta>
-  <div class="cat-intro wrap"><h2 class="h2">Component library · batch 3</h2><p>First screens for answer and HOA pages, and blocks whose text is computed from each page’s own data. Labels read <code>Component / variant</code>. Every hero on this page carries an H1, which is fine here only because the page is a catalog.</p></div>
+  <div class="cat-intro wrap"><h1 class="h2">Component library · batch 3</h1><p>First screens for answer and HOA pages, and blocks whose text is computed from each page’s own data. Labels read <code>Component / variant</code>. Every hero on this page carries an H1, which is fine here only because the page is a catalog.</p></div>
 
   <p class="cat-tag wrap">AnswerHero / verdict (Yes/No pill read from the answer)</p>
-  <AnswerHero question={a2.row.h1} answer={a2.g.answer} meta={meta} variant="verdict" />
+  <AnswerHero as="h2" question={a2.row.h1} answer={a2.g.answer} meta={meta} variant="verdict" />
   <p class="cat-tag wrap">AnswerHero / split</p>
-  <AnswerHero question={a1.row.h1} answer={a1.g.answer} meta={meta} variant="split" tone="sky" />
+  <AnswerHero as="h2" question={a1.row.h1} answer={a1.g.answer} meta={meta} variant="split" tone="sky" />
   <p class="cat-tag wrap">AnswerHero / jump (In this answer)</p>
-  <AnswerHero question={a3.row.h1} answer={a3.g.answer} meta={meta} variant="jump" sections={toc(a3)} kicker="Guide" />
+  <AnswerHero as="h2" question={a3.row.h1} answer={a3.g.answer} meta={meta} variant="jump" sections={toc(a3)} kicker="Guide" />
   <p class="cat-tag wrap">AnswerHero / facts</p>
-  <AnswerHero question={a4.row.h1} answer={a4.g.answer} meta={meta} variant="facts" tone="mist" facts={[{ label: 'Brush', value: 'Soft, never stiff' }, { label: 'Soap', value: 'Mild, no harsh chemicals' }, { label: 'Standing on panels', value: 'Never' }, { label: 'Photos', value: 'Before and after' }]} />
+  <AnswerHero as="h2" question={a4.row.h1} answer={a4.g.answer} meta={meta} variant="facts" tone="mist" facts={[{ label: 'Brush', value: 'Soft, never stiff' }, { label: 'Soap', value: 'Mild, no harsh chemicals' }, { label: 'Standing on panels', value: 'Never' }, { label: 'Photos', value: 'Before and after' }]} />
   <p class="cat-tag wrap">AnswerHero / ruled</p>
-  <AnswerHero question={a5.row.h1} answer={a5.g.answer} meta={meta} variant="ruled" icon="spray" kicker="Pressure washing" />
+  <AnswerHero as="h2" question={a5.row.h1} answer={a5.g.answer} meta={meta} variant="ruled" icon="spray" kicker="Pressure washing" />
   <p class="cat-tag wrap">AnswerHero / photo</p>
-  <AnswerHero question={a6.row.h1} answer={a6.g.answer} meta={meta} variant="photo" photo="clean-patio-sliders" tone="sky" />
+  <AnswerHero as="h2" question={a6.row.h1} answer={a6.g.answer} meta={meta} variant="photo" photo="clean-patio-sliders" tone="sky" />
 
   <p class="cat-tag wrap">PlaceHero / ledger (Quail Creek)</p>
-  <PlaceHero community={C('quail-creek')} variant="ledger" tone="sky" />
+  <PlaceHero as="h2" community={C('quail-creek')} variant="ledger" tone="sky" />
   <p class="cat-tag wrap">PlaceHero / quote (Legends)</p>
-  <PlaceHero community={C('legends')} variant="quote" />
+  <PlaceHero as="h2" community={C('legends')} variant="quote" />
   <p class="cat-tag wrap">PlaceHero / differs (Springs at Canoa)</p>
-  <PlaceHero community={C('springs-at-canoa')} variant="differs" tone="mist" />
+  <PlaceHero as="h2" community={C('springs-at-canoa')} variant="differs" tone="mist" />
   <p class="cat-tag wrap">PlaceHero / known (Sabino Mountain)</p>
-  <PlaceHero community={C('sabino-mountain')} variant="known" />
+  <PlaceHero as="h2" community={C('sabino-mountain')} variant="known" />
   <p class="cat-tag wrap">PlaceHero / band (Academy Village)</p>
-  <PlaceHero community={C('academy-village')} variant="band" />
+  <PlaceHero as="h2" community={C('academy-village')} variant="band" />
   <p class="cat-tag wrap">PlaceHero / photo, headline="short" (Canoa Ranch)</p>
-  <PlaceHero community={C('canoa-ranch')} variant="photo" headline="short" tone="sky" />
+  <PlaceHero as="h2" community={C('canoa-ranch')} variant="photo" headline="short" tone="sky" />
 
   <p class="cat-tag wrap">placeHeadline() for every community: short H1 · long H1 (default)</p>
   <div class="wrap"><table class="cat-h"><thead><tr><th>Community</th><th>Pattern</th><th>Long H1</th></tr></thead><tbody>{heads.map(({ c, h }) => <tr><td>{c.name}</td><td>{h.pattern}</td><td>{h.h1Long}</td></tr>)}</tbody></table></div>
