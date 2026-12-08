@@ -1,0 +1,237 @@
+{
+ "/services/window-cleaning/": {
+  "heading": "The order things happen on a window visit",
+  "paragraphs": [
+   "Screens come off first. While the glass is worked on, each screen is hand washed, dried and set aside, and it doesn't go back on until the double check is done. Tracks get vacuumed before they get wet, so grit is lifted out instead of turned into mud and pushed into the corners. Then the glass, frames and sills are cleaned by hand, one window at a time.",
+   "Very high or hard-to-reach panes are the exception. There the crew switches to a brush on a water-fed pole running pure deionized water, which dries without leaving mineral spots. Either way, the visit ends the same: a walkthrough with you before anyone packs up."
+  ],
+  "sources": [
+   "Doc 1 §2 What it is (screens removed, reconditioned, reinstalled after the double check; tracks vacuumed first so debris is removed rather than pushed around)",
+   "Doc 1 §2 Method (hand washing primary; deionized water on a water-fed pole for very high glass, dries without spots)",
+   "Doc 1 §2 The double check and walkthrough"
+  ],
+  "batch": 1,
+  "words": 112
+ },
+ "/services/window-cleaning/marana/": {
+  "heading": "Newer Marana neighborhoods and first cleans",
+  "paragraphs": [
+   "A lot of Marana is still being built. Gladden Farms, off Tangerine in the north of town, is a newer master-planned family neighborhood that keeps adding streets, and Saguaro Bloom near Twin Peaks is new construction too. Both are part of our Marana coverage. Homes in neighborhoods like these often need a first clean that deals with builder dust and leftover construction residue on the glass, sills and tracks before a regular schedule makes sense.",
+   "At the other end of town, the established Continental Ranch streets along Silverbell and Cortaro date to the 1990s and 2000s. One Marana customer summed up the visit this way: “The whole experience was very professional. They were prompt… and the quality was excellent.”"
+  ],
+  "sources": [
+   "Doc 3 §9 Marana (Gladden Farms newer master-planned family neighborhood off Tangerine, still building; Saguaro Bloom new construction near Twin Peaks; Continental Ranch along Silverbell and Cortaro, 90s–2000s homes)",
+   "FAQ 107 (Gladden Farms is part of our Marana coverage)",
+   "Doc 1 new construction cleans (hoa-research-wave2 'S §7 new construction')",
+   "R119 (Marana), price clause cut"
+  ],
+  "batch": 1,
+  "words": 119
+ },
+ "/areas/tanque-verde/": {
+  "heading": "Out where Tanque Verde Road ends",
+  "paragraphs": [
+   "Tanque Verde is the semi-rural east side at the foot of the Rincons: horse properties, custom homes on acreage, mature mesquite and long private driveways. On a property like that, the windows are rarely the only thing that needs attention, so it makes sense to plan the screens, any solar on the roof or on a ground mount, and the patio in one visit. There's no trip charge for coming out this far.",
+   "A Vactor Ranch customer described the crew as “respectful and courteous with exemplary communication skills” and “extremely attentive to detail.” Neighborhoods we work in here include Vactor Ranch, Tucson Country Club Estates, Forty Niner Country Club Estates and the mid-century homes of Indian Ridge Estates."
+  ],
+  "sources": [
+   "Doc 3 §9 Tanque Verde (semi-rural east side at the foot of the Rincons where Tanque Verde Road ends; horse properties, acreage, mesquite, long driveways; section names)",
+   "Doc 1 §3 Scope (rooftop and ground mount)",
+   "FAQ 119 (no trip charge)",
+   "R094 (Tanque Verde, detail Vactor Ranch)"
+  ],
+  "batch": 1,
+  "words": 118
+ },
+ "/services/window-cleaning/saddlebrooke/": {
+  "heading": "From SaddleBrooke One up to SaddleBrooke Ranch",
+  "paragraphs": [
+   "We clean windows in SaddleBrooke One, SaddleBrooke Two, The Preserve and SaddleBrooke Ranch, Robson's newer community just to the north, which is a regular stop for us. Most homes here are single-story with mountain views, which keeps a lot of the glass within reach from the ground and makes screens a big part of the job.",
+   "Reviews from here tend to talk about the same two things. One SaddleBrooke customer wrote that the crew “washed my screens and outside windows, in an hour.” Up at SaddleBrooke Ranch, another wrote that “Angel did a great job at washing my windows and cleaning my screens.”"
+  ],
+  "sources": [
+   "FAQ 109, FAQ 110 (One, Two, The Preserve, SaddleBrooke Ranch; Ranch a regular stop)",
+   "Doc 3 §9 SaddleBrooke (single-story homes with mountain views; SaddleBrooke Ranch is Robson's newer community just north)",
+   "R128 (SaddleBrooke)",
+   "R134 (SaddleBrooke Ranch)"
+  ],
+  "batch": 1,
+  "words": 103
+ },
+ "/areas/green-valley/": {
+  "heading": "A few Green Valley visits, in customers' words",
+  "paragraphs": [
+   "Green Valley reviews are full of small details. One customer had Isaac and Eric clean all 37 of their windows and wrote that they'd never seen through them so clearly. While Isaac was there, a scam text came in on the customer's phone, and he helped them recognize it for what it was. Another had Cooper and Angel do the windows and screens and power wash the patio in the same visit. A third had a damaged screen replaced while the windows were being cleaned.",
+   "Green Valley's snowbirds arrive in the fall and leave in the spring, so a lot of these visits happen right after people get back or just before they head north for the summer."
+  ],
+  "sources": [
+   "R002 (Green Valley: Isaac & Eric, 37 windows, scam text)",
+   "R014 (Green Valley: Cooper and Angel, windows, screens, power washed patio)",
+   "R001 (Green Valley: screen replaced)",
+   "Doc 3 §9 Green Valley (snowbird population arrives in fall and leaves in spring; seasonal timing is the natural angle)"
+  ],
+  "batch": 1,
+  "words": 118
+ },
+ "/areas/saddlebrooke/": {
+  "heading": "SaddleBrooke and the roads north of it",
+  "paragraphs": [
+   "SaddleBrooke sits at the base of the Catalinas north of Catalina, and it's one of our strongest communities: we have customers throughout SaddleBrooke One, SaddleBrooke Two and The Preserve. Just past it is SaddleBrooke Ranch, Robson's newer 55+ community near Oracle, and then Oracle itself, an older mountain town with hillside custom homes. We work in all three.",
+   "Customers here keep their notes short. “Friendly, efficient, & did an excellent job,” one wrote after a window wash. An Oracle customer said the crew was “courteous and prompt.”"
+  ],
+  "sources": [
+   "Doc 3 §9 SaddleBrooke (55+ community north of Catalina at the base of the Catalinas; SaddleBrooke Ranch near Oracle; Oracle older, hillside custom homes)",
+   "FAQ 108 (one of our strongest communities; customers throughout One, Two and The Preserve)",
+   "FAQ 109",
+   "R129 (SaddleBrooke)",
+   "R136 (Oracle)"
+  ],
+  "batch": 1,
+  "words": 87
+ },
+ "/services/solar-panel-cleaning/green-valley/": {
+  "heading": "Green Valley arrays and the seasons",
+  "paragraphs": [
+   "Many Green Valley homeowners spend part of the year somewhere else. The dust doesn't stop while they're gone: in the southern metro, nearby mining adds to what's already in the air, and it settles evenly across an array. A summer of monsoon storms on top of that can leave panels well behind where they were in spring.",
+   "Booking a cleaning for when you get back in the fall, or just before you leave, fits the one-to-two-times-a-year schedule most homes need. The visit usually takes one to three hours, and we show you photos of the panels before and after, since you can't see your own roof."
+  ],
+  "sources": [
+   "Doc 3 §9 Green Valley (snowbirds, fall arrival, spring departure)",
+   "Doc 1 §3 Why Southern Arizona is harder on panels (mining dust in Green Valley, Sahuarita and southern metro; settles evenly)",
+   "Doc 3 §4 (monsoon June–September)",
+   "Doc 1 §3 Frequency (1–2x/yr) and Duration (1–3 hours)",
+   "Doc 1 §3 Why it matters (before-and-after photos, customer can't see the roof)"
+  ],
+  "batch": 1,
+  "words": 106
+ },
+ "/commercial/commercial-solar/": {
+  "heading": "What we need to know to plan a commercial array",
+  "paragraphs": [
+   "Commercial solar comes in every shape: rooftop systems on flat or pitched roofs, ground mounts, and larger arrays. We take any panel type and any roof, and we don't turn jobs down for size. To plan a visit, it helps to know roughly how many panels there are, how they're mounted, and how the crew reaches them.",
+   "Most commercial owners clean once or twice a year. Because the people who pay for the system rarely see the panels up close, we photograph them before and after so the facilities manager or owner can see exactly what was cleaned. Methods stay gentle: no harsh chemicals and no stiff or abrasive brushes, so the cleaning doesn't put a panel warranty at risk."
+  ],
+  "sources": [
+   "Doc 1 §3 Scope (any panel type, any roof type or pitch; rooftop, ground mount, arrays; residential and commercial; no job declined)",
+   "Doc 1 §3 Frequency (1–2x/yr commercial)",
+   "Doc 1 §3 Why it matters (before-and-after photos)",
+   "Doc 1 §3 Method (no harsh chemicals, no abrasive brushes, avoid compromising warranties)"
+  ],
+  "batch": 1,
+  "words": 120
+ },
+ "/areas/catalina-foothills/": {
+  "heading": "Second floors, skylights and heavy screens",
+  "paragraphs": [
+   "Foothills homes climb the south slopes of the Catalinas, and the glass climbs with them. One customer wrote that Eric and Angel did a great job on all their windows, “especially the ones on the second floor.” Another had Isaac and Dominic clean the windows and skylights. A third had all their windows and their “large heavy solar screens” washed and called it the best result they'd had from anyone.",
+   "Where glass is too high to reach safely by hand, the crew uses a brush on a water-fed pole with deionized water, which dries without spots. Neighborhoods we work in include Skyline Country Club, Pima Canyon, Sabino Mountain, Sin Vacas and Skyline Bel Air Estates."
+  ],
+  "sources": [
+   "Doc 3 §9 Catalina Foothills (south slopes of the Catalinas; glass large, high; section names)",
+   "R095 (Catalina Foothills: Eric and Angel, second floor)",
+   "R247 (Catalina Foothills & East Tucson: Isaac and Dominic, skylights; price clause not quoted)",
+   "R246 (Catalina Foothills & East Tucson: large heavy solar screens)",
+   "Doc 1 §2 Method (water-fed pole, deionized water)"
+  ],
+  "batch": 1,
+  "words": 115
+ },
+ "/areas/marana/": {
+  "heading": "Marana's corners, from the tunnel to Tangerine",
+  "paragraphs": [
+   "Marana covers a lot of different ground. Saguaro Ranch is a gated estate community in the Tortolitas that you reach through a tunnel. Tucson National is the golf resort community around the Omni Tucson National course. Gladden Farms, off Tangerine, is a newer family neighborhood that's still building, and Saguaro Bloom near Twin Peaks is new construction.",
+   "People who live here say Marana, not Tucson, and we do too. Whether it's a first clean on a just-finished house or a regular visit to an established golf home, it's the same crew and the same visit."
+  ],
+  "sources": [
+   "Doc 3 §9 Marana (Saguaro Ranch reached through a tunnel; Tucson National around the Omni course; Gladden Farms off Tangerine, still building; Saguaro Bloom near Twin Peaks; residents say Marana, not Tucson)",
+   "FAQ 107"
+  ],
+  "batch": 1,
+  "words": 95
+ },
+ "/services/solar-panel-cleaning/": {
+  "heading": "How the crew decides how to clean your panels",
+  "paragraphs": [
+   "Not every array gets the same treatment. Light dust may only need a hand wash with deionized water. Heavier buildup, mineral spotting or droppings call for soap and more agitation. What doesn't change: no harsh chemicals and no stiff or abrasive brushes, because the panel surface and its warranty matter more than speed.",
+   "Rooftop, ground mount, steep pitch or flat, it doesn't matter; we clean any panel type on any roof. Most homes need it once or twice a year, and a visit usually runs one to three hours. If you also have birds nesting under the array, that's a separate service, pigeon proofing, which includes a full cleaning while the crew is up there."
+  ],
+  "sources": [
+   "Doc 1 §3 Method (varies with buildup: hand washing, deionized water, soap when needed; no harsh chemicals or abrasive brushes; warranties)",
+   "Doc 1 §3 Scope",
+   "Doc 1 §3 Frequency and Duration",
+   "Doc 1 §4 Also included (full panel cleaning during pigeon proofing)"
+  ],
+  "batch": 1,
+  "words": 115
+ },
+ "/services/window-cleaning/sahuarita/": {
+  "heading": "Sahuarita, from the lake to Madera Highlands",
+  "paragraphs": [
+   "Most of Sahuarita lives in Rancho Sahuarita, built around its lake and parks, with newer stucco homes and young households. There's also a growing 55+ side of town: Sonora at Rancho Sahuarita, the Del Webb section with its own clubhouse, and Rancho Resort, a small gated neighborhood. Madera Highlands sits on the south edge with Santa Rita views.",
+   "Sahuarita is in the part of the metro where nearby mining adds measurably to the dust in the air, on top of the desert dust everyone gets. It collects in tracks and on sills as much as on the glass, which is why every visit vacuums the tracks out before washing them and hand cleans the sills and frames, not just the panes."
+  ],
+  "sources": [
+   "Doc 3 §9 Sahuarita (Rancho Sahuarita around a lake; newer stucco homes, young households; Sonora at Rancho Sahuarita Del Webb 55+; Rancho Resort gated 55+; Madera Highlands south edge, Santa Rita views)",
+   "Doc 3 §4 (mining dust in Green Valley, Sahuarita and the southern metro specifically)",
+   "Doc 1 §2 What it is (tracks vacuumed then hand washed; frames and sills hand washed)"
+  ],
+  "batch": 1,
+  "words": 121
+ },
+ "/services/window-cleaning/oro-valley/": {
+  "heading": "Oro Valley's view glass, village by village",
+  "paragraphs": [
+   "Oro Valley homes along Oracle Road and up into Rancho Vistoso tend to be newer, with big windows pointed at Pusch Ridge and the Catalinas. People here name their village rather than the town, and we work village by village: inside Rancho Vistoso, around the El Conquistador courses in Cañada Hills, below Pusch Ridge in La Reserve, and in the original 1950s Oro Valley Country Club neighborhood.",
+   "An Oro Valley customer wrote that after their visit the windows “look brand new” with “not a streak in sight.”"
+  ],
+  "sources": [
+   "Doc 3 §9 Oro Valley (along Oracle Road at the base of the Catalinas; Pusch Ridge views; newer homes with big view windows; residents name their village; Rancho Vistoso; OVCC 1950s; La Reserve below Pusch Ridge; Cañada Hills around El Conquistador)",
+   "R110 (Oro Valley; Marana)"
+  ],
+  "batch": 1,
+  "words": 87
+ },
+ "/services/solar-screens/oro-valley/": {
+  "heading": "Which Oro Valley windows to screen first",
+  "paragraphs": [
+   "Start with the west side. Afternoon sun comes in low and hits that glass almost straight on during the hottest part of the day. South-facing windows come next, since they get direct sun most of the day all year. East windows take morning sun, which is real heat but during cooler hours, and north windows matter least.",
+   "That order matters in Oro Valley because so many homes face their big glass toward the mountain views. Solar screens barely darken that view from inside, but from outside, people can't see in during the day. Black and a beige that matches the stucco are the most common colors, at 80% or 90% shade."
+  ],
+  "sources": [
+   "Doc 1 §5 Which windows to screen (west highest, south high, east moderate, north lowest)",
+   "Doc 3 §9 Oro Valley (big view windows, Pusch Ridge views)",
+   "Doc 1 §5 View and privacy",
+   "Doc 1 §5 Materials (80%/90% most common; black and beige/stucco)"
+  ],
+  "batch": 1,
+  "words": 111
+ },
+ "/areas/sahuarita/": {
+  "heading": "What Sahuarita customers say after a visit",
+  "paragraphs": [
+   "Sahuarita reviews are short and to the point. “Guys were very prompt and professional,” one customer wrote. A couple who signed their review M&M said they were very happy with the work Kai and Angel did and recommended having them do your windows. Another customer had Isaac out and said windows they could barely see through came out awesome.",
+   "Sahuarita shares our 2025 AZ-19 Readers' Pick for Best Window Cleaners with Green Valley, voted by readers of the Green Valley News and the Sahuarita Sun."
+  ],
+  "sources": [
+   "R080, R078, R079 (Sahuarita)",
+   "Doc 2 § Awards (2025 AZ-19 Readers' Pick, Green Valley & Sahuarita)"
+  ],
+  "batch": 1,
+  "words": 85
+ },
+ "/services/solar-panel-pigeon-proofing/": {
+  "heading": "How the mesh stays on without touching your roof",
+  "paragraphs": [
+   "The barrier is galvanized steel mesh run around the edge of the array. It's held with a clip-and-wire system and a one-way locking disc that tightens and holds. Nothing gets drilled into the roof and nothing attaches to the panel frames, so the roof and panels are untouched and the solar warranty isn't affected.",
+   "Before the mesh goes on, any birds are encouraged to leave, then all the droppings and nesting material above and below the panels are cleaned out, bagged and hauled away. The crew wears protective gear for that part, because droppings are a real biohazard. If there are no birds yet, sealing the array now is the cheapest it will ever be, since there's nothing to clean out."
+  ],
+  "sources": [
+   "Doc 1 §4 Terminology (galvanized steel mesh)",
+   "Doc 1 §4 How it installs (clip-and-wire, one-way locking disc, no drilling, warranty unaffected)",
+   "Doc 1 §4 Cleanup (birds leave first; droppings and debris removed, bagged, hauled; biohazard; protective gear)",
+   "Doc 1 §4 Prevention is the value argument"
+  ],
+  "batch": 1,
+  "words": 121
+ }
+}

@@ -1,0 +1,32 @@
+---
+/* One page-only passage per URL, written by research from the fact banks
+   (source file: /mnt/project-files/components/page-only-copy.json, copied to src/data).
+   Entries marked needs_signoff are held until Cooper has approved them. */
+import copy from '@/data/page-only-copy.json';
+import { vary } from '@/lib/vary';
+type Entry = { heading: string; paragraphs: string[]; needs_signoff?: boolean };
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const e = (copy as Record<string, Entry>)[path];
+const show = e && !e.needs_signoff && e.paragraphs?.length > 0;
+const curly = (t: string) => t.replace(/(\w)'(\w|\s|$)/g, '$1’$2');
+const look = (['rule', 'card', 'split'] as const)[vary(path, 3, 'pageonly')];
+---
+{show && (
+  <section class="section-tight po-sec" data-sec="page-only" data-look={look}>
+    <div class:list={['wrap po', `po-${look}`]}>
+      <h2 class="h3">{curly(e.heading)}</h2>
+      <div class="po-body">{e.paragraphs.map((p) => <p>{curly(p)}</p>)}</div>
+    </div>
+  </section>
+)}
+<style>
+  .po h2 { margin-bottom: .8rem; max-width: 24ch; }
+  .po-body { display: grid; gap: .9rem; max-width: 70ch; font-size: 1.1rem; color: var(--ink-2); }
+  .po-rule { border-left: 4px solid var(--blue-500, var(--navy)); padding-left: clamp(1rem, .6rem + 1.6vw, 1.8rem); }
+  .po-card { background: var(--blue-50); border-radius: var(--radius); padding: clamp(1.3rem, 1rem + 1.6vw, 2.2rem); }
+  .po-card h2, .po-rule h2 { max-width: none; }
+  @media (min-width: 900px) {
+    .po-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2.5rem; align-items: start; }
+    .po-split .po-body { border-top: 2px solid var(--navy); padding-top: 1rem; }
+  }
+</style>

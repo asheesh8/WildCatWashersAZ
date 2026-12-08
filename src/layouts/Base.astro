@@ -4,6 +4,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import StickyBar from '@/components/StickyBar.astro';
 import CtaShine from '@/components/CtaShine.astro';
+import PageOnly from '@/components/PageOnly.astro';
 import ArtScatter from '@/components/ArtScatter.astro';
 import { company, services } from '@/data/business';
 import { towns } from '@/data/areas';
@@ -148,6 +149,7 @@ const netlify = process.env.NETLIFY === 'true' || import.meta.env.PUBLIC_FORM_PR
     <Header overlay={overlay} />
     <main id="main">
       <slot />
+      <PageOnly />
     </main>
     {!hideCta && <CtaShine service={ctaService} area={ctaArea} place={ctaPlace} />}
     <Footer />
