@@ -1,8 +1,13 @@
 ---
 /** Plain details/summary FAQ; the page adds FAQPage JSON-LD from the same list. */
 import type { Faq } from '@/data/faq';
+import { faqOwner } from '@/lib/faqOwner';
 export interface Props { items: Faq[]; title?: string; eyebrow?: string; id?: string; /** Question number → the page that owns it, for a "more on this" link. */ links?: Record<number, { href: string; label: string }>; /** Open the first answer (off where the page must stay short on phones). */ openFirst?: boolean; /** Phones only: the first answer starts closed too (town, community and service-town pages). */ phoneClosed?: boolean; /** Phones: the whole FAQ folds to its heading. */ mfold?: boolean; /** Format look: centred column, heading beside the list, or two columns of questions. */ look?: 'center' | 'split' | 'cols' }
-const { items, title = 'Questions people ask us', eyebrow = 'FAQ', id = 'faq', links = {}, openFirst = true, phoneClosed = false, mfold = false, look = 'center' } = Astro.props;
+const { items: given, title = 'Questions people ask us', eyebrow = 'FAQ', id = 'faq', links = {}, openFirst = true, phoneClosed = false, mfold = false, look = 'center' } = Astro.props;
+/* A question another page owns is shown as a link to that page, not reprinted in full (the /faq/ page lists everything). */
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const foreign = here === '/faq/' ? [] : given.filter((f) => faqOwner(f.n) && faqOwner(f.n) !== here);
+const items = given.filter((f) => !foreign.includes(f));
 const k = look === 'cols' && items.length < 4 ? 'split' : look;
 // Phones: past five questions, the rest wait behind a "Show more questions" button (all stay in the HTML and the FAQ schema).
 const PHONE_LIMIT = 5;
@@ -23,6 +28,9 @@ const extra = items.length > PHONE_LIMIT + 1 ? items.length - PHONE_LIMIT : 0;
         </details>
       ))}
     </div>
+    {foreign.length > 0 && (
+      <ul class="faq-else" role="list">{foreign.map((f) => <li><a href={faqOwner(f.n)}><span>{f.q}</span><span class="faq-go" aria-hidden="true">→</span></a></li>)}</ul>
+    )}
     {phoneClosed && openFirst && (
       <script is:inline>
         (function () {
@@ -60,6 +68,10 @@ const extra = items.length > PHONE_LIMIT + 1 ? items.length - PHONE_LIMIT : 0;
   details[open] .plus { background: var(--blue); }
   details[open] .plus::after { rotate: 0deg; }
   .faq-a { padding: 0 1.3rem 1.3rem; }
+  .faq-else { list-style: none; padding: 0; margin-top: .8rem; display: grid; gap: .5rem; }
+  .faq-else a { display: flex; justify-content: space-between; gap: 1rem; align-items: center; min-height: 48px; padding: .7rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; font-weight: 700; color: var(--navy); text-decoration: none; }
+  .faq-else a:hover { border-color: var(--blue); }
+  .faq-go { color: var(--blue-700); }
   .faq-more { display: inline-block; margin-top: .6rem; font-weight: 700; }
   .faq-a p { font-size: 1.12rem; color: var(--ink-2); max-width: 64ch; }
   summary:active .plus { transform: scale(.92); }

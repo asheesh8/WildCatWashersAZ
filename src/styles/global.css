@@ -616,3 +616,4 @@ main > section.section:not([class*='bg-'], .pq, .promise-sec, :has(.rgrid, .rcar
 }
 /* Phones: place and service names that are links get a full-height tap target. */
 @media (max-width: 759px) { .mf-wrap dt a, a.sm-name { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (max-width: 759px) { .sa-line a, .sa-rule a { display: inline-flex; align-items: center; min-height: 44px; } }

@@ -118,3 +118,20 @@ export const arroyoGardens = {
   name: 'Amy Malkin, ALM, CDP',
   role: 'Executive Director, Arroyo Gardens Independent and Assisted Living, Green Valley',
 };
+
+/** Full-quote budget: a review prints in full on two templated pages; after that a card shows its opening
+ *  sentences, word for word, and links to the reviews page for the rest. */
+const fullOn = new Map<number, Set<string>>();
+export function printsInFull(n: number, path: string): boolean {
+  const set = fullOn.get(n) ?? new Set<string>();
+  fullOn.set(n, set);
+  if (set.has(path) || set.size < 2) { set.add(path); return true; }
+  return false;
+}
+/** The opening sentences of a review, cut at a sentence end (never mid-sentence), about 150 characters. */
+export function opening(text: string, max = 150): string {
+  const parts = text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [text];
+  let out = '';
+  for (const p of parts) { if (out && (out + p).length > max) break; out += p; }
+  return out.trim();
+}
