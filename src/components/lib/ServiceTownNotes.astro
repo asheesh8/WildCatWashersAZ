@@ -1,0 +1,81 @@
+---
+/**
+ * For a service hub: what this one service looks like town by town. Each row is the town's own
+ * reason for the service (town.emphasis[].why), how many reviews from that town name the service
+ * (counted), and a link to the service-in-town page when one is built, else the town page.
+ * Unique to each service hub because both the reasons and the counts are per service.
+ * variant: table (ruled table, stacks on phones) · cards (town cards) · list (one line per town)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import { towns } from '@/data/areas';
+import { localServices } from '@/data/localServices';
+import { reviews } from '@/data/reviews';
+import { serviceGroups, type Shell } from './shell';
+export interface Props extends Shell { service: string; serviceName?: string; max?: number; variant?: 'table' | 'cards' | 'list' }
+const { service, serviceName, max = 10, variant = 'table', ...shell } = Astro.props;
+const group = serviceGroups.find((g) => g.slug === service);
+const name = (serviceName ?? group?.name ?? 'this service').toLowerCase();
+const rows = towns
+  .map((t) => {
+    const e = t.emphasis.find((x) => x.service === service);
+    if (!e) return null;
+    const local = localServices.find((l) => l.service === service && l.town === t.slug);
+    const count = group && t.reviewArea ? reviews.filter((r) => r.area === t.reviewArea && r.services.some((s) => group.tags.includes(s))).length : 0;
+    return { town: t.name, why: e.why, count, href: local ? `/services/${service}/${t.slug}/` : `/areas/${t.slug}/`, local: !!local, tier: t.tier };
+  })
+  .filter((x): x is NonNullable<typeof x> => !!x)
+  .sort((a, b) => b.count - a.count || a.tier - b.tier)
+  .slice(0, max);
+const countLine = (r: { count: number; town: string }) => (r.count ? `${r.count} ${r.town} ${r.count === 1 ? 'review names' : 'reviews name'} ${name}` : '');
+---
+{rows.length > 0 && (
+  <LxSection {...shell}>
+    {variant === 'table' && (
+      <table class="stn-t">
+        <thead><tr><th scope="col">Town</th><th scope="col">What matters there</th><th scope="col">Reviews</th></tr></thead>
+        <tbody>{rows.map((r) => (
+          <tr><th scope="row"><a href={r.href}>{r.town}</a></th><td>{r.why}</td><td class="stn-n">{r.count ? <span>{r.count}<span class="sr-only"> {r.town} reviews name {name}</span></span> : <span class="stn-dash" aria-label="none counted">–</span>}</td></tr>
+        ))}</tbody>
+      </table>
+    )}
+    {variant === 'cards' && (
+      <ul class="stn-c" role="list">{rows.map((r) => (
+        <li><a href={r.href}><span class="stn-town"><LxIcon name="pin" size={20} />{r.town}</span><span class="stn-why">{r.why}</span>{r.count > 0 && <span class="stn-cnt">{countLine(r)}</span>}</a></li>
+      ))}</ul>
+    )}
+    {variant === 'list' && (
+      <ul class="stn-l" role="list">{rows.map((r) => (
+        <li><a href={r.href}>{r.town}</a> <span>{r.why}</span>{r.count > 0 && <em>{countLine(r)}.</em>}</li>
+      ))}</ul>
+    )}
+  </LxSection>
+)}
+<style>
+  .stn-t { width: 100%; border-collapse: collapse; font-size: 1.06rem; }
+  .stn-t thead th { text-align: left; font-size: .95rem; color: var(--ink-3); font-weight: 750; padding: 0 .8rem .6rem 0; border-bottom: 3px solid var(--navy); }
+  .stn-t tbody th, .stn-t td { padding: .85rem .8rem .85rem 0; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; line-height: 1.5; }
+  .stn-t tbody th a { font-weight: 800; color: var(--navy); white-space: nowrap; }
+  .stn-t td { color: var(--ink); }
+  .stn-n { font-family: var(--font-display); font-weight: 900; color: var(--blue-700); font-size: 1.25rem; text-align: right !important; }
+  .stn-t thead th:last-child { text-align: right; }
+  .stn-dash { color: var(--ink-3); }
+  @media (max-width: 640px) {
+    .stn-t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .stn-t tr { display: grid; grid-template-columns: 1fr auto; gap: .2rem .8rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+    .stn-t tbody th, .stn-t td { border: 0; padding: 0; }
+    .stn-t td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+    .stn-t .stn-n { grid-column: 2; grid-row: 1; }
+  }
+  .stn-c { margin: 0; padding: 0; list-style: none; display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .stn-c a { display: grid; gap: .45rem; height: 100%; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.15rem; text-decoration: none; color: var(--ink); box-shadow: var(--shadow-xs); }
+  .stn-c a:hover { border-color: var(--blue); }
+  .stn-town { display: flex; gap: .45rem; align-items: center; font-weight: 850; color: var(--navy); font-size: 1.15rem; }
+  .stn-town :global(svg) { color: var(--blue-700); }
+  .stn-why { font-size: 1.04rem; line-height: 1.5; }
+  .stn-cnt { font-size: .95rem; color: var(--blue-700); font-weight: 700; }
+  .stn-l { margin: 0; padding: 0; list-style: none; display: grid; gap: .7rem; max-width: 860px; }
+  .stn-l li { font-size: 1.06rem; line-height: 1.55; color: var(--ink); padding-bottom: .7rem; border-bottom: 1px solid var(--line); }
+  .stn-l a { font-weight: 800; color: var(--navy); margin-right: .3rem; }
+  .stn-l em { font-style: normal; color: var(--ink-3); margin-left: .3rem; }
+</style>

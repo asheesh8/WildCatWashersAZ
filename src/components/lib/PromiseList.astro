@@ -11,7 +11,7 @@ const { variant = 'numbered', ...shell } = Astro.props;
 ---
 <LxSection {...shell}>
   <div class:list={['pr', `pr-${variant}`]}>
-    <ol role="list">{promise.map((p, i) => <li><span class="pr-n">{i + 1}</span><div><h3>{p.title}</h3><p>{p.body}</p></div></li>)}</ol>
+    <ol role="list" tabindex={variant === 'cards' ? 0 : undefined} aria-label={variant === 'cards' ? 'The Wildcat Promise, scroll sideways on small screens' : undefined}>{promise.map((p, i) => <li><span class="pr-n">{i + 1}</span><div><h3>{p.title}</h3><p>{p.body}</p></div></li>)}</ol>
     {variant === 'signed' && <p class="pr-sig">{company.founders.join(' & ')}</p>}
   </div>
 </LxSection>

@@ -33,6 +33,7 @@ const where = area ? ` from ${area}` : '';
   .cl-line { font-size: var(--step-0); color: var(--ink-2); max-width: 70ch; line-height: 1.6; }
   .cl { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
   .cl li { display: flex; gap: .9rem; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .cl .cl-av, .cl li .cl-av { color: var(--navy); }
   .cl-av { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--blue); color: var(--navy); display: grid; place-items: center; font-family: var(--font-display); font-weight: 850; font-size: 1.2rem; }
   .cl div { display: grid; gap: .05rem; }
   .cl strong { color: var(--navy); font-size: 1.12rem; }
