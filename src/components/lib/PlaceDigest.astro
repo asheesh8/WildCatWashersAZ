@@ -13,17 +13,27 @@ import { towns, townBySlug, childrenOf, communityHref, communityBySlug } from '@
 import { localServices } from '@/data/localServices';
 import { reviews } from '@/data/reviews';
 import { company, serviceBySlug } from '@/data/business';
-import { mixOf, serviceGroups, type Shell } from './shell';
+import { mixOf, serviceGroups, reviewsFor, SHOW_MIN, type Shell } from './shell';
 export interface Props extends Shell { town?: string; service?: string; community?: string; variant?: 'prose' | 'facts' | 'split' }
-const { town: townSlug, service, community: commSlug, variant = 'prose', ...shell } = Astro.props;
+const { town: townSlug, service, community: commSlug, variant = 'prose', mfold = true, ...shell } = Astro.props;
 
 type Line = { k: string; text: string; n?: string; links?: { label: string; href: string }[] };
 const lines: Line[] = [];
 const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const ord = ['', 'second', 'third', 'fourth', 'fifth', 'sixth'];
+/* Counts under SHOW_MIN are never printed (they read like a database dump); the names still are. */
+const big = (c: number) => c >= SHOW_MIN;
+const withN = (label: string, c: number) => (big(c) ? `${label} (${c})` : label);
 const crewIn = (pool: { text: string }[]) => [...company.founders, ...company.crewLeaders]
   .map((n) => ({ n: n.split(' ')[0], c: pool.filter((r) => new RegExp(`\\b${n.split(' ')[0]}\\b`).test(r.text)).length }))
   .filter((x) => x.c > 0).sort((a, b) => b.c - a.c);
+const crewLine = (crew: { n: string; c: number }[], where: string): Line | undefined => {
+  if (!crew.length) return undefined;
+  const shown = crew.filter((c) => big(c.c));
+  return shown.length
+    ? { k: 'Crew they name', n: String(shown[0].c), text: `${shown[0].n} is named in ${shown[0].c} ${where}${shown.length > 1 ? `, ${list(shown.slice(1).map((c) => `${c.n} in ${c.c}`))}` : ''}.` }
+    : { k: 'Crew they name', text: `Customers here mention ${list(crew.slice(0, 3).map((c) => c.n))} from our crew by name.` };
+};
 const platformsIn = (pool: { platform: string }[]) => Object.entries(pool.reduce<Record<string, number>>((m, r) => ((m[r.platform] = (m[r.platform] ?? 0) + 1), m), {}))
   .filter(([p]) => p && !/online review|,/i.test(p)).sort((a, b) => b[1] - a[1]);
 
@@ -32,16 +42,15 @@ if (t) {
   const pool = t.reviewArea ? reviews.filter((r) => r.area === t.reviewArea) : [];
   const ranked = towns.filter((x) => x.reviewArea).map((x) => ({ s: x.slug, c: reviews.filter((r) => r.area === x.reviewArea).length })).sort((a, b) => b.c - a.c);
   const rank = ranked.findIndex((x) => x.s === t.slug);
-  if (pool.length) {
-    lines.push({ k: 'Reviews', n: String(pool.length), text: rank === 0
-      ? `${pool.length} of the reviews on this site come from ${t.name} customers, more than from any other town we work in.`
-      : `${pool.length} of the reviews on this site come from ${t.name} customers${rank > 0 && rank < 6 ? `, the ${ord[rank]} most of any town we work in` : ''}.` });
-    const mix = mixOf(pool).slice(0, 3);
-    if (mix.length) lines.push({ k: 'What they booked', n: String(mix[0].count), text: `${mix[0].name} comes up in ${mix[0].count} of them${mix.length > 1 ? `, then ${list(mix.slice(1).map((m) => `${m.name.toLowerCase()} (${m.count})`))}` : ''}.` });
-    const crew = crewIn(pool).slice(0, 3);
-    if (crew.length) lines.push({ k: 'Crew they name', n: String(crew[0].c), text: `${crew[0].n} is named in ${crew[0].c} ${t.name} ${crew[0].c === 1 ? 'review' : 'reviews'}${crew.length > 1 ? `, ${list(crew.slice(1).map((c) => `${c.n} in ${c.c}`))}` : ''}.` });
-    const plats = platformsIn(pool).slice(0, 3);
+  const mix = mixOf(pool).slice(0, 3);
+  if (big(pool.length)) {
+    lines.push({ k: 'Reviews', n: String(pool.length), text: `${pool.length} ${t.name} customers have reviewed us${rank === 0 ? ', more than in any other town we work in' : rank > 0 && rank < 4 ? `, the ${ord[rank]} most of any town we work in` : ''}.` });
+    if (mix.length) lines.push({ k: 'What they booked', n: big(mix[0].count) ? String(mix[0].count) : undefined, text: `${big(mix[0].count) ? `${mix[0].name} comes up in ${mix[0].count} of those reviews` : `${mix[0].name} comes up most`}${mix.length > 1 ? `, then ${list(mix.slice(1).map((m) => withN(m.name.toLowerCase(), m.count)))}` : ''}.` });
+    const cl = crewLine(crewIn(pool).slice(0, 3), `${t.name} reviews`); if (cl) lines.push(cl);
+    const plats = platformsIn(pool).filter(([, c]) => big(c)).slice(0, 3);
     if (plats.length > 1) lines.push({ k: 'Where they wrote', text: `${plats[0][0]} holds the most ${t.name} reviews (${plats[0][1]}), then ${list(plats.slice(1).map(([p, c]) => `${p} (${c})`))}.` });
+  } else if (mix.length) {
+    lines.push({ k: 'Reviews', text: `${t.name} customers have reviewed us for ${list(mix.map((m) => m.name.toLowerCase()))}.` });
   }
   const kids = childrenOf(t.slug);
   if (kids.length) lines.push({ k: 'Neighborhood pages', n: String(kids.length), text: `${kids.length === 1 ? 'One' : kids.length} ${t.name} ${kids.length === 1 ? 'neighborhood has its' : 'neighborhoods have their'} own page here:`, links: kids.map((c) => ({ label: c.name, href: communityHref(c) })) });
@@ -55,11 +64,12 @@ const cm = commSlug ? communityBySlug[commSlug] : undefined;
 if (cm) {
   const tw = townBySlug[cm.parent];
   const own = reviews.filter((r) => (cm.reviewDetails ?? []).includes(r.detail));
-  if (own.length) lines.push({ k: 'Reviews', n: String(own.length), text: `${own.length} of the reviews on this site name ${cm.name} itself.` });
+  if (own.length) lines.push({ k: 'Reviews', n: big(own.length) ? String(own.length) : undefined, text: big(own.length) ? `${own.length} customers have reviewed us by the name ${cm.name}.` : `${cm.name} customers have reviewed us by name.` });
   if (tw?.reviewArea) {
     const pool = reviews.filter((r) => r.area === tw.reviewArea);
     const mix = mixOf(pool).slice(0, 2);
-    if (pool.length) lines.push({ k: `${tw.name} reviews`, n: String(pool.length), text: `${own.length ? `${pool.length} come` : `${pool.length} of the reviews on this site come`} from ${tw.name} as a whole${mix.length ? `, where ${mix[0].name.toLowerCase()} is named most (${mix[0].count})${mix[1] ? ` and ${mix[1].name.toLowerCase()} next (${mix[1].count})` : ''}` : ''}.` });
+    if (big(pool.length)) lines.push({ k: `${tw.name} reviews`, n: String(pool.length), text: `Across ${tw.name}, ${pool.length} customers have reviewed us${mix.length ? `, and ${mix[0].name.toLowerCase()} is the service they name most${mix[1] ? `, then ${mix[1].name.toLowerCase()}` : ''}` : ''}.` });
+    else if (mix.length) lines.push({ k: `${tw.name} reviews`, text: `${tw.name} customers have reviewed us for ${list(mix.map((m) => m.name.toLowerCase()))}.` });
     const crew = crewIn(pool).slice(0, 2);
     if (crew.length) lines.push({ k: 'Crew', text: `Around ${tw.name}, customers most often name ${list(crew.map((c) => c.n))} from our crew.` });
   }
@@ -71,21 +81,21 @@ if (cm) {
 
 const g = service ? serviceGroups.find((x) => x.slug === service) : undefined;
 if (g) {
-  const pool = reviews.filter((r) => r.services.some((s) => g.tags.includes(s)));
+  /* Same pool as the page's own reviewsForService(s.reviewTags), so the count matches the page. No site total: it would sit next to "400+". */
+  const pool = reviewsFor(g.slug);
   const nm = g.name.toLowerCase();
-  lines.push({ k: 'Reviews', n: String(pool.length), text: `${pool.length} of the ${reviews.length} reviews on this site name ${nm} in the customer’s own words.` });
-  const areas = Object.entries(pool.reduce<Record<string, number>>((m, r) => (townBySlug[towns.find((x) => x.reviewArea === r.area)?.slug ?? ''] ? ((m[r.area] = (m[r.area] ?? 0) + 1), m) : m), {})).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  if (areas.length) lines.push({ k: 'Where they live', n: String(areas[0][1]), text: `Of those that name a town, most come from ${list(areas.map(([a, c]) => `${a} (${c})`))}.` });
-  const other = mixOf(pool).filter((m) => m.slug !== service).slice(0, 2);
-  if (other.length) lines.push({ k: 'Booked with it', n: String(other[0].count), text: `${other.map((m) => `${m.count} of them also name ${m.name.toLowerCase()}`).join(', and ')}.` });
-  const crew = crewIn(pool).slice(0, 3);
-  if (crew.length) lines.push({ k: 'Crew they name', n: String(crew[0].c), text: `${crew[0].n} is named in ${crew[0].c} of those reviews${crew.length > 1 ? `, ${list(crew.slice(1).map((c) => `${c.n} in ${c.c}`))}` : ''}.` });
+  if (big(pool.length)) lines.push({ k: 'Reviews', n: String(pool.length), text: `${pool.length} customers name ${nm} in their reviews, in their own words.` });
+  const areas = Object.entries(pool.reduce<Record<string, number>>((m, r) => (towns.some((x) => x.reviewArea === r.area) ? ((m[r.area] = (m[r.area] ?? 0) + 1), m) : m), {})).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (areas.length) lines.push({ k: 'Where they live', n: big(areas[0][1]) ? String(areas[0][1]) : undefined, text: `Of those that name a town, most come from ${list(areas.map(([a, c]) => withN(a, c)))}.` });
+  const other = mixOf(pool).filter((m) => m.slug !== service && big(m.count)).slice(0, 2);
+  if (other.length) lines.push({ k: 'Booked with it', n: String(other[0].count), text: `${other.map((m, i) => `${m.count} ${i === 0 ? 'of those customers ' : ''}also name ${m.name.toLowerCase()}`).join(', and ')}.` });
+  const cl = crewLine(crewIn(pool).slice(0, 3), 'of those reviews'); if (cl) lines.push(cl);
   const ls = localServices.filter((l) => l.service === service);
   if (ls.length) lines.push({ k: 'Town pages', n: String(ls.length), text: `${g.name} has its own page for`, links: ls.map((l) => ({ label: townBySlug[l.town]?.name ?? l.town, href: `/services/${service}/${l.town}/` })) });
 }
 ---
 {lines.length > 1 && (
-  <LxSection {...shell}>
+  <LxSection {...shell} mfold={mfold && !!shell.title}>
     {variant === 'prose' && (
       <div class="pd-prose">{lines.map((l) => <p>{l.text}{l.links && <> {l.links.map((x, i) => <>{i > 0 && (i === l.links!.length - 1 ? ' and ' : ', ')}<a href={x.href}>{x.label}</a></>)}.</>}</p>)}</div>
     )}

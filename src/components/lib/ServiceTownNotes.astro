@@ -11,9 +11,9 @@ import LxIcon from './LxIcon.astro';
 import { towns } from '@/data/areas';
 import { localServices } from '@/data/localServices';
 import { reviews } from '@/data/reviews';
-import { serviceGroups, type Shell } from './shell';
+import { serviceGroups, SHOW_MIN, type Shell } from './shell';
 export interface Props extends Shell { service: string; serviceName?: string; max?: number; variant?: 'table' | 'cards' | 'list' }
-const { service, serviceName, max = 10, variant = 'table', ...shell } = Astro.props;
+const { service, serviceName, max = 10, variant = 'table', mfold = true, ...shell } = Astro.props;
 const group = serviceGroups.find((g) => g.slug === service);
 const name = (serviceName ?? group?.name ?? 'this service').toLowerCase();
 const rows = towns
@@ -26,16 +26,17 @@ const rows = towns
   })
   .filter((x): x is NonNullable<typeof x> => !!x)
   .sort((a, b) => b.count - a.count || a.tier - b.tier)
+  .map((r) => ({ ...r, count: r.count >= SHOW_MIN ? r.count : 0 })) /* counts under 5 aren't printed */
   .slice(0, max);
 const countLine = (r: { count: number; town: string }) => (r.count ? `${r.count} ${r.town} ${r.count === 1 ? 'review names' : 'reviews name'} ${name}` : '');
 ---
 {rows.length > 0 && (
-  <LxSection {...shell}>
+  <LxSection {...shell} mfold={mfold && !!shell.title}>
     {variant === 'table' && (
       <table class="stn-t">
         <thead><tr><th scope="col">Town</th><th scope="col">What matters there</th><th scope="col">Reviews</th></tr></thead>
         <tbody>{rows.map((r) => (
-          <tr><th scope="row"><a href={r.href}>{r.town}</a></th><td>{r.why}</td><td class="stn-n">{r.count ? <span>{r.count}<span class="sr-only"> {r.town} reviews name {name}</span></span> : <span class="stn-dash" aria-label="none counted">–</span>}</td></tr>
+          <tr><th scope="row"><a href={r.href}>{r.town}</a></th><td>{r.why}</td><td class="stn-n">{r.count ? <span>{r.count}<span class="sr-only"> {r.town} reviews name {name}</span></span> : <span class="stn-dash" aria-label="fewer than five">–</span>}</td></tr>
         ))}</tbody>
       </table>
     )}

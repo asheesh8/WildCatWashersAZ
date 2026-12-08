@@ -9,15 +9,16 @@
  */
 import LxSection from './LxSection.astro';
 import { reviews as all, displayName, type Review } from '@/data/reviews';
-import { quotable, type Shell } from './shell';
+import { quotable, reviewsFor, SHOW_MIN, type Shell } from './shell';
 export interface Props extends Shell {
-  reviews?: Review[]; area?: string; details?: string[]; tags?: string[]; exclude?: number[];
+  reviews?: Review[]; area?: string; details?: string[]; tags?: string[]; service?: string; exclude?: number[];
   place?: string; seed?: number; topics?: number; variant?: 'bars' | 'quotes' | 'prose';
 }
-const { reviews: given, area, details, tags, exclude = [], place, seed = 0, topics: maxTopics = 5, variant = 'bars', ...shell } = Astro.props;
-let pool = given ?? all.filter((r) => (!area && !details) || (area && r.area === area) || (details && details.includes(r.detail)));
+const { reviews: given, area, details, tags, service, exclude = [], mfold = true, place, seed = 0, topics: maxTopics = 5, variant = 'bars', ...shell } = Astro.props;
+let pool = given ?? (service ? reviewsFor(service) : all).filter((r) => (!area && !details) || (area && r.area === area) || (details && details.includes(r.detail)));
 if (tags) pool = pool.filter((r) => r.services.some((s) => tags.includes(s)));
-pool = pool.filter((r) => !exclude.includes(r.n));
+/* Counts use the whole pool, so they match the page's other review counts; `exclude` only keeps those reviews out of the quotes. */
+const quotePool = pool.filter((r) => !exclude.includes(r.n));
 
 const TOPICS: { key: string; label: string; phrase: string; re: RegExp }[] = [
   { key: 'screens', label: 'Screens', phrase: 'mention their screens', re: /\bscreens?\b/i },
@@ -37,7 +38,7 @@ const safe = (s: string) => !/\$|\d+\s*(dollars|bucks)|\bUA\b|pric|cost|cheap|ex
 const used = new Set<number>();
 const found = TOPICS.map((t) => {
   const hits = pool.filter((r) => t.re.test(r.text));
-  const cands = hits.flatMap((r) => sentencesOf(r.text).filter((s) => t.re.test(s) && safe(s)).map((s) => ({ r, s })));
+  const cands = hits.filter((r) => quotePool.includes(r)).flatMap((r) => sentencesOf(r.text).filter((s) => t.re.test(s) && safe(s)).map((s) => ({ r, s })));
   const rot = cands.length ? (seed + t.key.length) % cands.length : 0;
   const order = [...cands.slice(rot), ...cands.slice(0, rot)];
   const q = order.find((c) => !used.has(c.r.n));
@@ -45,22 +46,24 @@ const found = TOPICS.map((t) => {
   return { ...t, count: hits.length, quote: q };
 }).filter((t) => t.count >= 2 && t.count < pool.length && t.quote).sort((a, b) => b.count - a.count).slice(0, maxTopics);
 const total = pool.length;
+const big = (c: number) => c >= SHOW_MIN;
 const max = Math.max(1, ...found.map((t) => t.count));
 const who = place ? `${place} reviews` : 'reviews';
 const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-const prose = found.length
-  ? `Of the ${total} ${who} on this site, ${list(found.slice(0, 3).map((t) => `${t.count} ${t.phrase}`))}.`
+const proseTop = found.filter((t) => big(t.count)).slice(0, 3);
+const prose = proseTop.length && big(total)
+  ? `Of the ${total} ${who} on this site, ${list(proseTop.map((t) => `${t.count} ${t.phrase}`))}.`
   : '';
 ---
 {found.length > 0 && total >= 4 && (
-  <LxSection {...shell}>
+  <LxSection {...shell} mfold={mfold && !!shell.title}>
     {variant === 'bars' && (
       <div class="rd-bars">
-        <p class="rd-sum">Counted from {total} {who}. Each line quotes one of them word for word.</p>
+        <p class="rd-sum">{big(total) ? `Counted from ${total} ${who}.` : `From our ${who}.`} Each line quotes one of them word for word.</p>
         {found.map((t) => (
           <div class="rd-row">
-            <div class="rd-top"><strong>{t.label}</strong><span>{t.count} of {total}</span></div>
-            <div class="rd-bar" aria-hidden="true"><span style={`width:${Math.round((t.count / max) * 100)}%`}></span></div>
+            <div class="rd-top"><strong>{t.label}</strong>{big(t.count) && <span>{t.count} of {total}</span>}</div>
+            {big(t.count) && <div class="rd-bar" aria-hidden="true"><span style={`width:${Math.round((t.count / max) * 100)}%`}></span></div>}
             <p class="rd-q">“{t.quote!.s}” <em>{displayName(t.quote!.r)}</em></p>
           </div>
         ))}
@@ -70,7 +73,7 @@ const prose = found.length
       <div class="rd-cards">
         {found.map((t) => (
           <figure class="rd-card">
-            <p class="rd-lab">{t.label} <span>{t.count} {t.count === 1 ? 'review' : 'reviews'}</span></p>
+            <p class="rd-lab">{t.label} {big(t.count) && <span>{t.count} reviews</span>}</p>
             <blockquote><p>“{t.quote!.s}”</p></blockquote>
             <figcaption>{displayName(t.quote!.r)}</figcaption>
           </figure>
@@ -79,7 +82,7 @@ const prose = found.length
     )}
     {variant === 'prose' && (
       <div class="rd-prose">
-        <p class="rd-lead">{prose}</p>
+        {prose && <p class="rd-lead">{prose}</p>}
         <ul role="list">{found.map((t) => <li><strong>{t.label}.</strong> “{t.quote!.s}” <em>{displayName(t.quote!.r)}</em></li>)}</ul>
       </div>
     )}
