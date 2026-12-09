@@ -3,12 +3,20 @@ import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
 import Icon from '@/components/Icon.astro';
 import { Image } from 'astro:assets';
-import { awards, press, proof } from '@/data/business';
+import { awards, press, proof, company, telHref } from '@/data/business';
 import { img, altFor } from '@/data/media';
 import { h1For } from '@/data/plan';
 const crumbs = [{ name: 'Awards', href: '/awards/' }];
+/* How each one was decided, and what stands behind them (brand fact bank: awards, press, review record). */
+const decided = [
+  { h: 'The Readers’ Choice is voted by readers', p: 'The Arizona Daily Star’s Readers’ Choice is Greater Tucson’s community-voted “best of” list. Readers cast the votes, there are no judges, and the paper uses third-party authentication on the voting so one business can’t stack the count. Each category names one Winner and lists the runners-up as Favorites. In 2026, Wildcat Washers was the Winner for Best Window Cleaning.' },
+  { h: 'The AZ-19 pick comes from the I-19 corridor', p: 'The Green Valley News and the Sahuarita Sun run the AZ-19 Readers’ Pick each year for the communities along the I-19 corridor. The seventh annual results were announced on November 7, 2025. Green Valley is also where more of our reviews come from than any other town, so this one was voted on by the people who know our work best.' },
+  { h: 'Neighborhood Faves are neighbor to neighbor', p: 'Nextdoor’s Neighborhood Faves are picked by neighbors recommending businesses to each other on the platform. It fits: 137 of our reviews were left on Nextdoor, about a third of the total.' },
+  { h: 'Angi and Thumbtack, from our early bookings', p: 'We earned the Angi Super Service Award and Thumbtack Top Pro while we took bookings through those platforms. Today customers book with us directly.' },
+];
+const platforms = [{ k: 'Google', n: 227 }, { k: 'Nextdoor', n: 137 }, { k: 'Facebook', n: 26 }, { k: 'Yelp', n: 7 }, { k: 'Other', n: 7 }];
 ---
-<Base title="Awards & Recognition | Wildcat Washers Tucson" description="2026 Arizona Daily Star Readers’ Choice Winner, 2025 AZ-19 Readers’ Pick, Nextdoor Neighborhood Fave, Angi Super Service Award and Thumbtack Top Pro." breadcrumbs={crumbs}>
+<Base format="CORE-11" title="Awards & Recognition | Wildcat Washers Tucson" description="2026 Arizona Daily Star Readers’ Choice Winner, 2025 AZ-19 Readers’ Pick, Nextdoor Neighborhood Fave, Angi Super Service Award and Thumbtack Top Pro." breadcrumbs={crumbs}>
   <PageHero eyebrow="Independent recognition" title={h1For('/awards/', 'Awards and Recognition')} lede="Separate platforms, separate voters, the same result. In under two years we went from founding to the community’s number one pick for window cleaning in Tucson." crumbs={crumbs} image="award-az19-winner-2025" />
   <section class="section">
     <div class="wrap">
@@ -29,6 +37,13 @@ const crumbs = [{ name: 'Awards', href: '/awards/' }];
       </ul>
     </div>
   </section>
+  <section class="section-tight bg-mist">
+    <div class="wrap">
+      <h2 class="h2" style="margin-bottom:1.4rem">Who decided each one</h2>
+      <p class="lede" style="margin-bottom:1.6rem">Every award on this page was decided by votes from neighbors and customers, not by a panel of judges.</p>
+      <ul class="how" role="list">{decided.map((d) => <li><h3 class="h3">{d.h}</h3><p>{d.p}</p></li>)}</ul>
+    </div>
+  </section>
   <section class="section bg-navy">
     <div class="wrap press">
       <div style="--stack-gap:0px">
@@ -40,9 +55,34 @@ const crumbs = [{ name: 'Awards', href: '/awards/' }];
       <div class="photo" style="aspect-ratio:4/3"><Image src={img('award-presentation-team')} alt={altFor('award-presentation-team')} widths={[480, 800]} sizes="(min-width: 1000px) 45vw, 100vw" quality={70} /></div>
     </div>
   </section>
-  <section class="section-tight"><div class="wrap center"><p class="lede" style="margin-inline:auto">{proof.approvedLine}</p><p style="margin-top:1rem"><a class="text-link" href="/reviews/">Read the reviews <Icon name="arrow" size={20} /></a></p><p style="margin-top:.6rem"><a class="text-link" href="/about/">About us <Icon name="arrow" size={20} /></a></p></div></section>
+  <section class="section">
+    <div class="wrap behind">
+      <div style="--stack-gap:0px">
+        <h2 class="h2">What sits behind the awards</h2>
+        <p style="margin-top:1rem">Wildcat Washers was founded in 2024 and was voted Tucson’s best window cleaning in under two years. Over 1,000 customers have been served, and every job is backed by the <a href="/guarantee/">14-Day Spotless Guarantee</a>.</p>
+        <p style="margin-top:.8rem">Our ribbon cutting in Green Valley was covered by the Green Valley News and the Green Valley Chamber.</p>
+      </div>
+      <div>
+        <p class="eyebrow">400+ five-star reviews, by platform</p>
+        <ul class="bars" role="list">{platforms.map((x) => <li><span class="bar-k">{x.k}</span><span class="bar"><i style={`width:${Math.max(4, Math.round((x.n / 227) * 100))}%`}></i></span><b>{x.n}</b></li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <section class="section-tight"><div class="wrap center"><p class="lede" style="margin-inline:auto">{proof.approvedLine}</p><p style="margin-top:1rem"><a class="text-link" href="/reviews/">Read the reviews <Icon name="arrow" size={20} /></a></p><p style="margin-top:.6rem"><a class="text-link" href="/about/">About us <Icon name="arrow" size={20} /></a></p><p style="margin-top:1.2rem">Want to see why people voted? Call <a href={telHref}>{company.phone}</a> or <a href="/quote/">ask for a free quote</a>.</p></div></section>
 </Base>
 <style>
+  .how { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .how li { background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--blue); border-radius: var(--radius); padding: 1.3rem 1.4rem; display: grid; gap: .6rem; align-content: start; }
+  .how p { font-size: 1.1rem; line-height: 1.6; }
+  .behind { display: grid; gap: 2.4rem; align-items: start; }
+  @media (min-width: 1000px) { .behind { grid-template-columns: 1.1fr 1fr; gap: 4rem; } }
+  .behind p { font-size: 1.14rem; line-height: 1.6; }
+  .bars { list-style: none; padding: 0; margin-top: 1rem; display: grid; gap: .7rem; }
+  .bars li { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr) 3rem; gap: .8rem; align-items: center; font-size: 1.08rem; }
+  .bar-k { font-weight: 700; color: var(--navy); }
+  .bar { height: 14px; border-radius: 999px; background: var(--blue-50); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 999px; background: var(--blue); }
+  .bars b { font-family: var(--font-display); color: var(--navy); text-align: right; }
   .aw { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
   .aw > li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 1.4rem; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.6rem; box-shadow: var(--shadow-sm); }
   .aw-badge img { width: 120px; height: 120px; object-fit: contain; }

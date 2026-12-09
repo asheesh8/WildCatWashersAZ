@@ -1,26 +1,36 @@
 ---
 /** Plain details/summary FAQ; the page adds FAQPage JSON-LD from the same list. */
 import type { Faq } from '@/data/faq';
-export interface Props { items: Faq[]; title?: string; eyebrow?: string; id?: string; /** Question number → the page that owns it, for a "more on this" link. */ links?: Record<number, { href: string; label: string }>; /** Open the first answer (off where the page must stay short on phones). */ openFirst?: boolean; /** Phones only: the first answer starts closed too (town, community and service-town pages). */ phoneClosed?: boolean; /** Phones: the whole FAQ folds to its heading. */ mfold?: boolean }
-const { items, title = 'Questions people ask us', eyebrow = 'FAQ', id = 'faq', links = {}, openFirst = true, phoneClosed = false, mfold = false } = Astro.props;
+import { faqOwner } from '@/lib/faqOwner';
+export interface Props { items: Faq[]; title?: string; eyebrow?: string; id?: string; /** Question number → the page that owns it, for a "more on this" link. */ links?: Record<number, { href: string; label: string }>; /** Open the first answer (off where the page must stay short on phones). */ openFirst?: boolean; /** Phones only: the first answer starts closed too (town, community and service-town pages). */ phoneClosed?: boolean; /** Phones: the whole FAQ folds to its heading. */ mfold?: boolean; /** Format look: centred column, heading beside the list, or two columns of questions. */ look?: 'center' | 'split' | 'cols' }
+const { items: given, title = 'Questions people ask us', eyebrow = 'FAQ', id = 'faq', links = {}, openFirst = true, phoneClosed = false, mfold = false, look = 'center' } = Astro.props;
+/* A question another page owns is shown as a link to that page, not reprinted in full (the /faq/ page lists everything). */
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const foreign = here === '/faq/' ? [] : given.filter((f) => faqOwner(f.n) && faqOwner(f.n) !== here);
+const items = given.filter((f) => !foreign.includes(f));
+const k = look === 'cols' && items.length < 4 ? 'split' : look;
 // Phones: past five questions, the rest wait behind a "Show more questions" button (all stay in the HTML and the FAQ schema).
 const PHONE_LIMIT = 5;
 const extra = items.length > PHONE_LIMIT + 1 ? items.length - PHONE_LIMIT : 0;
 ---
-<section class="section" aria-labelledby={`${id}-title`} data-mfold={mfold ? '' : undefined}>
-  <div class="wrap-narrow">
-    <div class="section-head center">
+<section class:list={['section', k !== 'center' && `faq-k-${k}`]} aria-labelledby={`${id}-title`} data-mfold={mfold ? '' : undefined} data-sec="faq" data-look={k}>
+  <div class:list={[k === 'center' ? 'wrap-narrow' : 'wrap faq-wide']}>
+    <div class:list={['section-head', k === 'center' && 'center']}>
       <p class="eyebrow">{eyebrow}</p>
       <h2 id={`${id}-title`} class="h2 sweep">{title}</h2>
     </div>
+    <div class="faq-body">
     <div class="faq">
       {items.map((f, i) => (
         <details open={openFirst && i === 0} class:list={[extra && i >= PHONE_LIMIT && 'faq-x']}>
           <summary><span>{f.q}</span><span class="plus" aria-hidden="true"></span></summary>
-          <div class="faq-a"><p>{f.a}</p>{links[f.n] && <a class="faq-more" href={links[f.n].href}>{links[f.n].label}</a>}</div>
+          <div class="faq-a"><p>{f.a.replace(/\((\d{3})\) /g, "($1)\u00a0")}</p>{links[f.n] && <a class="faq-more" href={links[f.n].href}>{links[f.n].label}</a>}</div>
         </details>
       ))}
     </div>
+    {foreign.length > 0 && (
+      <ul class="faq-else" role="list">{foreign.map((f) => <li><a href={faqOwner(f.n)}><span>{f.q}</span><span class="faq-go" aria-hidden="true">→</span></a></li>)}</ul>
+    )}
     {phoneClosed && openFirst && (
       <script is:inline>
         (function () {
@@ -33,9 +43,16 @@ const extra = items.length > PHONE_LIMIT + 1 ? items.length - PHONE_LIMIT : 0;
       <button type="button" class="faq-all" aria-expanded="false" data-faq-all>Show {extra} more questions</button>
     )}
     <slot />
+    </div>
   </div>
 </section>
 <style>
+  .faq-body { min-width: 0; }
+  @media (min-width: 1000px) {
+    .faq-k-split .faq-wide { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.6fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+    .faq-k-split .section-head { position: sticky; top: 120px; margin-bottom: 0; border-top: 3px solid var(--navy); padding-top: 1rem; }
+    .faq-k-cols .faq { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .8rem 1.2rem; }
+  }
   .faq { display: grid; gap: .7rem; }
   details { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .2s, box-shadow .25s var(--ease); }
   details:hover { border-color: var(--blue-200); }
@@ -51,6 +68,10 @@ const extra = items.length > PHONE_LIMIT + 1 ? items.length - PHONE_LIMIT : 0;
   details[open] .plus { background: var(--blue); }
   details[open] .plus::after { rotate: 0deg; }
   .faq-a { padding: 0 1.3rem 1.3rem; }
+  .faq-else { list-style: none; padding: 0; margin-top: .8rem; display: grid; gap: .5rem; }
+  .faq-else a { display: flex; justify-content: space-between; gap: 1rem; align-items: center; min-height: 48px; padding: .7rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; font-weight: 700; color: var(--navy); text-decoration: none; }
+  .faq-else a:hover { border-color: var(--blue); }
+  .faq-go { color: var(--blue-700); }
   .faq-more { display: inline-block; margin-top: .6rem; font-weight: 700; }
   .faq-a p { font-size: 1.12rem; color: var(--ink-2); max-width: 64ch; }
   summary:active .plus { transform: scale(.92); }

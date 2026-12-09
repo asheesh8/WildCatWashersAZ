@@ -8,6 +8,12 @@
  * not repeated (doorway-page guard).
  */
 import Base from '@/layouts/Base.astro';
+import Hero from '@/components/f/Hero.astro';
+import ServiceMix from '@/components/lib/ServiceMix.astro';
+import DiffersNote from '@/components/lib/DiffersNote.astro';
+import { serviceBySlug } from '@/data/business';
+
+import { formatFor } from '@/lib/format';
 import HeroPostcard from '@/components/r/HeroPostcard.astro';
 import NoteCard from '@/components/r/NoteCard.astro';
 import RuledList from '@/components/r/RuledList.astro';
@@ -18,6 +24,7 @@ import TrustRow from '@/components/TrustRow.astro';
 import ReviewSetBlock from '@/components/ReviewSetBlock.astro';
 import FaqList from '@/components/FaqList.astro';
 import Icon from '@/components/Icon.astro';
+import { sceneOf } from '@/data/media';
 import { communities, communityBySlug, townBySlug, childrenOf, townHref, communityHref, windowTownSlugs, type Community } from '@/data/areas';
 import { planFor } from '@/data/plan';
 import { faqRefs, type Faq } from '@/data/faq';
@@ -25,7 +32,7 @@ import { ownerLinks, faqOwner } from '@/lib/faqOwner';
 import { communityReviews, servicesMentioned, withProof } from '@/lib/local';
 import DepthSections from '@/components/DepthSections.astro';
 import { depthFor, withDepthFaqs, proofReviews, keptOut } from '@/data/depth';
-import { hashSeed } from '@/data/reviews';
+import { hashSeed, reviews } from '@/data/reviews';
 import { faqSchema } from '@/lib/schema';
 import { company, telHref } from '@/data/business';
 import { fitTitle, fitDescription } from '@/lib/seo';
@@ -59,7 +66,28 @@ const faqLinks = ownerLinks(refs, url);
 
 const siblings = childrenOf(town.slug).filter((s) => s.slug !== c.slug);
 /* Hero and gallery come from the shared placement pass: this town's own photos first, spread across the family. */
-const photos = communityPhotos(c);
+const photos0 = communityPhotos(c);
+/* Two communities in one town never open with the same hero shape around the same photo: the later one leads with its next photo. */
+const heroLook = formatFor(url, 'community').picks.hero;
+/* Walk every community in order. Each takes the first of its photos that no earlier page in its town opens with,
+   and that no earlier page anywhere opens with in the same hero shape (photos are compared by scene). */
+const inTown = new Map<string, string>();
+const byLook = new Set<string>();
+let leadKey = photos0.hero;
+let sameOpen = false;
+let otherLook = '';
+for (const x of communities) {
+  const px = communityPhotos(x);
+  const look = formatFor(communityHref(x), 'community').picks.hero;
+  const taken = (k: string) => inTown.has(`${x.parent}.${sceneOf(k)}`) || byLook.has(`${look}.${sceneOf(k)}`);
+  const free = [px.hero, ...px.gallery].find((k) => !taken(k));
+  const pick = free ?? px.hero;
+  if (x.slug === c.slug) { leadKey = pick; sameOpen = !free; otherLook = inTown.get(`${x.parent}.${sceneOf(pick)}`) ?? look; break; }
+  if (free) { inTown.set(`${x.parent}.${sceneOf(pick)}`, look); byLook.add(`${look}.${sceneOf(pick)}`); }
+  else byLook.add(`${['tall', 'sky', 'band'].includes(inTown.get(`${x.parent}.${sceneOf(pick)}`) ?? look) ? 'ticket' : 'tall'}.${sceneOf(pick)}`);
+}
+const leadNext = leadKey !== photos0.hero;
+const photos = leadNext ? { ...photos0, hero: leadKey, gallery: [photos0.hero, ...photos0.gallery.filter((k) => k !== leadKey)] } : photos0;
 const hero = photos.hero;
 const crumbs = [{ name: 'Areas', href: '/areas/' }, { name: townName, href: townHref(town.slug) }, { name: c.name, href: url }];
 const townWindow = windowTownSlugs.includes(town.slug) ? `/services/window-cleaning/${town.slug}/` : '/services/window-cleaning/';
@@ -83,6 +111,23 @@ const notPageNote = differsParts.filter((x) => !/^This (page|one)\b/.test(x));
 const otherParts = notPageNote.filter((x) => !x.startsWith(selfLead) && !x.startsWith(`${c.name.split(' ')[0]} is `));
 const differsText = (otherParts.length ? otherParts : notPageNote.length ? notPageNote : differsParts).join(' ');
 const differsLink = communities.filter((x) => x.slug !== c.slug && !x.pending && differsText.includes(x.name)).sort((a, b) => differsText.indexOf(a.name) - differsText.indexOf(b.name))[0];
+/* A one-line note sits in the intro; only a longer comparison gets a band of its own. */
+/* Closing order (reviews, numbers block, HOA links), seeded per page. */
+/* A few pages came out with the same run of blocks as another community. Each takes a second arrangement:
+   'a' runs the middle sections in reverse and turns the closing order once,
+   'b' moves the note to the other side of the middle and turns the closing order twice,
+   'c' moves the note and reverses the middle, 'd' only turns the closing order,
+   'e' brings the reviews up ahead of the local sections. */
+const reshape: Record<string, 'a' | 'b' | 'c' | 'd' | 'e'> = { 'the-highlands-at-dove-mountain': 'e', 'del-webb-at-rocking-k': 'a',
+
+  'la-paloma': 'b', 'sonora-at-rancho-sahuarita': 'b', 'del-webb-at-dove-mountain': 'b', 'sam-hughes': 'a',
+  'sunflower-at-continental-ranch': 'a', 'stone-canyon': 'b', 'vactor-ranch': 'a', 'forty-niner-country-club-estates': 'a',
+};
+const alt = reshape[c.slug];
+const noteLate = (formatFor(url, 'community').picks.intro === 'note-below') !== (alt === 'b' || alt === 'c');
+const tails = [['rev', 'nums', 'hoa'], ['hoa', 'rev', 'nums'], ['nums', 'hoa', 'rev']] as const;
+const tailOrder = tails[(vary(url, 3, 'tail') + (alt === 'a' || alt === 'd' ? 1 : alt === 'b' ? 2 : 0)) % 3];
+const differsInline = formatFor(url, 'community').picks.differs === 'own' || differsText.length < 160;
 const differsAt = differsLink ? differsText.indexOf(differsLink.name) : -1;
 /* The strip's heading only names the town when its photos were taken there. */
 const filmShown = photos.gallery.slice(0, 3);
@@ -93,6 +138,33 @@ const filmTitle = filmShown.every((k) => photoTown[k] === town.slug)
   : say(url, 'film-h', ['Recent jobs across the Tucson area', 'Recent work around Tucson', 'A few of our recent jobs']);
 /* The phone number never breaks across lines in the hero copy. */
 const keepPhone = (s: string) => s.replace(/\(520\) 525-0084/g, '(520)\u00a0525-\u20600084');
+/* Format (src/lib/format.ts): this page's own hero, section looks and running order. */
+/* Thin pages (no depth copy, no reviews of their own): sentences computed from the site's own data. */
+const twAll = town.reviewArea ? reviews.filter((r) => r.area === town.reviewArea) : [];
+const windowTagSet = serviceBySlug['window-cleaning'].reviewTags;
+const twCount = twAll.filter((r) => r.services.some((x) => windowTagSet.includes(x))).length;
+const sibs = childrenOf(town.slug).filter((x) => x.slug !== c.slug && !x.pending);
+const sibPick = [...sibs].sort((a, b) => hashSeed(url + a.slug) - hashSeed(url + b.slug)).slice(0, 3);
+const linkList = (xs: { name: string; href: string }[]) => { const a = xs.map((x) => `<a href="${x.href}">${x.name}</a>`); return a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`; };
+const thinLines = d || set.count > 0 ? [] : [
+  `${c.name} is one of ${sibs.length + 1} ${townName} communities with its own page on this site.`,
+  twAll.length >= 3 ? `${twAll.length} of our published reviews come from ${townName} customers${twCount ? `, and ${twCount} of those mention window cleaning` : ''}.` : `We have no published review from ${c.name} yet, so this page quotes none.`,
+  sibPick.length ? `The closest other communities we cover from ${c.name} are ${linkList(sibPick.map((x) => ({ name: x.name, href: communityHref(x) })))}.` : '',
+  `A ${c.name} quote is counted per pane over the phone, any of the seven days we work.`,
+].filter(Boolean);
+const thinLook = (['prose', 'list', 'cards'] as const)[vary(url, 3, 'thin')];
+const fmt = formatFor(url, 'community');
+/* With no second photo to lead with, the later sibling changes the shape around the shared photo instead. */
+const f = sameOpen && !leadNext ? { ...fmt.picks, hero: ['tall', 'sky', 'band'].includes(otherLook) ? 'ticket' : 'tall' } : fmt.picks;
+const heroVoice = f.hero === 'voice' && featured;
+const middle = alt === 'a' || alt === 'c' ? f.order.split('-').reverse() : f.order.split('-');
+const listNames = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
+const ticket = [
+  ...(set.count > 0 ? [{ term: 'Reviews from here', body: `${set.count} five-star review${set.count === 1 ? '' : 's'} from ${c.name} customers.` }] : []),
+  ...(mentioned.length ? [{ term: 'Reviewed here for', body: `${listNames(mentioned.map((m) => m.label))}.` }] : []),
+  { term: 'How it’s quoted', body: 'Per pane, up front, by phone, in a few minutes.' },
+  { term: 'When you pay', body: ['After you’ve walked the job with the crew.', 'Once you’ve seen the finished glass.', 'At the end, after the walkthrough.', 'Not until you’ve checked the work.'][vary(url, 4, 'pay')] },
+];
 const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.replace(/^(Yes|We do|Wildcat Washers)\.\s*/, '')} Call ${company.phone}.`);
 ---
 <Base
@@ -106,41 +178,55 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
   ctaArea={town.slug}
   ctaPlace={c.name}
   noindex={c.pending}
+  format={fmt.id}
 >
-  <HeroPostcard title={h1} lede={keepPhone(d?.answer ?? c.lead)} crumbs={crumbs} photo={hero} place={c.name} town={townName} kind={kindLabel} ctaHref={`/quote/?area=${town.slug}`} flip={flipHero} />
-  <TrustRow tone="light" />
+  {f.hero === 'postcard'
+    ? <HeroPostcard title={h1} lede={keepPhone(d?.answer ?? c.lead)} crumbs={crumbs} photo={hero} place={c.name} town={townName} kind={kindLabel} ctaHref={`/quote/?area=${town.slug}`} flip={flipHero} />
+    : <Hero look={f.hero} tk={(['dash', 'band', 'lined'] as const)[vary(url, 3, 'tk')]} title={h1} eyebrow={`${kindLabel} in ${townName}`} lede={keepPhone(d?.answer ?? c.lead)} crumbs={crumbs} photos={[hero, ...photos.gallery.slice(0, f.hero === 'sky' ? 2 : 1)]} ctaHref={`/quote/?area=${town.slug}`} review={featured} facts={ticket} factsTitle={`${c.name} at our desk`} flip={flipHero} track="community-hero" />}
+  <TrustRow tone={f.trust} />
 
   <section class="section">
-    <div class="wrap place">
+    <div class:list={['wrap place', `is-${f.intro}`]} data-look={f.intro}>
       <div class="place-copy">
         <h2 class="h2">{c.kind === 'hoa' ? `Serving ${c.name} homeowners${c.hoa ? ' and the HOA' : ''}` : `Window cleaning for ${c.name} homes`}</h2>
         <p class="lede">{c.intro}</p>
-        <p class="differs"><Icon name="pin" size={20} /><span>{differsLink ? <>{differsText.slice(0, differsAt)}<a href={communityHref(differsLink)}>{differsLink.name}</a>{differsText.slice(differsAt + differsLink.name.length)}</> : differsText}</span></p>
+        {differsInline && <p class="differs"><Icon name="pin" size={20} /><span>{differsLink ? <>{differsText.slice(0, differsAt)}<a href={communityHref(differsLink)}>{differsLink.name}</a>{differsText.slice(differsAt + differsLink.name.length)}</> : differsText}</span></p>}
         {mentioned.length > 0 && (
-          <p>{c.name} customers have reviewed us for {mentioned.map((m, i) => <>{i > 0 && (i === mentioned.length - 1 ? ' and ' : ', ')}<a href={m.href}>{m.label}</a></>)}. {fiveLine === 0 && <>Every window job is our <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>, and you don’t pay until you’re happy.</>}{fiveLine === 1 && <>Windows get the full <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>: glass, frames, sills, tracks and screens.</>}{fiveLine === 2 && <>The bill comes after you’ve walked the job with the crew, and the windows are always the <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>.</>}</p>
+          <p>{c.name} customers have reviewed us for {mentioned.map((m, i) => <>{i > 0 && (i === mentioned.length - 1 ? ' and ' : ', ')}<a href={m.href}>{m.label}</a></>)}. {fiveLine === 0 && <>Every window job is our <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>, and you don’t pay until you’re happy.</>}{fiveLine === 1 && <>Windows get the full <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>: glass, frames, sills, tracks and screens.</>}{fiveLine === 2 && <>In {c.name} the bill comes after the walkthrough, and the windows are always the <a href="/services/window-cleaning/">5-in-1 Deep Clean</a>.</>}</p>
         )}
         {/* The desert conditions are the town's (community angles are metro-wide), so they live on the town page, linked once here. */}
-        <p class="cond-link">{condLine === 0 && <><a href={`${townHref(town.slug)}#conditions`}>What {townPoss} dust and hard water do to glass</a>, and why it calls for the whole window cleaned.</>}{condLine === 1 && <>Dust and hard water are the same here as across {townName}. <a href={`${townHref(town.slug)}#conditions`}>How they mark the glass, and what we do about it</a>.</>}{condLine === 2 && <>Wondering why the spots come back? <a href={`${townHref(town.slug)}#conditions`}>The {townName} dust and water story</a> explains it.</>}{condLine === 3 && <>The spots on the glass here have a cause. <a href={`${townHref(town.slug)}#conditions`}>What {townName} weather does to windows</a>.</>}{condLine === 4 && <>Dust, monsoon rain and hard water all leave marks. <a href={`${townHref(town.slug)}#conditions`}>Read how each one shows up in {townName}</a>.</>}</p>
+        <p class="cond-link">{condLine === 0 && <><a href={`${townHref(town.slug)}#conditions`}>What {townPoss} dust and hard water do to glass</a>, and why it calls for the whole window cleaned.</>}{condLine === 1 && <>Dust and hard water are the same here as across {townName}. <a href={`${townHref(town.slug)}#conditions`}>How they mark {c.name} glass, and what we do about it</a>.</>}{condLine === 2 && <>Wondering why the spots come back? <a href={`${townHref(town.slug)}#conditions`}>The {townName} dust and water story</a> explains it.</>}{condLine === 3 && <>The spots on {c.name} glass have a cause. <a href={`${townHref(town.slug)}#conditions`}>What {townName} weather does to windows</a>.</>}{condLine === 4 && <>In {c.name}, dust, monsoon rain and hard water each leave their own mark. <a href={`${townHref(town.slug)}#conditions`}>Read how each one shows up in {townName}</a>.</>}</p>
       </div>
-      <NoteCard to={`${c.name} homeowners`} title={c.emphasis.title} body={c.emphasis.body} />
+      {!noteLate && <NoteCard to={`${c.name} homeowners`} title={c.emphasis.title} body={c.emphasis.body} />}
     </div>
   </section>
 
 
-  {d?.sections && <DepthSections sections={d.sections} heading={d.heading ?? `Local to ${c.name}`} tone={condFirst ? 'plain' : 'mist'} mfold />}
+  {!differsInline && <DiffersNote title={differsLink ? `Next door to ${c.name}` : `${c.name} and its neighbors`} level={3} text={differsLink && f.differs !== 'split' ? `${differsText.slice(0, differsAt)}[${differsLink.name}](${communityHref(differsLink)})${differsText.slice(differsAt + differsLink.name.length)}` : differsText} place={c.name} sibling={differsLink ? { name: differsLink.name, href: communityHref(differsLink) } : undefined} variant={f.differs === 'split' && !differsLink ? 'callout' : f.differs} width="narrow" pad="tight" />}
 
-  {c.known && c.known.length > 0 && (
-    <section class="section-tight" data-mfold>
-      <div class="wrap known">
-        <h2 class="h3">{c.name} at a glance</h2>
-        <ul role="list">{c.known.map((k) => <li><Icon name="home" size={20} /><span>{k}</span></li>)}</ul>
-        {c.hoaReview && <p class="hoa-note"><Icon name="shield" size={20} /><span>Solar screens and pigeon mesh change how the outside of a home looks. If {c.name} has architectural review, check with it before an install.</span></p>}
-      </div>
-    </section>
-  )}
+  {alt === 'e' && <>
+  {featured && !heroVoice && <PullQuote review={featured} heading={`From a ${c.name} customer`} tone={vary(url, 2, 'pq') ? 'blue' : 'mist'} look={f.pq} />}
+  {(restSet.local.length > 0 || restSet.more.length > 0) && <ReviewSetBlock set={restSet} look={f.rev} title={set.count ? say(url, 'rev-h', [`What ${c.name} residents say`, `Reviews from ${c.name}`, `${c.name} customers, in their words`]) : say(url, 'rev-h', [`What ${townName} neighbors say`, `Reviews from around ${townName}`, `From customers near ${c.name}`])} />}
+  </>}
+  {middle.map((k) => k === 'depth' ? (
+    d?.sections && <DepthSections sections={d.sections} look={f.depth} heading={d.heading ?? `Local to ${c.name}`} tone={condFirst ? 'plain' : 'mist'} mfold />
+  ) : k === 'known' ? (
+    c.known && c.known.length > 0 && (
+      <section class="section-tight" data-mfold data-sec="known" data-look={f.known}>
+        <div class:list={['wrap known', `kn-${f.known}`]}>
+          <h2 class="h3">{c.name} at a glance</h2>
+          <ul role="list">{c.known.map((k) => <li><Icon name="home" size={20} /><span>{k}</span></li>)}</ul>
+          {c.hoaReview && <p class="hoa-note"><Icon name="shield" size={20} /><span>Solar screens and pigeon mesh change how the outside of a home looks. If {c.name} has architectural review, check with it before an install.</span></p>}
+        </div>
+      </section>
+    )
+  ) : (
+    <><ServiceMix details={c.reviewDetails} reviews={c.reviewDetails ? undefined : set.local} place={c.name} variant={f.mix} tone="sky" width="narrow" />
+    <Filmstrip keys={photos.gallery} title={filmTitle} max={3} avoid={f.hero === 'postcard' ? [] : photos.gallery.slice(0, f.hero === 'sky' ? 2 : ['duo', 'band'].includes(f.hero) ? 1 : 0)} /></>
+  ))}
 
-
-  <Filmstrip keys={photos.gallery} title={filmTitle} max={3} />
+  {/* Pages whose format sets the note below the intro carry it here, after the middle sections, so the page's second screen differs from its siblings. */}
+  {noteLate && <section class="section-tight" data-sec="note"><div class="wrap-narrow"><NoteCard to={`${c.name} homeowners`} title={c.emphasis.title} body={c.emphasis.body} /></div></section>}
 
   {c.sections && c.sections.length > 0 && (
     <section class="section-tight" data-mfold>
@@ -154,10 +240,23 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
     </section>
   )}
 
-  {featured && <PullQuote review={featured} heading={`From a ${c.name} customer`} tone={vary(url, 2, 'pq') ? 'blue' : 'mist'} />}
-  {(restSet.local.length > 0 || restSet.more.length > 0) && <ReviewSetBlock set={restSet} title={set.count ? say(url, 'rev-h', [`What ${c.name} residents say`, `Reviews from ${c.name}`, `${c.name} customers, in their words`]) : say(url, 'rev-h', [`What ${townName} neighbors say`, `Reviews from around ${townName}`, `From customers near ${c.name}`])} />}
-
-  {hoaFaqs.length > 0 && (
+  {/* The closing blocks run in one of three orders, so thin pages don't all end the same way. */}
+  {tailOrder.map((k) => k === 'rev' ? (
+    alt !== 'e' && <>
+  {featured && !heroVoice && <PullQuote review={featured} heading={`From a ${c.name} customer`} tone={vary(url, 2, 'pq') ? 'blue' : 'mist'} look={f.pq} />}
+  {(restSet.local.length > 0 || restSet.more.length > 0) && <ReviewSetBlock set={restSet} look={f.rev} title={set.count ? say(url, 'rev-h', [`What ${c.name} residents say`, `Reviews from ${c.name}`, `${c.name} customers, in their words`]) : say(url, 'rev-h', [`What ${townName} neighbors say`, `Reviews from around ${townName}`, `From customers near ${c.name}`])} />}
+    </>
+  ) : k === 'nums' ? (
+    thinLines.length > 0 && (
+    <section class:list={['section-tight nums', `nums-${thinLook}`]} data-sec="numbers" data-look={thinLook}>
+      <div class="wrap-narrow">
+        <h2 class="h3">{say(url, 'nums-h', [`${c.name} and ${townName}, by our own numbers`, `Where ${c.name} sits in our week`, `${c.name} in context`])}</h2>
+        {thinLook === 'prose' ? <p set:html={thinLines.join(' ')} /> : <ul role="list">{thinLines.map((t) => <li set:html={t} />)}</ul>}
+      </div>
+    </section>
+  )
+  ) : (
+    hoaFaqs.length > 0 && (
     <section class="section-tight bg-mist" data-mfold>
       <div class="wrap hoa">
         <div>
@@ -168,7 +267,8 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
         <a class="text-link" href="/who-we-help/hoas-communities/">HOA and community work <Icon name="arrow" size={20} /></a>
       </div>
     </section>
-  )}
+  )
+  ))}
 
   {askedElsewhere.length > 0 && placeFaqs.length === 0 && (
     <section class="section-tight" data-mfold>
@@ -180,7 +280,7 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
   )}
 
   {(placeFaqs.length > 0 || seniorFaqs.length > 0) && (
-    <FaqList items={[...placeFaqs, ...seniorFaqs]} links={faqLinks} title={`${c.name} questions`} phoneClosed mfold>
+    <FaqList items={[...placeFaqs, ...seniorFaqs]} links={faqLinks} title={`${c.name} questions`} phoneClosed mfold look={f.faq}>
       {/* One questions section, not two: the ones answered on their own pages follow as links. */}
       {askedElsewhere.length > 0 && (
         <div class="asked">
@@ -203,9 +303,36 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
   </section>
 </Base>
 <style>
+  .nums h2 { margin-bottom: .9rem; }
+  .nums p, .nums li { font-size: 1.12rem; line-height: 1.6; color: var(--ink); }
+  .nums ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+  .nums-list li { padding: .7rem 0; border-top: 1px solid var(--line-strong); }
+  .nums-cards ul { gap: .8rem; }
+  .nums-cards li { background: var(--blue-50); border-radius: var(--radius); padding: 1rem 1.2rem; }
+  .nums :global(a) { font-weight: 700; color: var(--blue-700); }
+  @media (min-width: 760px) { .nums-cards ul { grid-template-columns: 1fr 1fr; } }
+
   .place { display: grid; gap: clamp(1.6rem, 1rem + 3vw, 3.5rem); }
   @media (min-width: 1000px) { .place { grid-template-columns: 1.3fr 1fr; align-items: start; } }
   .place-copy { display: grid; gap: 1.1rem; }
+  /* Format: the note sits right, left, or under the copy as a wide card. */
+  @media (min-width: 1000px) {
+    .place.is-note-left { grid-template-columns: 1fr 1.3fr; }
+    .place.is-note-left > :global(.note) { order: -1; rotate: -1deg; }
+    .place.is-note-below { grid-template-columns: minmax(0, 1fr); max-width: 60rem; }
+    .place.is-note-below > :global(.note) { max-width: none; }
+  }
+  /* Format: "at a glance" as a ruled list, tiles, or one strip of facts. */
+  @media (min-width: 760px) {
+    .kn-tiles.known { grid-template-columns: minmax(0, 1fr); }
+    .kn-tiles ul { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .9rem; }
+    .kn-tiles li { background: var(--blue-50); border: 0; border-radius: var(--radius); padding: 1.1rem 1.2rem; flex-direction: column; color: var(--navy); font-weight: 600; }
+    .kn-tiles .hoa-note { grid-column: auto; }
+    .kn-strip.known { grid-template-columns: minmax(0, 1fr); border-block: 2px solid var(--navy); padding-block: 1.4rem; }
+    .kn-strip ul { display: flex; flex-wrap: wrap; gap: .6rem 2.2rem; }
+    .kn-strip li { border: 0; padding: 0; flex: 1 1 280px; }
+    .kn-strip .hoa-note { grid-column: auto; }
+  }
   .place-copy p:not(.eyebrow):not(.lede) { font-size: 1.12rem; color: var(--ink-2); }
   .differs { display: flex; gap: .6rem; align-items: flex-start; padding: .9rem 0; border-block: 1px solid var(--line-strong); font-weight: 600; color: var(--navy) !important; }
   .differs :global(svg) { flex: none; margin-top: .2rem; color: var(--blue-700); }

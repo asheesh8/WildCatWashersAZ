@@ -1,0 +1,70 @@
+---
+/**
+ * Real reviews from one place, verbatim (cut only at a sentence end and marked). Filter by `area`,
+ * `details`, service `tags`, or pass `reviews`. `exclude` keeps out reviews quoted elsewhere on the page.
+ * `seed` (e.g. hashSeed(url)) rotates which reviews show, so sibling pages don't print the same set.
+ * variant: columns (masonry) · list (single ruled column, large text) · rail (swipe row with snap) · lead (one big + two small)
+ */
+import LxSection from './LxSection.astro';
+import { reviews as all, pick, displayName, placeLabel, serviceLabels, type Review } from '@/data/reviews';
+import { trim, quotable, type Shell } from './shell';
+export interface Props extends Shell {
+  reviews?: Review[]; area?: string; details?: string[]; tags?: string[]; exclude?: number[];
+  count?: number; seed?: number; max?: number; showService?: boolean;
+  variant?: 'columns' | 'list' | 'rail' | 'lead'; moreHref?: string; moreLabel?: string;
+}
+const { reviews: given, area, details, tags, exclude = [], count = 6, seed = 0, max = 300, showService = true, variant = 'columns', moreHref, moreLabel = 'Read more reviews', ...shell } = Astro.props;
+let pool = given ?? all.filter((r) => (!area && !details) || (area && r.area === area) || (details && details.includes(r.detail)));
+if (tags) pool = pool.filter((r) => r.services.some((s) => tags.includes(s)));
+pool = pool.filter((r) => !exclude.includes(r.n) && quotable(r.text));
+const list = given ? pool.slice(0, count) : pick(pool, count, { seed, max: 600 });
+const card = (r: Review, big = false) => ({ r, text: trim(r.text, big ? max * 1.6 : max), place: placeLabel(r) });
+/* rail always swipes; columns and lead turn into a swipe row on phones, so they need keyboard focus too. */
+const swipe = variant !== 'list';
+const items = list.map((r, i) => card(r, variant === 'lead' && i === 0));
+---
+{items.length > 0 && (
+  <LxSection {...shell}>
+    <div class:list={['lr', `lr-${variant}`]} tabindex={swipe ? 0 : undefined} role={swipe ? 'region' : undefined} aria-label={swipe ? 'Reviews, scroll sideways for more' : undefined}>
+      {items.map(({ r, text, place }, i) => (
+        <figure class:list={['lr-card', variant === 'lead' && i === 0 && 'is-lead']}>
+          <span class="stars" role="img" aria-label="Five stars">★★★★★</span>
+          <blockquote><p>“{text}”</p></blockquote>
+          <figcaption>
+            <strong>{displayName(r)}</strong>
+            <span>{[place, r.platform].filter(Boolean).join(' · ')}</span>
+            {showService && serviceLabels(r).length > 0 && <span class="lr-svc">{serviceLabels(r).join(' · ')}</span>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    {moreHref && <p class="lr-more"><a href={moreHref}>{moreLabel}</a></p>}
+  </LxSection>
+)}
+<style>
+  .lr-card { margin: 0; display: grid; gap: .7rem; align-content: start; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.4rem; box-shadow: var(--shadow-xs); break-inside: avoid; }
+  blockquote { margin: 0; }
+  blockquote p { font-size: 1.12rem; line-height: 1.6; color: var(--ink); }
+  figcaption { display: grid; gap: .1rem; font-size: 1rem; color: var(--ink-3); }
+  figcaption strong { color: var(--navy); font-size: 1.06rem; }
+  .lr-svc { color: var(--blue-700); font-weight: 650; }
+  .lr-columns { columns: 3 20rem; column-gap: 1.1rem; }
+  .lr-columns .lr-card { margin-bottom: 1.1rem; }
+  /* Phones: columns and lead turn into one swipe row so six reviews never stack into three screens. */
+  @media (max-width: 759px) {
+    .lr-columns, .lr-lead { columns: auto; display: grid; grid-auto-flow: column; grid-auto-columns: 86%; grid-template-columns: none; gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .6rem; }
+    .lr-columns .lr-card, .lr-lead .lr-card { margin: 0; scroll-snap-align: start; }
+    .lr-lead .is-lead { grid-row: auto; }
+  }
+  .lr-list { display: grid; border-top: 2px solid var(--navy); }
+  .lr-list .lr-card { background: none; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; box-shadow: none; padding: 1.5rem 0; }
+  .lr-list blockquote p { font-size: clamp(1.15rem, 1.05rem + .4vw, 1.35rem); max-width: 62ch; }
+  .lr-rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 24rem); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .8rem; overscroll-behavior-x: contain; }
+  .lr-rail .lr-card { scroll-snap-align: start; }
+  .lr-lead { display: grid; gap: 1.1rem; }
+  @media (min-width: 900px) { .lr-lead { grid-template-columns: 1.4fr 1fr; } .lr-lead .is-lead { grid-row: span 2; } }
+  .is-lead { background: var(--blue-50); border-color: var(--blue-200); }
+  .is-lead blockquote p { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.3rem, 1.1rem + .9vw, 1.8rem); line-height: 1.35; color: var(--navy); }
+  .lr-more { margin-top: 1rem; }
+  .lr-more a { font-weight: 800; color: var(--blue-700); }
+</style>

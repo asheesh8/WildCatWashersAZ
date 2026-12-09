@@ -4,6 +4,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import StickyBar from '@/components/StickyBar.astro';
 import CtaShine from '@/components/CtaShine.astro';
+import PageOnly from '@/components/PageOnly.astro';
 import ArtScatter from '@/components/ArtScatter.astro';
 import { company, services } from '@/data/business';
 import { towns } from '@/data/areas';
@@ -31,12 +32,16 @@ export interface Props {
   ctaService?: string;
   ctaArea?: string;
   ctaPlace?: string;
+  /** The page's format id (src/lib/format.ts), printed on <body> for the checks. */
+  format?: string;
 }
 
 const {
   title, description, canonical = Astro.url.pathname, ogImage = '/og-default.jpg',
-  noindex = false, schema = [], breadcrumbs = [], overlay = false, hideCta = false, ctaService, ctaArea, ctaPlace,
+  noindex = false, schema = [], breadcrumbs = [], overlay = false, hideCta = false, ctaService, ctaArea, ctaPlace, format,
 } = Astro.props;
+/* Place pages: components that caption photos read this so a caption never names another town. */
+(Astro.locals as any).town = ctaArea;
 
 const site = company.url;
 /* Business image: a crew photo (the logo stays as logo). */
@@ -139,11 +144,12 @@ const netlify = process.env.NETLIFY === 'true' || import.meta.env.PUBLIC_FORM_PR
     <script type="application/ld+json" set:html={graphJson} is:inline />
   </head>
 
-  <body>
+  <body data-format={format}>
     <a class="skip-link" href="#main">Skip to main content</a>
     <Header overlay={overlay} />
     <main id="main">
       <slot />
+      <PageOnly />
     </main>
     {!hideCta && <CtaShine service={ctaService} area={ctaArea} place={ctaPlace} />}
     <Footer />

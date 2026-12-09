@@ -1,11 +1,11 @@
 ---
 /** Sentences that matter one by one (local conditions), each on its own ruled line with a drawn icon. Heading to the side on wide screens. */
 import Icon from '../Icon.astro';
-export interface Props { title: string; items: string[]; intro?: string; tone?: 'plain' | 'mist' | 'blue'; mfold?: boolean; size?: 'lg' | 'md'; id?: string }
-const { title, items, intro, tone = 'mist', mfold = false, size = 'lg', id } = Astro.props;
+export interface Props { title: string; items: string[]; intro?: string; tone?: 'plain' | 'mist' | 'blue'; mfold?: boolean; size?: 'lg' | 'md'; id?: string; /** Format look: ruled lines, a row of cards, or big numerals. */ look?: 'ruled' | 'cards' | 'num' }
+const { title, items, intro, tone = 'mist', mfold = false, size = 'lg', id, look = 'ruled' } = Astro.props;
 const iconFor = (t: string) => (/water|mineral|sprinkler|rain|monsoon|spot/i.test(t) ? 'droplet' : /sun|heat|uv|summer|hot/i.test(t) ? 'sun' : /season|winter|snowbird|away|arrive|months/i.test(t) ? 'calendar' : /pigeon|bird/i.test(t) ? 'home' : 'sparkle');
 ---
-<section id={id} class:list={['section-tight rl', tone === 'mist' && 'bg-mist', tone === 'blue' && 'rl-blue', `rl-${size}`]} data-mfold={mfold ? '' : undefined}>
+<section id={id} class:list={['section-tight rl', tone === 'mist' && 'bg-mist', tone === 'blue' && 'rl-blue', `rl-${size}`, look !== 'ruled' && `rl-k-${look}`]} data-look={look} data-mfold={mfold ? '' : undefined}>
   <div class="wrap rl-grid">
     <div class="rl-head"><h2 class="h2">{title}</h2>{intro && <p>{intro}</p>}</div>
     <ul role="list">{items.map((t) => <li><span class="rl-i" aria-hidden="true"><Icon name={iconFor(t)} size={22} /></span><p>{t}</p></li>)}</ul>
@@ -23,4 +23,17 @@ const iconFor = (t: string) => (/water|mineral|sprinkler|rain|monsoon|spot/i.tes
   li p { font-size: var(--step-1); line-height: 1.45; color: var(--navy); font-weight: 500; }
   .rl-md li p { font-size: 1.14rem; line-height: 1.55; color: var(--ink-2); }
   @media (max-width: 699px) { li { gap: .8rem; padding: .9rem 0; } li p { font-size: 1.12rem; line-height: 1.5; } .rl-i { width: 34px; height: 34px; } }
+  /* cards: each sentence on its own card, heading above */
+  .rl-k-cards .rl-grid { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .rl-k-cards ul { border-top: 0; display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+  .rl-k-cards li { grid-template-columns: minmax(0, 1fr); gap: .8rem; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.25rem; border-bottom: 4px solid var(--blue); box-shadow: var(--shadow-xs); }
+  .rl-k-cards li p { font-size: 1.14rem; line-height: 1.5; }
+  /* num: big outlined numerals, no icons */
+  .rl-k-num ul { counter-reset: n; border-top: 0; }
+  .rl-k-num li { counter-increment: n; grid-template-columns: 4.2rem minmax(0, 1fr); align-items: center; border-bottom: 0; border-top: 1px solid var(--line-strong); }
+  .rl-k-num li:first-child { border-top: 2px solid var(--navy); }
+  .rl-k-num .rl-i { all: unset; font-family: var(--font-display); font-weight: 900; font-size: 3.2rem; line-height: 1; color: transparent; -webkit-text-stroke: 2px var(--blue-600); }
+  .rl-k-num .rl-i :global(svg) { display: none; }
+  .rl-k-num .rl-i::before { content: counter(n); }
+  @media (max-width: 699px) { .rl-k-num li { grid-template-columns: 2.9rem minmax(0, 1fr); } .rl-k-num .rl-i { font-size: 2.3rem; } .rl-k-cards li { padding: .9rem 1rem; } .rl-k-cards ul { gap: .6rem; } }
 </style>

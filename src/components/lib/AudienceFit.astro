@@ -1,0 +1,45 @@
+---
+/**
+ * Who this is for, and who it isn't (honest fit). Works for audience pages (seniors, realtors, HOAs, commercial).
+ * variant: two-col (good fit / not the right fit) · checks (only the good-fit list, large) · cards (one card per audience with a link)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import DepthText from '../DepthText.astro';
+import type { Shell } from './shell';
+export interface Props extends Shell {
+  fit?: string[]; notFit?: string[]; fitLabel?: string; notLabel?: string;
+  cards?: { title: string; body: string; href?: string }[]; variant?: 'two-col' | 'checks' | 'cards';
+}
+const { fit = [], notFit = [], fitLabel = 'A good fit if', notLabel = 'Probably not for you if', cards = [], variant = 'two-col', ...shell } = Astro.props;
+---
+<LxSection {...shell}>
+  {variant === 'cards' ? (
+    <ul class="af-cards" role="list">{cards.map((c) => <li>{c.href ? <a href={c.href}><h3>{c.title}</h3><p>{c.body}</p><LxIcon name="arrow" size={20} /></a> : <><h3>{c.title}</h3><p>{c.body}</p></>}</li>)}</ul>
+  ) : (
+    <div class:list={['af2', `af2-${variant}`]}>
+      <div class="af2-fit"><p class="af2-k">{fitLabel}</p><ul role="list">{fit.map((t) => <li><LxIcon name="check" size={20} /><span><DepthText text={t} /></span></li>)}</ul></div>
+      {variant === 'two-col' && notFit.length > 0 && <div class="af2-not"><p class="af2-k">{notLabel}</p><ul role="list">{notFit.map((t) => <li><LxIcon name="minus" size={20} /><span><DepthText text={t} /></span></li>)}</ul></div>}
+    </div>
+  )}
+</LxSection>
+<style>
+  .af2 { display: grid; gap: 1rem; }
+  @media (min-width: 800px) { .af2-two-col { grid-template-columns: 1.2fr 1fr; } }
+  .af2 > div { border-radius: var(--radius-lg); padding: 1.3rem 1.4rem; display: grid; gap: .8rem; align-content: start; }
+  .af2-fit { background: var(--blue-50); border: 2px solid var(--blue); }
+  .af2-not { background: var(--mist); border: 1px solid var(--line); }
+  .af2-k { font-family: var(--font-display); font-weight: 850; color: var(--navy); font-size: 1.3rem; }
+  .af2 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .af2 li { display: flex; gap: .7rem; font-size: 1.08rem; color: var(--ink); line-height: 1.5; }
+  .af2 li :global(svg) { flex: none; margin-top: .2rem; color: var(--blue-700); }
+  .af2-not li { color: var(--ink-2); }
+  .af2-checks .af2-fit { background: none; border: 0; padding: 0; }
+  .af2-checks li { font-size: 1.2rem; }
+  .af-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .af-cards li > * { display: grid; gap: .4rem; height: 100%; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem; text-decoration: none; color: inherit; }
+  .af-cards a:hover { border-color: var(--blue); }
+  .af-cards h3 { font-family: var(--font-display); font-weight: 850; color: var(--navy); font-size: 1.25rem; }
+  .af-cards p { color: var(--ink-2); font-size: 1.04rem; }
+  .af-cards :global(svg) { color: var(--blue-700); }
+</style>

@@ -5,8 +5,13 @@
  * src/data/landing; the H1 and FAQ refs come from the plan row.
  */
 import Base from '@/layouts/Base.astro';
+import Hero from '@/components/f/Hero.astro';
+import QuickFacts from '@/components/lib/QuickFacts.astro';
+import { onTownHubs } from '@/lib/local';
+import { formatFor } from '@/lib/format';
 import HeroBrief from '@/components/r/HeroBrief.astro';
 import WhoComes from '@/components/r/WhoComes.astro';
+import SeeAlsoLine from './lib/SeeAlsoLine.astro';
 import HeroBanner from '@/components/r/HeroBanner.astro';
 import HeroSplit from '@/components/r/HeroSplit.astro';
 import StepsRail from '@/components/r/StepsRail.astro';
@@ -31,7 +36,7 @@ import DepthSections from '@/components/DepthSections.astro';
 import { depthFor, withDepthFaqs } from '@/data/depth';
 import { pendingUrls } from '@/data/areas';
 import { questionTitle, fitDescription } from '@/lib/seo';
-import { heroPools, rotateFrom } from '@/data/media';
+import { heroPools, rotateFrom, hasImg } from '@/data/media';
 import { landings } from '@/data/landing';
 
 export interface Props { l: Landing; crumbs: { name: string; href: string }[]; eyebrow: string; image?: string; quote?: string }
@@ -54,8 +59,14 @@ const links = ownerLinks(items, l.url);
 const isCommercial = l.url.startsWith('/commercial/');
 /* Commercial pages: no commercial reviews exist, so prefer ones that don't talk about a home. */
 const homey = /\b(home|house|live|neighbou?r|neighborhood|saddlebrooke|preserve|wife|husband|our windows)\b/i;
-const pool = reviewsForService(s.reviewTags);
-const reviewPool = isCommercial && pool.filter((r) => !homey.test(r.text)).length >= 3 ? pool.filter((r) => !homey.test(r.text)) : pool;
+const tagged = reviewsForService(s.reviewTags);
+/* Prefer reviews whose headline service is this one, so a solar page doesn't lead with a screen review. */
+const primary = tagged.filter((r) => s.reviewTags.includes(r.services[0]));
+const pool = primary.length >= 6 ? primary : tagged;
+const reviewPool0 = isCommercial && pool.filter((r) => !homey.test(r.text)).length >= 3 ? pool.filter((r) => !homey.test(r.text)) : pool;
+/* A town hub's own six reviews stay on that hub where the pool allows. */
+const offHubs = reviewPool0.filter((r) => !onTownHubs().has(r.n));
+const reviewPool = offHubs.length >= 6 ? offHubs : reviewPool0;
 const set: ReviewSet = { local: [], localLabel: '', more: pick(reviewPool, 3, { seed: hashSeed(l.url) }), moreLabel: isCommercial ? 'From customers across Greater Tucson' : `${s.name} reviews from across Greater Tucson`, count: 0 };
 const pending = new Set(pendingUrls);
 const related = (d?.related ?? l.related).filter((h) => h !== l.url && planFor(h) && !pending.has(h)).map((h) => ({ href: h, label: guideByUrl.get(h)?.row.h1 ?? planFor(h)?.h1 ?? h })).slice(0, d?.related ? 8 : 5);
@@ -80,16 +91,33 @@ const reviewsFirst = vary(l.url, 2, 'rev') === 1;
 /* Audience pages: the crew block comes before or after the details, by page. */
 const whoLate = vary(l.url, 2, 'wholate') === 1;
 const reviewsTitle = isCommercial ? say(l.url, 'rev-h', ['What customers say about our crews', 'How our crews work, in customers’ words', 'The crew you’d get, from their reviews']) : say(l.url, 'rev-h', [`${s.name} reviews`, `What customers say about our ${s.name.toLowerCase()}`, `${s.name}, in customers’ words`]);
-const bannerPhoto = fam === 'commercial' && commercialWide.length ? rotateFrom(commercialWide, siblings, l.url) : heroPhoto;
-const pool2 = (heroPools[family] ?? []).filter((k) => sceneOf(k) !== sceneOf(heroPhoto) && !weakHero.has(k));
+/* The lead photo fits the building: the fire station only on the civic page, the rooftop array on commercial solar,
+   the plaza on storefronts; the other property types rotate through glass and pole work that could be any building. */
+const commercialLead: Record<string, string> = { 'schools-churches-civic': 'crew-fire-station-commercial', 'commercial-solar': 'tech-cleaning-solar-commercial-roof', 'storefronts-retail': 'team-lineup-commercial-plaza' };
+const neutralCommercial = (heroPools.commercial ?? []).filter((k) => !Object.values(commercialLead).includes(k));
+const bannerPhoto = fam !== 'commercial' ? heroPhoto : hasImg(commercialLead[slug] ?? '') ? commercialLead[slug] : rotateFrom(neutralCommercial, siblings, l.url);
+const pool2 = (heroPools[family] ?? []).filter((k) => sceneOf(k) !== sceneOf(heroPhoto) && sceneOf(k) !== sceneOf(bannerPhoto) && !weakHero.has(k) && (fam !== 'commercial' || neutralCommercial.includes(k)));
 const second = pool2.length ? rotateFrom(pool2, siblings, l.url) : undefined;
+/* Format (src/lib/format.ts): this page's own hero, section looks and running order. */
+const fmt = formatFor(l.url, 'landing');
+const f = fmt.picks;
+const middle = f.order.split('-');
+const ctaHref = quote ?? `/quote/?service=${s.slug}`;
+const eyebrowText = fam === 'commercial' ? 'Commercial' : fam === 'audience' ? `For ${whoBySlug[slug] ?? 'you'}` : s.name;
+const stepItems = fam === 'audience' && f.hero === 'own' ? l.points.slice(5) : l.points;
+const stepsTitle = fam === 'sub' ? 'How it works' : fam === 'commercial' ? say(l.url, 'how-h', ['How it works on a commercial property', 'How a commercial job runs', 'Working on your property']) : f.hero === 'own' ? 'Also worth knowing' : say(l.url, 'how-h', ['What you can count on', 'How we work with you', 'The short version']);
+const detailTitle = say(l.url, 'det-h', fam === 'commercial' ? ['The details', 'What to know', 'Specifics'] : ['The details', 'What to know', 'Good to know']);
+const ticket = [{ term: 'Service', body: s.name }, l.points[0] ? { term: 'Worth knowing', body: l.points[0] } : { term: 'How it’s quoted', body: 'Up front, by phone, in a few minutes.' }, { term: 'When you pay', body: 'After you’ve seen the work. You don’t pay until you’re happy.' }, { term: 'Days we work', body: 'Seven days a week.' }];
 const propertyLabel = row.h1.replace(/^(Commercial )?(Window Cleaning|Exterior Cleaning|Solar Panel Cleaning)( and [^,]+)? for /i, '').replace(/ in Tucson.*$/i, '');
+/* The crew block prints the same lines on many pages; most audience pages link to the About page in one line instead. */
+const whoLine = vary(l.url, 3, 'wholine') !== 0;
 ---
-<Base title={title} description={description} breadcrumbs={crumbs} schema={[svc, ...(items.length ? [faqSchema(items)] : [])]} ctaService={s.slug}>
-  {fam === 'audience' && <HeroBrief title={row.h1} lede={heroLede} crumbs={crumbs} who={whoBySlug[slug] ?? 'you'} points={l.points} ctaHref={quote ?? `/quote/?service=${s.slug}`} />}
-  {fam === 'commercial' && <HeroBanner title={row.h1} lede={heroLede} crumbs={crumbs} photo={bannerPhoto} label="Commercial" ctaHref={quote ?? `/quote/?service=${s.slug}`} />}
-  {fam === 'sub' && <HeroSplit title={row.h1} lede={heroLede} crumbs={crumbs} photos={[heroPhoto, second].filter(Boolean) as string[]} ctaHref={quote ?? `/quote/?service=${s.slug}`} tagline={s.name} flip={vary(l.url, 2, 'hero') === 1} />}
-  <TrustRow tone={fam === 'audience' ? 'white' : 'navy'} />
+<Base title={title} description={description} breadcrumbs={crumbs} schema={[svc, ...(items.length ? [faqSchema(items)] : [])]} ctaService={s.slug} format={fmt.id}>
+  {f.hero !== 'own' && <Hero look={f.hero} tk={(['dash', 'band', 'lined'] as const)[vary(l.url, 3, 'tk')]} title={row.h1} eyebrow={eyebrowText} lede={heroLede} crumbs={crumbs} photos={[fam === 'commercial' ? bannerPhoto : heroPhoto, second].filter(Boolean) as string[]} ctaHref={ctaHref} facts={ticket} factsTitle={row.h1.length < 44 ? row.h1 : s.name} flip={vary(l.url, 2, 'hero') === 1} track="landing-hero" />}
+  {f.hero === 'own' && fam === 'audience' && <HeroBrief title={row.h1} lede={heroLede} crumbs={crumbs} who={whoBySlug[slug] ?? 'you'} points={l.points} ctaHref={ctaHref} />}
+  {f.hero === 'own' && fam === 'commercial' && <HeroBanner title={row.h1} lede={heroLede} crumbs={crumbs} photo={bannerPhoto} label="Commercial" ctaHref={ctaHref} />}
+  {f.hero === 'own' && fam === 'sub' && <HeroSplit title={row.h1} lede={heroLede} crumbs={crumbs} photos={[heroPhoto, second].filter(Boolean) as string[]} ctaHref={ctaHref} tagline={s.name} flip={vary(l.url, 2, 'hero') === 1} />}
+  <TrustRow tone={f.trust} />
 
   {leadRest && (
     <section class="section-tight lead-sec">
@@ -102,30 +130,34 @@ const propertyLabel = row.h1.replace(/^(Commercial )?(Window Cleaning|Exterior C
       </div>
     </section>
   )}
-  {fam === 'sub' && <StepsRail title="How it works" steps={l.points} />}
-  {fam === 'commercial' && <RuledList title={say(l.url, 'how-h', ['How it works on a commercial property', 'How a commercial job runs', 'Working on your property'])} items={l.points} size="md" tone="plain" />}
-  {fam === 'audience' && l.points.length > 5 && <RuledList title="Also worth knowing" items={l.points.slice(5)} size="md" tone="plain" />}
-  {fam === 'audience' && !whoLate && <WhoComes url={l.url} avoid={[...set.local, ...set.more].map((r) => r.n)} />}
+  {fam === 'audience' && !whoLate && (whoLine ? <SeeAlsoLine topics={['crew', 'pricing', 'guarantee']} variant={(['line', 'chips', 'rule'] as const)[vary(l.url, 3, 'seealso')]} width="narrow" /> : <WhoComes url={l.url} avoid={[...set.local, ...set.more].map((r) => r.n)} />)}
 
-  {reviewsFirst && <ReviewSetBlock set={set} title={reviewsTitle} />}
+  {middle.map((k) => k === 'steps' ? (
+    stepItems.length > 0 && (f.steps === 'rail' && stepItems.length <= 5
+      ? <StepsRail title={stepsTitle} steps={stepItems} />
+      : <RuledList title={stepsTitle} items={stepItems} size="md" tone="plain" look={f.steps === 'rail' ? 'num' : f.steps} />)
+  ) : k === 'rev' ? (
+    <ReviewSetBlock set={set} title={reviewsTitle} look={f.rev} />
+  ) : d?.sections && f.depth === 'ledger' ? (
+    <Ledger title={detailTitle} tone="mist" rows={d.sections.map((x) => ({ term: x.h, body: x.p }))} />
+  ) : d?.sections ? (
+    <DepthSections sections={d.sections} heading={detailTitle} tone="mist" look={f.depth} />
+  ) : (
+    <section class="section-tight bg-mist">
+      <div class="wrap-narrow body">
+        {l.sections.map((sec) => (
+          <section>
+            <h2 class="h3">{sec.h}</h2>
+            {sec.p.map((t) => <p>{t}</p>)}
+          </section>
+        ))}
+      </div>
+    </section>
+  ))}
 
-  {d?.sections && fam === 'commercial' ? <Ledger title={say(l.url, 'det-h', ['The details', 'What to know', 'Specifics'])} tone="mist" rows={d.sections.map((x) => ({ term: x.h, body: x.p }))} />
-   : d?.sections ? <DepthSections sections={d.sections} heading={say(l.url, 'det-h', ['The details', 'What to know', 'Good to know'])} tone="mist" variant={fam === 'audience' ? 'prose' : 'block'} /> : (
-  <section class="section-tight bg-mist">
-    <div class="wrap-narrow body">
-      {l.sections.map((sec) => (
-        <section>
-          <h2 class="h3">{sec.h}</h2>
-          {sec.p.map((t) => <p>{t}</p>)}
-        </section>
-      ))}
-    </div>
-  </section>
-  )}
+  {fam === 'audience' && whoLate && (whoLine ? <SeeAlsoLine topics={['crew', 'pricing', 'guarantee']} variant={(['line', 'chips', 'rule'] as const)[vary(l.url, 3, 'seealso')]} width="narrow" /> : <WhoComes url={l.url} avoid={[...set.local, ...set.more].map((r) => r.n)} />)}
 
-  {fam === 'audience' && whoLate && <WhoComes url={l.url} avoid={[...set.local, ...set.more].map((r) => r.n)} />}
-
-  {!reviewsFirst && <ReviewSetBlock set={set} title={reviewsTitle} />}
+  {f.facts !== 'none' && <QuickFacts variant={f.facts} title={say(l.url, 'qf-h', ['The basics', 'Wildcat Washers at a glance', 'Before you call'])} tone={f.facts === 'strip' ? 'sky' : 'white'} level={3} />}
 
   {sharedFaqs.length > 0 && (
     <section class="section-tight bg-mist">
@@ -136,18 +168,28 @@ const propertyLabel = row.h1.replace(/^(Commercial )?(Window Cleaning|Exterior C
     </section>
   )}
 
-  {items.length > 0 && <FaqList items={items} links={links} title={say(l.url, 'faq-h', ['Questions we get about this', 'What people ask us', 'Short answers'])} openFirst={items.length < 4} />}
+  {items.length > 0 && <FaqList items={items} links={links} title={say(l.url, 'faq-h', ['Questions we get about this', 'What people ask us', 'Short answers'])} openFirst={items.length < 4} look={f.faq} />}
 
   {related.length > 0 && (
     <section class="section-tight">
       <div class="wrap">
         <h2 class="h3" style="margin-bottom:1rem">{say(l.url, 'rel-h', ['Related', 'See also', 'Keep reading'])}</h2>
-        <ul class="chips" role="list">{related.map((r) => <li><a href={r.href}><Icon name="arrow" size={18} />{r.label}</a></li>)}</ul>
+        <ul class:list={['chips', f.rel !== 'chips' && `rel-${f.rel}`]} role="list" data-look={f.rel}>{related.map((r) => <li><a href={r.href}><Icon name="arrow" size={18} />{r.label}</a></li>)}</ul>
       </div>
     </section>
   )}
 </Base>
 <style>
+  /* Phones: the facts grid runs two across so six tiles take three short rows. */
+  @media (max-width: 759px) { :global(.qf-list.qf-grid) { grid-template-columns: 1fr 1fr; gap: .55rem; } :global(.qf-grid li) { padding: .8rem .85rem !important; } :global(.qf-grid .qf-v) { font-size: 1.02rem; } }
+  /* Format: related links as ruled rows or cards */
+  .chips.rel-rows { display: grid; gap: 0 2.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .chips.rel-rows a { display: flex; flex-direction: row-reverse; justify-content: space-between; width: 100%; min-height: 56px; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: none; padding: .6rem 0; }
+  @media (min-width: 760px) {
+    .chips.rel-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+    .chips.rel-cards a { display: flex; flex-direction: column-reverse; align-items: flex-start; justify-content: space-between; height: 100%; min-height: 8rem; padding: 1.2rem; border: 0; border-radius: var(--radius-lg); background: var(--blue-50); font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+    .chips.rel-cards a:hover { background: var(--blue-100); }
+  }
   .lead-rest { font-size: 1.15rem; line-height: 1.6; color: var(--ink-2); max-width: 60ch; margin-bottom: 1.8rem; }
   .lp { display: grid; gap: clamp(1.6rem, 1rem + 3vw, 3.5rem); }
   @media (min-width: 1000px) { .lp { grid-template-columns: 1.3fr 1fr; align-items: start; } }

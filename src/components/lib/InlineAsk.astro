@@ -1,0 +1,35 @@
+---
+/**
+ * A quiet mid-page ask that doesn't interrupt reading. Use at most once per page; the closing band is the big ask.
+ * variant: line (sentence with a link and the phone) · card (small boxed ask with button) · phone (large tap-to-call row)
+ */
+import LxSection from './LxSection.astro';
+import Button from '../Button.astro';
+import LxIcon from './LxIcon.astro';
+import { company, telHref, cta } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell { text?: string; button?: string; href?: string; variant?: 'line' | 'card' | 'phone' }
+const { text = 'Want a number for your home?', button = cta.primary, href = cta.quoteHref, variant = 'line', pad = 'tight', ...shell } = Astro.props;
+---
+<LxSection pad={pad} {...shell}>
+  {variant === 'line' ? (
+    <p class="ia-line">{text} <a href={href}>Ask for a free quote</a> or call <a href={telHref} data-track="call">{company.phone}</a>.</p>
+  ) : variant === 'phone' ? (
+    <a class="ia-phone" href={telHref} data-track="call"><span class="ia-ic"><LxIcon name="phone" size={26} /></span><span><span class="ia-k">{text}</span><span class="ia-num">{company.phone}</span><span class="ia-sub">{company.availability}</span></span></a>
+  ) : (
+    <div class="ia-card"><p>{text}</p><Button href={href} variant="blue">{button}</Button></div>
+  )}
+</LxSection>
+<style>
+  .ia-line { font-size: 1.14rem; color: var(--ink); border-left: 4px solid var(--blue); padding: .3rem 0 .3rem 1rem; }
+  .ia-line a { font-weight: 800; color: var(--blue-700); white-space: nowrap; }
+  .ia-card { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; background: var(--blue-50); border: 1px solid var(--blue-200); border-radius: var(--radius-lg); padding: 1.1rem 1.4rem; }
+  .ia-card p { font-family: var(--font-display); font-weight: 800; color: var(--navy); font-size: 1.3rem; }
+  .ia-phone { display: inline-flex; gap: 1rem; align-items: center; text-decoration: none; background: #fff; border: 2px solid var(--blue); border-radius: var(--radius-lg); padding: 1rem 1.4rem; min-height: 72px; }
+  .ia-phone:hover { background: var(--blue-50); }
+  .ia-ic { width: 52px; height: 52px; border-radius: 50%; background: var(--blue); color: var(--navy); display: grid; place-items: center; flex: none; }
+  .ia-phone > span:last-child { display: grid; }
+  .ia-k { color: var(--ink-2); font-size: 1rem; }
+  .ia-num { font-family: var(--font-display); font-weight: 850; color: var(--navy); font-size: 1.7rem; line-height: 1.1; white-space: nowrap; }
+  .ia-sub { color: var(--ink-3); font-size: .95rem; }
+</style>

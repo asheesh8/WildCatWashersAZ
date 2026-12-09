@@ -14,7 +14,7 @@ const seen = new Set<string>(avoid.filter(Boolean).map(sceneOf));
 const list = keys.filter((k) => hasImg(k) && !seen.has(sceneOf(k)) && seen.add(sceneOf(k))).slice(0, max);
 /* Two photos from the same job would share a caption; only the first one says it. */
 const said = new Set<string>();
-const cap = (k: string) => { const c = captionFor(k); if (!c || said.has(c)) return undefined; said.add(c); return c; };
+const cap = (k: string) => { const c = captionFor(k, (Astro.locals as any).town); if (!c || said.has(c)) return undefined; said.add(c); return c; };
 const r = (k: string) => Math.min(1.6, Math.max(0.7, ratioOf(k)));
 ---
 {list.length > 1 && (
@@ -25,7 +25,7 @@ const r = (k: string) => Math.min(1.6, Math.max(0.7, ratioOf(k)));
         {list.map((k) => (
           <li style={`--r:${r(k).toFixed(3)}`}>
             <figure>
-              <div class="fs-frame"><Image src={img(k)} alt={altFor(k)} widths={[300, 480, 720]} sizes="(min-width: 1000px) 30vw, 60vw" loading="lazy" decoding="async" quality={68} style={`object-position:${focusFor(k)}`} /></div>
+              <div class="fs-frame"><Image src={img(k)} alt={altFor(k)} widths={[360, 560, 760, 1000]} sizes="(min-width: 1000px) 46vw, 76vw" loading="lazy" decoding="async" quality={68} style={`object-position:${focusFor(k)}`} /></div>
               {caption && (() => { const c = cap(k); return c && <figcaption>{c}</figcaption>; })()}
             </figure>
           </li>

@@ -66,5 +66,8 @@ const { title, lede, crumbs, photo, ctaLabel, ctaHref, facts, factsTitle, flip =
     .hfield :global(.hf-ph) { order: 0; }
     .hf-copy :global(.hlede), .hf-copy :global(.hlede-more) { order: 1; }
     .hf-facts { order: 2; }
+    /* Phones: two facts and a shorter photo, so the hero stays near one screen. */
+    .hf-facts div:nth-child(n+3) { display: none; }
+    .hfield :global(.hf-ph .ph-frame) { aspect-ratio: 3 / 2 !important; }
   }
 </style>

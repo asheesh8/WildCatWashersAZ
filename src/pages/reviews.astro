@@ -16,7 +16,7 @@ const filters = [
 const cats = (svc: string[]) => filters.filter((f) => f.tags && svc.some((s) => f.tags!.includes(s))).map((f) => f.id).join(' ');
 const ordered = [featured.anneWebb, featured.rainTest, ...reviews.filter((r) => r.n !== featured.anneWebb.n && r.n !== featured.rainTest.n)];
 ---
-<Base title={`Reviews: ${proof.reviews} Five-Star Reviews | Wildcat Washers Tucson`} description={`${proof.approvedLine} Read every review from Google, Nextdoor, Facebook and Yelp.`} breadcrumbs={crumbs}>
+<Base format="CORE-09" title={`Reviews: ${proof.reviews} Five-Star Reviews | Wildcat Washers Tucson`} description={`${proof.approvedLine} Read every review from Google, Nextdoor, Facebook and Yelp.`} breadcrumbs={crumbs}>
   <PageHero eyebrow={proof.recordClaim} title={h1For('/reviews/', 'Reviews')} lede={`${proof.approvedLine} Here they are, word for word.`} crumbs={crumbs} image="clean-french-doors-golf-view" rating={false} />
   <ProofBand compact />
   <section class="section-tight bg-mist">

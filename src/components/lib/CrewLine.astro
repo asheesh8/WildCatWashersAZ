@@ -1,0 +1,47 @@
+---
+/**
+ * The people: founders and crew leaders from business.ts, with how many published reviews name each one
+ * (counted from review text, so it's real). Optional `place` filters the count to that area's reviews.
+ * variant: line (one sentence) · cards (name cards with role + review count) · signature (founders' signed note)
+ */
+import LxSection from './LxSection.astro';
+import { company } from '@/data/business';
+import { reviews as all } from '@/data/reviews';
+import type { Shell } from './shell';
+export interface Props extends Shell { area?: string; note?: string; variant?: 'line' | 'cards' | 'signature' }
+const { area, note = 'We started Wildcat Washers in 2024. Every job still ends the same way: we walk it with you, and you pay only when you’re happy.', variant = 'cards', ...shell } = Astro.props;
+const pool = area ? all.filter((r) => r.area === area) : all;
+const count = (first: string) => pool.filter((r) => new RegExp(`\\b${first}\\b`).test(r.text)).length;
+const people = [
+  ...company.founders.map((n) => ({ name: n, role: 'Co-founder' })),
+  ...company.crewLeaders.map((n) => ({ name: n, role: 'Crew leader' })),
+].map((p) => ({ ...p, n: count(p.name.split(' ')[0]) }));
+const where = area ? ` from ${area}` : '';
+---
+<LxSection {...shell}>
+  {variant === 'line' ? (
+    <p class="cl-line">Founded in {company.founded} by {company.founders.join(' and ')}. Crew leaders {company.crewLeaders.join(' and ')} run the crews, and customers name them in their reviews.</p>
+  ) : variant === 'signature' ? (
+    <div class="cl-sig"><p>{note}</p><p class="cl-names">{company.founders.join(' & ')}</p><p class="cl-role">Co-founders, {company.name}</p></div>
+  ) : (
+    <ul class="cl" role="list">{people.map((p) => (
+      <li><span class="cl-av" aria-hidden="true">{p.name.split(' ').map((w) => w[0]).join('')}</span><div><strong>{p.name}</strong><span>{p.role}</span>{p.n > 0 && <span class="cl-n">Named in {p.n} review{p.n > 1 ? 's' : ''}{where}</span>}</div></li>
+    ))}</ul>
+  )}
+</LxSection>
+<style>
+  .cl-line { font-size: var(--step-0); color: var(--ink-2); max-width: 70ch; line-height: 1.6; }
+  .cl { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .cl li { display: flex; gap: .9rem; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .cl .cl-av, .cl li .cl-av { color: var(--navy); }
+  .cl-av { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--blue); color: var(--navy); display: grid; place-items: center; font-family: var(--font-display); font-weight: 850; font-size: 1.2rem; }
+  .cl div { display: grid; gap: .05rem; }
+  .cl strong { color: var(--navy); font-size: 1.12rem; }
+  .cl span { color: var(--ink-3); font-size: 1rem; }
+  .cl .cl-n { color: var(--blue-700); font-weight: 700; }
+  .cl-sig { max-width: 720px; display: grid; gap: .6rem; }
+  .cl-sig p:first-child { font-size: var(--step-1); line-height: 1.45; color: var(--ink); }
+  .cl-names { font-family: var(--font-script); font-size: 2.2rem; color: var(--navy); line-height: 1.1; }
+  .cl-role { color: var(--ink-3); font-size: 1rem; }
+  @media (max-width: 640px) { .cl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .cl li { flex-direction: column; align-items: flex-start; padding: .8rem; } .cl-av { width: 44px; height: 44px; font-size: 1rem; } }
+</style>

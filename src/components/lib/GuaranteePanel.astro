@@ -1,0 +1,49 @@
+---
+/**
+ * The two guarantees from business.ts (100% Satisfaction, 14-Day Spotless). Never reworded.
+ * variant: seal (round 14-day seal + both promises) · split (two equal panels) · line (one compact line with a link)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import { guarantees } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell { href?: string; variant?: 'seal' | 'split' | 'line' }
+const { href = '/guarantee/', variant = 'seal', ...shell } = Astro.props;
+const [sat, spot] = guarantees;
+---
+<LxSection {...shell}>
+  {variant === 'line' ? (
+    <p class="gp-line"><LxIcon name="shield" size={24} /><span><strong>{spot.name}.</strong> {spot.headline} <strong>{sat.headline}</strong> <a href={href}>How the guarantees work</a></span></p>
+  ) : variant === 'split' ? (
+    <div class="gp-split">{guarantees.map((g) => <div class="gp-card"><LxIcon name="shield" size={30} /><h3>{g.name}</h3><p class="gp-h">{g.headline}</p><p>{g.body}</p></div>)}</div>
+  ) : (
+    <div class="gp-seal">
+      <div class="gp-badge" aria-hidden="true"><span class="gp-num">14</span><span>Day<br />Spotless</span></div>
+      <div class="gp-txt">
+        <h3>{spot.headline}</h3><p>{spot.body}</p>
+        <p class="gp-sat"><strong>{sat.name}:</strong> {sat.headline}</p>
+        <a href={href}>Read the guarantee</a>
+      </div>
+    </div>
+  )}
+</LxSection>
+<style>
+  .gp-line { display: flex; gap: .7rem; align-items: flex-start; font-size: 1.08rem; color: var(--ink-2); }
+  .gp-line :global(svg) { color: var(--blue-700); flex: none; }
+  .gp-line strong { color: var(--navy); }
+  a { font-weight: 800; color: var(--blue-700); }
+  .gp-split { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .gp-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.4rem; display: grid; gap: .5rem; align-content: start; box-shadow: var(--shadow-xs); }
+  .gp-card :global(svg) { color: var(--blue-700); }
+  .gp-card h3 { font-family: var(--font-display); font-weight: 850; font-size: 1.35rem; color: var(--navy); }
+  .gp-h { font-weight: 750; color: var(--ink); font-size: 1.1rem; }
+  .gp-card p:not(.gp-h) { color: var(--ink-2); font-size: 1.04rem; line-height: 1.55; }
+  .gp-seal { display: grid; gap: 1.5rem; align-items: center; }
+  @media (min-width: 760px) { .gp-seal { grid-template-columns: auto minmax(0, 1fr); gap: 2.5rem; } }
+  .gp-badge { width: 170px; height: 170px; border-radius: 50%; background: var(--blue); color: var(--navy); display: grid; place-content: center; text-align: center; font-weight: 850; text-transform: uppercase; letter-spacing: .05em; line-height: 1.05; box-shadow: inset 0 0 0 8px #fff, 0 0 0 3px var(--blue), var(--shadow); }
+  .gp-num { font-family: var(--font-display); font-size: 4rem; line-height: .9; }
+  .gp-txt { display: grid; gap: .6rem; }
+  .gp-txt h3 { font-family: var(--font-display); font-weight: 850; font-size: var(--step-2); color: var(--navy); line-height: 1.1; }
+  .gp-txt p { font-size: 1.1rem; color: var(--ink-2); max-width: 60ch; }
+  .gp-sat strong { color: var(--navy); }
+</style>

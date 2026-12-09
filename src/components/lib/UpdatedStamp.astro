@@ -1,0 +1,16 @@
+---
+/**
+ * Freshness signal (AI-cited pages skew fresher): last-updated date and what the facts were checked against.
+ * Not a section on its own by default; drop it under a hero or answer. variant: line · badge
+ */
+export interface Props { date: string; by?: string; source?: string; variant?: 'line' | 'badge'; class?: string }
+const { date, by, source, variant = 'line', class: cls } = Astro.props;
+---
+<p class:list={['us', `us-${variant}`, cls]}>
+  <span>Updated <time>{date}</time></span>{by && <span>{by}</span>}{source && <span>{source}</span>}
+</p>
+<style>
+  .us { color: var(--ink-3); font-size: .98rem; display: flex; flex-wrap: wrap; gap: .2rem .9rem; }
+  .us span + span::before { content: '·'; margin-right: .9rem; opacity: .6; }
+  .us-badge { display: inline-flex; background: var(--mist); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: .3rem .9rem; }
+</style>

@@ -519,10 +519,11 @@ const kindLabel: Record<PhotoKind, string> = {
   pressure: 'Pressure washing', team: 'The Wildcat Washers crew', commercial: 'Commercial window cleaning',
 };
 /** A short caption: "Solar screens in Marana", or just "Solar screens" when the town isn't known. */
-export function captionFor(key: string): string {
+export function captionFor(key: string, here?: string): string {
   const kind = photoKind[key];
   if (!kind) return '';
-  const t = townLabel[photoTown[key]];
+  /* On a page about one town, a photo taken in another town is captioned by the work only. */
+  const t = here && photoTown[key] !== here ? undefined : townLabel[photoTown[key]];
   return t ? `${kindLabel[kind]} in ${t}` : kindLabel[kind];
 }
 /** Phone screenshots with black bars: the picture is only the middle 62% of the height. */

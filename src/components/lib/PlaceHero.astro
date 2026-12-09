@@ -1,0 +1,158 @@
+---
+/**
+ * First screen for HOA and community pages, carrying the H1. Pass `community`; the headline comes
+ * from headlines.ts (varied per place) unless `title` is given. headline='long' (default) folds the
+ * community's emphasis title into the H1 so no two pages share an H1 template; 'short' shows it as a deck. Breadcrumbs go in slot="crumbs",
+ * a CTA (or anything else) in slot="cta".
+ * variant:
+ *   ledger  · headline left, a ruled fact sheet right (town, kind, reviews here, most-named service)
+ *   quote   · a review from this exact community leads; the headline sits above it, smaller
+ *   differs · headline, then "how this differs from its neighbour" in a bordered note with a pin
+ *   known   · headline beside "About {name}" facts (communities with a `known` list); falls back to ledger
+ *   band    · navy band, white headline, the community's lead sentence and its deck
+ *   photo   · tall photo beside the headline on desktop, short crop above it on phones
+ */
+import { Image } from 'astro:assets';
+import DepthText from '../DepthText.astro';
+import LxIcon from './LxIcon.astro';
+import { townBySlug, type Community } from '@/data/areas';
+import { reviews, displayName, pick, hashSeed } from '@/data/reviews';
+import { img, altFor, focusFor, hasImg } from '@/data/media';
+import { placeHeadline, placeKicker } from './headlines';
+import { mixOf, trim, quotable } from './shell';
+export interface Props {
+  /** Heading element. h1 on real pages; h2 only for previews such as the dev catalog. */
+  as?: 'h1' | 'h2';
+  community: Community; title?: string; headline?: 'long' | 'short'; deck?: string; kicker?: string; photo?: string;
+  variant?: 'ledger' | 'quote' | 'differs' | 'known' | 'band' | 'photo'; tone?: 'white' | 'sky' | 'mist';
+  exclude?: number[];
+}
+const { community: c, photo = c.photo, exclude = [], tone = 'white', headline = 'long' } = Astro.props;
+const H = Astro.props.as ?? 'h1';
+let { variant = 'ledger' } = Astro.props;
+const head = placeHeadline(c);
+const long = headline === 'long' && !Astro.props.title && head.h1Long !== head.h1;
+const title = Astro.props.title ?? (long ? head.h1Long : head.h1);
+const deck = Astro.props.deck ?? (long ? '' : head.deck);
+const kicker = Astro.props.kicker ?? placeKicker(c);
+const town = townBySlug[c.parent]?.name ?? '';
+const here = reviews.filter((r) => (c.reviewDetails ?? []).includes(r.detail) && !exclude.includes(r.n));
+const top = mixOf(here)[0];
+const quotes = here.filter((r) => quotable(r.text));
+const quote = quotes.length ? pick(quotes, 1, { seed: hashSeed(c.slug), max: 420 })[0] : undefined;
+if (variant === 'quote' && !quote) variant = 'differs';
+if (variant === 'known' && !(c.known?.length)) variant = 'ledger';
+const showPhoto = variant === 'photo' && hasImg(photo);
+if (variant === 'photo' && !showPhoto) variant = 'band';
+const facts = [
+  { k: 'Town', v: town },
+  { k: 'Kind', v: [c.kind === 'hoa' || c.hoa ? 'HOA neighborhood' : 'Community', c.senior ? '55+' : ''].filter(Boolean).join(', ') },
+  here.length >= 5 ? { k: 'Reviews that name it', v: String(here.length) } : { k: 'Days we work', v: '7 days a week' },
+  top ? { k: 'Most named service', v: top.name } : { k: 'Guarantee', v: '14-Day Spotless' },
+];
+---
+<section class:list={['plh', `plh-v-${variant}`, variant !== 'band' && `plh-t-${tone}`]}>
+  <div class="plh-wrap">
+    <div class="plh-crumbs"><slot name="crumbs" /></div>
+    {variant === 'ledger' && (
+      <div class="plh-l">
+        <div class="plh-main"><p class="plh-k">{kicker}</p><H class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</H>{deck && <p class="plh-deck">{deck}</p>}<slot name="cta" /></div>
+        <dl class="plh-sheet">{facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>
+      </div>
+    )}
+    {variant === 'quote' && quote && (
+      <div class="plh-q">
+        <p class="plh-k">{kicker}</p>
+        <H class="plh-h plh-h-sm">{title}</H>
+        <figure class="plh-quote">
+          <blockquote><p>“{trim(quote.text, 300)}”</p></blockquote>
+          <figcaption><strong>{displayName(quote)}</strong> · {c.name} · {quote.platform}</figcaption>
+        </figure>
+        <slot name="cta" />
+      </div>
+    )}
+    {variant === 'differs' && (
+      <div class="plh-d">
+        <p class="plh-k">{kicker}</p>
+        <H class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</H>
+        {deck && <p class="plh-deck">{deck}</p>}
+        <div class="plh-note"><LxIcon name="pin" size={24} /><p><DepthText text={c.differs} /></p></div>
+        <slot name="cta" />
+      </div>
+    )}
+    {variant === 'known' && (
+      <div class="plh-l">
+        <div class="plh-main"><p class="plh-k">{kicker}</p><H class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</H>{deck && <p class="plh-deck">{deck}</p>}<slot name="cta" /></div>
+        <div class="plh-known"><p class="plh-known-h">About {c.name}</p><ul role="list">{c.known!.slice(0, 4).map((k) => <li><LxIcon name="check" size={20} /><span>{k}</span></li>)}</ul></div>
+      </div>
+    )}
+    {variant === 'band' && (
+      <div class="plh-b">
+        <p class="plh-k">{kicker}</p>
+        <H class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</H>
+        <p class="plh-lead"><DepthText text={c.lead} /></p>
+        {deck && <p class="plh-deck"><LxIcon name="mountain" size={22} /> {deck}</p>}
+        <slot name="cta" />
+      </div>
+    )}
+    {variant === 'photo' && (
+      <div class="plh-p">
+        <figure class="plh-fig"><Image src={img(photo)} alt={altFor(photo)} widths={[480, 760, 1000]} sizes="(min-width: 900px) 40vw, 100vw" style={`object-position:${focusFor(photo)}`} loading="eager" /></figure>
+        <div class="plh-main"><p class="plh-k">{kicker}</p><H class:list={["plh-h", title.length > 58 && "is-long"]}>{title}</H>{deck && <p class="plh-deck">{deck}</p>}<slot name="cta" /></div>
+      </div>
+    )}
+  </div>
+</section>
+<style>
+  .plh { padding-block: clamp(1.2rem, 1rem + 1.6vw, 2.6rem) clamp(1.6rem, 1rem + 2vw, 3rem); }
+  .plh-t-white { background: #fff; } .plh-t-sky { background: var(--blue-50); } .plh-t-mist { background: var(--mist); }
+  .plh-wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; display: grid; gap: .9rem; }
+  .plh-crumbs:empty { display: none; }
+  .plh-k { font-weight: 800; color: var(--blue-700); font-size: 1rem; margin: 0; }
+  .plh-h { font-family: var(--font-display); font-size: clamp(2rem, 1.4rem + 2.4vw, 3.3rem); line-height: 1.08; color: var(--navy); margin: .25rem 0 0; max-width: 20ch; }
+  .plh-h.is-long { font-size: clamp(1.75rem, 1.3rem + 1.7vw, 2.6rem); max-width: 26ch; }
+  .plh-h-sm { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.3rem); max-width: 30ch; }
+  .plh-deck { font-size: clamp(1.15rem, 1.05rem + .4vw, 1.35rem); font-weight: 650; color: var(--ink-2); margin: 0; display: flex; gap: .5rem; align-items: center; }
+  .plh-main { display: grid; gap: .8rem; align-content: start; }
+  :global(.plh a:not(.btn)) { color: var(--blue-700); font-weight: 700; }
+
+  .plh-l { display: grid; gap: 1.4rem; }
+  @media (min-width: 900px) { .plh-l { grid-template-columns: 1.35fr 1fr; gap: 3rem; align-items: center; } }
+  .plh-sheet { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-xs); padding: .4rem 1.2rem; }
+  .plh-sheet div { display: grid; grid-template-columns: auto 1fr; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .plh-sheet div:last-child { border-bottom: 0; }
+  .plh-sheet dt { color: var(--ink-3); font-size: .98rem; }
+  .plh-sheet dd { margin: 0; text-align: right; font-weight: 800; color: var(--navy); font-size: 1.06rem; }
+
+  .plh-q { display: grid; gap: .8rem; max-width: 980px; }
+  .plh-quote { margin: .6rem 0 0; position: relative; padding-left: clamp(1rem, .6rem + 1.6vw, 2.2rem); border-left: 6px solid var(--blue); }
+  .plh-quote p { font-size: clamp(1.3rem, 1.1rem + .9vw, 1.85rem); line-height: 1.4; color: var(--navy); font-weight: 600; margin: 0; }
+  .plh-quote figcaption { margin-top: .7rem; color: var(--ink-2); font-size: 1rem; }
+
+  .plh-d { display: grid; gap: .8rem; max-width: 960px; }
+  .plh-note { display: flex; gap: .8rem; align-items: flex-start; border: 2px dashed var(--blue-200); border-radius: var(--radius); padding: 1rem 1.2rem; color: var(--blue-700); margin-top: .3rem; }
+  .plh-note :global(svg) { flex: none; }
+  .plh-note p { color: var(--ink); font-size: 1.1rem; line-height: 1.55; margin: 0; }
+
+  .plh-known { background: var(--blue-50); border-radius: var(--radius-lg); padding: 1.2rem 1.4rem; }
+  .plh-known-h { font-family: var(--font-display); font-weight: 850; color: var(--navy); font-size: 1.2rem; margin: 0 0 .6rem; }
+  .plh-known ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .6rem; }
+  .plh-known li { display: flex; gap: .6rem; align-items: flex-start; font-size: 1.06rem; line-height: 1.5; color: var(--ink); }
+  .plh-known li :global(svg) { color: var(--blue-700); flex: none; margin-top: .15rem; }
+
+  .plh-v-band { background: var(--navy); }
+  .plh-v-band .plh-wrap { padding-block: .4rem; }
+  .plh-b { display: grid; gap: .9rem; max-width: 900px; }
+  .plh-v-band .plh-k { color: var(--blue); }
+  .plh-v-band .plh-h { color: #fff; }
+  .plh-v-band .plh-lead { color: #e8f3fb; font-size: 1.14rem; line-height: 1.6; margin: 0; max-width: 62ch; }
+  .plh-v-band .plh-deck { color: var(--blue); }
+  .plh-v-band :global(.plh-crumbs a), .plh-v-band :global(.plh-crumbs) { color: #cfe4f3; }
+  :global(.plh-v-band .plh-lead a) { color: #fff !important; text-decoration: underline; }
+
+  .plh-p { display: grid; gap: 1.2rem; align-items: center; }
+  .plh-fig { margin: 0; overflow: hidden; border-radius: var(--radius-lg); aspect-ratio: 2 / 1; }
+  .plh-fig :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @media (min-width: 900px) { .plh-p { grid-template-columns: .85fr 1.15fr; gap: 3rem; } .plh-fig { aspect-ratio: 4 / 5; max-height: 520px; } }
+  @media (max-width: 899px) { .plh-fig { margin-inline: calc(-1 * var(--gutter)); border-radius: 0; } }
+</style>

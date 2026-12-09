@@ -9,7 +9,8 @@ let head = text ?? '', rest = '';
 if (clamp && text) {
   const parts = text.split(/(?<=[.!?])\s+(?=[A-Z“"(])/);
   head = parts.shift() ?? '';
-  while (parts.length && head.length + parts[0].length < clampAt * 0.8) head = `${head} ${parts.shift()}`;
+  /* A one-word opener ("Yes.") never stands alone: it takes the next sentence with it. */
+  while (parts.length && (head.length < 40 || head.length + parts[0].length < clampAt * 0.8)) head = `${head} ${parts.shift()}`;
   rest = parts.join(' ');
 }
 const byLine = clamp && (!rest || head.length > clampAt * 1.15);

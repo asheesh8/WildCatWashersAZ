@@ -20,14 +20,14 @@ const after = at >= 0 ? title.slice(at + place.length).trim() : '';
 const shots = photos.filter(hasImg).slice(0, 3);
 /* Photos from one job share a caption; only the first says it. */
 const said = new Set<string>();
-const cap = (k: string) => { const c = captionFor(k); if (!c || said.has(c)) return undefined; said.add(c); return c; };
+const cap = (k: string) => { const c = captionFor(k, (Astro.locals as any).town); if (!c || said.has(c)) return undefined; said.add(c); return c; };
 const r = (k: string) => Math.min(1.5, Math.max(0.72, ratioOf(k)));
 ---
 <section class="hplace">
   <div class="wrap hp-top">
     <Breadcrumbs items={crumbs} />
     <h1 class="hp-h1">
-      {at >= 0 ? (<><span class="hp-pre">{before}</span> <span class="hp-name">{place}</span>{after && <span class="hp-pre"> {after}</span>}</>) : <span class="hp-name is-full">{title}</span>}
+      {at >= 0 ? (<><span class="hp-pre">{before}</span> <span class="hp-name">{place}</span>{after && <span class="hp-pre">{/^[,:;.!?]/.test(after) ? '' : ' '}{after}</span>}</>) : <span class="hp-name is-full">{title}</span>}
     </h1>
     <p class="hp-proof"><span class="stars" aria-hidden="true">★★★★★</span> {proof.reviews} five-star reviews</p>
   </div>

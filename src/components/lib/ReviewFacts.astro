@@ -1,0 +1,40 @@
+---
+/**
+ * Review evidence as numbers: how many reviews come from this place, plus the company-wide record.
+ * Falls back to company-wide numbers only (never invents a local count) when the place has none.
+ * variant: inline (one sentence with stars) · tiles (number tiles) · badge (compact pill for heroes and asides)
+ */
+import LxSection from './LxSection.astro';
+import { reviews as all } from '@/data/reviews';
+import { proof } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell { area?: string; details?: string[]; place?: string; variant?: 'inline' | 'tiles' | 'badge' }
+const { area, details, place, variant = 'inline', ...shell } = Astro.props;
+const local = all.filter((r) => (area && r.area === area) || (details && details.includes(r.detail))).length;
+const where = place ?? area;
+const tiles = [
+  ...(local >= 3 && where ? [{ v: String(local), l: `published reviews from ${where}` }] : []),
+  { v: proof.reviews, l: 'five-star reviews across every platform' },
+  { v: '5.0', l: proof.recordClaim.toLowerCase().replace(/^not/, 'Not') },
+];
+---
+{variant === 'badge' ? (
+  <p class="rf-badge"><span class="stars" aria-hidden="true">★★★★★</span><span>{local >= 3 && where ? `${local} reviews from ${where}` : `${proof.reviews} five-star reviews`}</span></p>
+) : (
+  <LxSection {...shell}>
+    {variant === 'inline' ? (
+      <p class="rf-line"><span class="stars" aria-hidden="true">★★★★★</span> {local >= 3 && where ? <><strong>{local} published reviews</strong> come from {where} customers, out of </> : ''}<strong>{proof.reviews} five-star reviews</strong> across every platform. {proof.recordClaim}.</p>
+    ) : (
+      <ul class="rf-tiles" role="list">{tiles.map((t) => <li><span class="rf-v">{t.v}</span><span class="rf-l">{t.l}</span></li>)}</ul>
+    )}
+  </LxSection>
+)}
+<style>
+  .rf-line { font-size: var(--step-0); line-height: 1.6; color: var(--ink-2); max-width: 70ch; }
+  .rf-line strong { color: var(--navy); }
+  .rf-tiles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
+  .rf-tiles li { display: grid; gap: .3rem; padding: 1.2rem 1.3rem; border-radius: var(--radius); background: #fff; border: 1px solid var(--line); }
+  .rf-v { font-family: var(--font-display); font-weight: 850; font-size: var(--step-3); color: var(--navy); line-height: 1; }
+  .rf-l { font-size: 1.05rem; color: var(--ink-2); }
+  .rf-badge { display: inline-flex; align-items: center; gap: .6rem; background: #fff; border: 1px solid var(--blue-200); border-radius: var(--radius-pill); padding: .45rem 1rem; font-weight: 750; color: var(--navy); font-size: 1.02rem; box-shadow: var(--shadow-xs); }
+</style>

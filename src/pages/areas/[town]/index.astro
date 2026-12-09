@@ -1,10 +1,18 @@
 ---
 import Base from '@/layouts/Base.astro';
 import HeroPlace from '@/components/r/HeroPlace.astro';
+import Hero from '@/components/f/Hero.astro';
+import ServiceMix from '@/components/lib/ServiceMix.astro';
+import PlaceIndex from '@/components/lib/PlaceIndex.astro';
+import NearbyPlaces from '@/components/lib/NearbyPlaces.astro';
+import { formatFor } from '@/lib/format';
 import WhoComes from '@/components/r/WhoComes.astro';
+import SeeAlsoLine from '@/components/lib/SeeAlsoLine.astro';
 import RuledList from '@/components/r/RuledList.astro';
 import ZigZag from '@/components/r/ZigZag.astro';
 import Filmstrip from '@/components/r/Filmstrip.astro';
+import ReviewDigest from '@/components/lib/ReviewDigest.astro';
+import PlaceDigest from '@/components/lib/PlaceDigest.astro';
 import Directory from '@/components/r/Directory.astro';
 import PullQuote from '@/components/r/PullQuote.astro';
 import { vary, say } from '@/lib/vary';
@@ -96,6 +104,15 @@ const diyGuides = [
   { href: '/guides/should-i-hose-off-my-windows/', q: 'Should I rinse my windows with a hose?' },
 ];
 const diyItems = [...diyGuides, ...askedElsewhere.filter((f) => !diyGuides.some((g) => g.href === f.href))];
+/* Format (src/lib/format.ts): this town's own hero, section looks and running order. */
+const fmt = formatFor(url, 'town');
+const f = fmt.picks;
+const heroVoice = f.hero === 'voice' && featured;
+const alsoHoa = vary(url, 3, 'alsohoa');
+/* Sonoita came out with Catalina's run of sections, so its middle runs the other way. */
+const middle = t.slug === 'sonoita' ? f.order.split('-').reverse() : f.order.split('-');
+const early = f.proof === 'early';
+const aTown = `${/^[AEIOU]/.test(t.name) ? 'An' : 'A'} ${t.name} customer`;
 const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} neighbors say`, `Reviews from ${t.name}`, `${t.name} customers, in their words`]) : say(url, 'rev-h', ['What customers across the metro say', 'Reviews from around Tucson', 'What Tucson-area customers say']);
 ---
 <Base
@@ -105,40 +122,51 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} neighbors say`, 
   schema={[{ '@type': 'WebPage', name: title, about: place, url: `https://wildcatwashers.com${url}` }, ...(faqs.length ? [faqSchema(faqs)] : [])]}
   ctaArea={t.slug}
   ctaPlace={t.slug === 'vail-az' ? t.name : t.name.replace(/ AZ$/, '')}
+  format={fmt.id}
 >
-  <HeroPlace title={title} place={t.name} lede={keepPhone(d?.answer ?? t.intro)} crumbs={crumbs} photos={strip} ctaHref={`/quote/?area=${t.slug}`} />
-  <TrustRow />
+  {f.hero === 'place'
+    ? <HeroPlace title={title} place={t.name} lede={keepPhone(d?.answer ?? t.intro)} crumbs={crumbs} photos={strip} ctaHref={`/quote/?area=${t.slug}`} />
+    : <Hero look={f.hero} title={title} lede={keepPhone(d?.answer ?? t.intro)} crumbs={crumbs} photos={strip} ctaHref={`/quote/?area=${t.slug}`} review={featured} flip={vary(url, 2, 'hero') === 1} track="town-hero" size="xl" />}
+  <TrustRow tone={f.trust} />
 
-  {d?.sections && <DepthSections sections={d.sections} variant="prose" heading={d.heading ?? `${t.name}, up close`} intro={d.answer ? t.intro : undefined} mfold />}
+  {d?.sections && <DepthSections sections={d.sections} look={f.depth} heading={d.heading ?? `${t.name}, up close`} intro={d.answer ? t.intro : undefined} mfold />}
 
-  {!workFirst && <RuledList title={`What ${t.name} does to your glass`} items={t.conditions} mfold id="conditions" />}
+  {middle.map((k) => k === 'cond' ? (
+    <RuledList title={`What ${t.name} does to your glass`} items={t.conditions} mfold id="conditions" look={f.cond} />
+  ) : k === 'svc' ? (
+    <>
+      <ZigZag title={`What we do most in ${t.name}`} rows={rows} startRight={vary(url, 2, 'zz') === 1} look={f.svc} />
+      <section class="section-tight also-sec">
+        <div class="wrap">
+          <p class="also">We also do <a href="/services/screen-repair/">screen repair</a>, <a href="/services/solar-panel-pigeon-proofing/">solar panel pigeon proofing</a>, <a href="/services/pressure-washing/patios-pool-decks/">patio and pool deck washing</a> and every other service in {t.name}.{kids.length > 0 && (alsoHoa === 0 ? <> We take on <a href="/who-we-help/hoas-communities/">HOA and community work</a> in {t.name} too.</> : alsoHoa === 1 ? <> {t.name} <a href="/who-we-help/hoas-communities/">HOAs and communities</a> can book us as well.</> : <> On an HOA board in {t.name}? <a href="/who-we-help/hoas-communities/">We work with HOAs and communities</a>.</>)} <a href="/services/">See all services</a>.</p>
+        </div>
+      </section>
+      <ServiceMix area={t.reviewArea} place={t.name} variant={f.mix} tone={f.mix === 'bars' ? 'white' : 'sky'} width={f.mix === 'bars' ? 'narrow' : 'wide'} />
+    </>
+  ) : (
+    vary(url, 2, 'wholine') === 1 ? <SeeAlsoLine topics={['crew', 'pricing', 'pay', 'guarantee']} variant={(['line', 'chips', 'rule'] as const)[vary(url, 3, 'seealso')]} tone="mist" /> :
+    <WhoComes url={url} area={t.reviewArea} avoid={[...set.local, ...set.more].map((r) => r.n)} tone="mist" avoidPhotos={[...strip, ...rows.map((r) => r.photo), ...film.slice(0, 6)].filter(Boolean) as string[]} />
+  ))}
 
-  <ZigZag title={`What we do most in ${t.name}`} rows={rows} startRight={vary(url, 2, 'zz') === 1} />
-  <section class="section-tight also-sec">
-    <div class="wrap">
-      <p class="also">We also do <a href="/services/screen-repair/">screen repair</a>, <a href="/services/solar-panel-pigeon-proofing/">solar panel pigeon proofing</a>, <a href="/services/pressure-washing/patios-pool-decks/">patio and pool deck washing</a> and every other service in {t.name}.{kids.length > 0 && <> We also work with <a href="/who-we-help/hoas-communities/">HOAs and communities</a>.</>} <a href="/services/">See all services</a>.</p>
-    </div>
-  </section>
-
-  {workFirst && <RuledList title={`What ${t.name} does to your glass`} items={t.conditions} mfold id="conditions" />}
-
-  <WhoComes url={url} area={t.reviewArea} avoid={[...set.local, ...set.more].map((r) => r.n)} tone="mist" />
-
-  {reviewsFirst && featured && <PullQuote review={featured} heading={`${/^[AEIOU]/.test(t.name) ? "An" : "A"} ${t.name} customer`} />}
-  {reviewsFirst && <ReviewSetBlock set={restSet} title={revTitle} />}
+  {early && featured && !heroVoice && <PullQuote review={featured} heading={aTown} look={f.pq} />}
+  {early && <ReviewSetBlock set={restSet} title={revTitle} look={f.rev} />}
 
   <Filmstrip keys={film} title={film.slice(0, 4).every((k) => photoTown[k] === t.slug) ? say(url, 'film-h', [`Recent work in ${t.name}`, `From our ${t.name} jobs`]) : film.slice(0, 4).some((k) => photoTown[k] === t.slug) ? `Recent jobs in ${t.name} and nearby` : say(url, 'film-h', ['Recent jobs across the Tucson area', 'Recent work around Tucson', 'A few of our recent jobs'])} max={4} />
 
   {(kids.length > 0 || secs.length > 0) && (
-    <Directory title={`Where we work in ${t.name}`} links={kids.map((c) => ({ name: c.name, href: communityHref(c) }))} named={secs} id="where" />
+    f.where === 'directory'
+      ? <Directory title={`Where we work in ${t.name}`} links={kids.map((c) => ({ name: c.name, href: communityHref(c) }))} named={secs} id="where" />
+      : <div data-mfold={whereTotal > 5 ? '' : undefined} class="mf-wrap"><PlaceIndex title={`Where we work in ${t.name}`} items={[...kids.map((c) => ({ name: c.name, href: communityHref(c) })), ...secs]} variant={f.where} id="where" tone={f.where === 'cards' ? 'mist' : 'white'} /></div>
   )}
 
-  {!reviewsFirst && featured && <PullQuote review={featured} heading={`${/^[AEIOU]/.test(t.name) ? "An" : "A"} ${t.name} customer`} tone="mist" />}
-  {!reviewsFirst && <ReviewSetBlock set={restSet} title={revTitle} />}
+  {!early && featured && !heroVoice && <PullQuote review={featured} heading={aTown} tone="mist" look={f.pq} />}
+  {!early && <ReviewSetBlock set={restSet} title={revTitle} look={f.rev} />}
+  <PlaceDigest town={t.slug} title={`${t.name}, by our own numbers`} variant={({ bars: 'facts', quotes: 'split', prose: 'prose' } as const)[f.digest as 'bars']} />
+  {t.reviewArea && <ReviewDigest area={t.reviewArea} place={t.name} title={`What ${t.name} customers bring up`} variant={f.digest} seed={hashSeed(url)} exclude={[...set.local, ...set.more].map((r) => r.n)} tone="mist" />}
 
   {/* One questions block: the town's own answers, then the guides, as links. Short FAQs no longer stand alone as a big section. */}
   {faqs.length > 0 ? (
-    <FaqList items={faqs} links={faqLinks} title={`${t.name} questions`} phoneClosed mfold>
+    <FaqList items={faqs} links={faqLinks} title={`${t.name} questions`} phoneClosed mfold look={f.faq}>
       <div class="diy diy-in">
         <h3 class="h3">{say(url, 'diy-h', [`More answers for ${t.name} homeowners`, 'Doing it yourself?', 'Before you grab a squeegee'])}</h3>
         <ul class="diy-list" role="list">{diyItems.map((f) => <li><a href={f.href}>{f.q}<Icon name="arrow" size={20} /></a></li>)}</ul>
@@ -153,6 +181,7 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} neighbors say`, 
     </section>
   )}
 
+  {f.near === 'chips' ? (
   <section class="section-tight" data-mfold>
     <div class="wrap">
       <h2 class="h3" style="margin-bottom:1rem">{say(url, 'near-h', ['Nearby areas we serve', `Close to ${t.name}`, 'We also work next door'])}</h2>
@@ -162,6 +191,9 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} neighbors say`, 
       </ul>
     </div>
   </section>
+  ) : (
+    <NearbyPlaces slugs={t.nearby} variant={f.near} title={say(url, 'near-h', ['Nearby areas we serve', `Close to ${t.name}`, 'We also work next door'])} level={3} />
+  )}
 </Base>
 
 <style>

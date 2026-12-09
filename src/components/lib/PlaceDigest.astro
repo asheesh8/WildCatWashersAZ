@@ -1,0 +1,153 @@
+---
+/**
+ * "This place by the numbers", written out in sentences that are computed from the site's own data:
+ * review counts and rank, the services those reviews name, the crew they name, review platforms,
+ * the neighborhoods with their own pages, service-in-town pages and nearby towns. For a service hub,
+ * pass `service` instead (pass both `town` and `service` on a service-in-town page for one combined digest); for a neighborhood page (thin pending HOAs too), pass `community`:
+ * its town's reviews and services, its sibling pages, and service-in-town pages. For a service hub, `service`: reviews naming it, the towns they come from, what else those customers booked.
+ * Every sentence carries this page's own names and numbers, so the text is unique to the page.
+ * variant: prose (short paragraphs) · facts (term/answer list) · split (sentence left, number right)
+ */
+import LxSection from './LxSection.astro';
+import { towns, townBySlug, childrenOf, communityHref, communityBySlug } from '@/data/areas';
+import { localServices } from '@/data/localServices';
+import { reviews } from '@/data/reviews';
+import { company, serviceBySlug } from '@/data/business';
+import { mixOf, serviceGroups, reviewsFor, SHOW_MIN, type Shell } from './shell';
+export interface Props extends Shell { town?: string; service?: string; community?: string; variant?: 'prose' | 'facts' | 'split' }
+const { town: townSlug, service, community: commSlug, variant = 'prose', mfold = true, ...shell } = Astro.props;
+
+type Line = { k: string; text: string; n?: string; links?: { label: string; href: string }[] };
+const lines: Line[] = [];
+const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const ord = ['', 'second', 'third', 'fourth', 'fifth', 'sixth'];
+/* Counts under SHOW_MIN are never printed (they read like a database dump); the names still are. */
+const big = (c: number) => c >= SHOW_MIN;
+const withN = (label: string, c: number) => (big(c) ? `${label} (${c})` : label);
+const crewIn = (pool: { text: string }[]) => [...company.founders, ...company.crewLeaders]
+  .map((n) => ({ n: n.split(' ')[0], c: pool.filter((r) => new RegExp(`\\b${n.split(' ')[0]}\\b`).test(r.text)).length }))
+  .filter((x) => x.c > 0).sort((a, b) => b.c - a.c);
+const crewLine = (crew: { n: string; c: number }[], where: string): Line | undefined => {
+  if (!crew.length) return undefined;
+  const shown = crew.filter((c) => big(c.c));
+  return shown.length
+    ? { k: 'Crew they name', n: String(shown[0].c), text: `${shown[0].n} is named in ${shown[0].c} ${where}${shown.length > 1 ? `, ${list(shown.slice(1).map((c) => `${c.n} in ${c.c}`))}` : ''}.` }
+    : { k: 'Crew they name', text: `Customers here mention ${list(crew.slice(0, 3).map((c) => c.n))} from our crew by name.` };
+};
+const platformsIn = (pool: { platform: string }[]) => Object.entries(pool.reduce<Record<string, number>>((m, r) => ((m[r.platform] = (m[r.platform] ?? 0) + 1), m), {}))
+  .filter(([p]) => p && !/online review|,/i.test(p)).sort((a, b) => b[1] - a[1]);
+
+/* town + service together = a service-in-town page: one combined digest instead of two. */
+const combo = !!(townSlug && service);
+const t = townSlug && !combo ? townBySlug[townSlug] : undefined;
+if (combo) {
+  const tw = townBySlug[townSlug!];
+  const gg = serviceGroups.find((x) => x.slug === service);
+  if (tw && gg) {
+    const nm = gg.name.toLowerCase();
+    const all = reviewsFor(gg.slug);
+    const here = tw.reviewArea ? all.filter((r) => r.area === tw.reviewArea) : [];
+    if (big(here.length)) lines.push({ k: 'Reviews', n: String(here.length), text: `${here.length} ${tw.name} reviews name ${nm}.` });
+    else if (here.length) lines.push({ k: 'Reviews', text: `${tw.name} customers have reviewed us by name for ${nm}.` });
+    const also = mixOf(here).filter((m) => m.slug !== service);
+    if (also.length) lines.push({ k: 'Booked with it', text: `${tw.name} customers who book ${nm} also ask us for ${list(also.slice(0, 2).map((m) => m.name.toLowerCase()))}.` });
+    const cl = crewIn(here).slice(0, 3);
+    if (cl.length) lines.push({ k: 'Crew they name', text: `On ${nm} jobs in ${tw.name}, customers name ${list(cl.map((c) => c.n))} from our crew.` });
+    const kids = childrenOf(tw.slug);
+    if (kids.length) lines.push({ k: 'Neighborhoods', text: `${tw.name} neighborhoods with their own page:`, links: kids.slice(0, 6).map((c) => ({ label: c.name, href: communityHref(c) })) });
+    const other = localServices.filter((l) => l.service === service && l.town !== tw.slug);
+    if (other.length) lines.push({ k: `${gg.name} elsewhere`, text: `We also have ${nm} pages for`, links: other.slice(0, 6).map((l) => ({ label: townBySlug[l.town]?.name ?? l.town, href: `/services/${service}/${l.town}/` })) });
+    const sib = localServices.filter((l) => l.town === tw.slug && l.service !== service);
+    if (sib.length) lines.push({ k: `More in ${tw.name}`, text: `In ${tw.name} we also have pages for`, links: sib.map((l) => ({ label: (serviceBySlug[l.service]?.name ?? l.service).toLowerCase(), href: `/services/${l.service}/${tw.slug}/` })) });
+  }
+}
+if (t) {
+  const pool = t.reviewArea ? reviews.filter((r) => r.area === t.reviewArea) : [];
+  const ranked = towns.filter((x) => x.reviewArea).map((x) => ({ s: x.slug, c: reviews.filter((r) => r.area === x.reviewArea).length })).sort((a, b) => b.c - a.c);
+  const rank = ranked.findIndex((x) => x.s === t.slug);
+  const mix = mixOf(pool).slice(0, 3);
+  if (big(pool.length)) {
+    lines.push({ k: 'Reviews', n: String(pool.length), text: `${pool.length} reviews come from ${t.name}${rank === 0 ? ', more than from any other town we work in' : rank > 0 && rank < 4 ? `, the ${ord[rank]} most of any town we work in` : ''}.` });
+    if (mix.length) lines.push({ k: 'What they booked', n: big(mix[0].count) ? String(mix[0].count) : undefined, text: `${big(mix[0].count) ? `${mix[0].name} comes up in ${mix[0].count} of those reviews` : `${mix[0].name} comes up most`}${mix.length > 1 ? `, then ${list(mix.slice(1).map((m) => withN(m.name.toLowerCase(), m.count)))}` : ''}.` });
+    const cl = crewLine(crewIn(pool).slice(0, 3), `${t.name} reviews`); if (cl) lines.push(cl);
+    const plats = platformsIn(pool).filter(([, c]) => big(c)).slice(0, 3);
+    if (plats.length > 1) lines.push({ k: 'Where they wrote', text: `${plats[0][0]} holds the most ${t.name} reviews (${plats[0][1]}), then ${list(plats.slice(1).map(([p, c]) => `${p} (${c})`))}.` });
+  } else if (mix.length) {
+    lines.push({ k: 'Reviews', text: `${t.name} customers have reviewed us for ${list(mix.map((m) => m.name.toLowerCase()))}.` });
+  }
+  const kids = childrenOf(t.slug);
+  if (kids.length) lines.push({ k: 'Neighborhood pages', n: String(kids.length), text: `${kids.length === 1 ? 'One' : kids.length} ${t.name} ${kids.length === 1 ? 'neighborhood has its' : 'neighborhoods have their'} own page here:`, links: kids.map((c) => ({ label: c.name, href: communityHref(c) })) });
+  const ls = localServices.filter((l) => l.town === t.slug);
+  if (ls.length) lines.push({ k: 'Service pages for this town', text: `${t.name} also has its own page for`, links: ls.map((l) => ({ label: (serviceBySlug[l.service]?.name ?? l.service).toLowerCase(), href: `/services/${l.service}/${t.slug}/` })) });
+  const near = t.nearby.map((s) => townBySlug[s]).filter(Boolean);
+  if (near.length) lines.push({ k: 'Nearby', text: `The nearest towns we also cover from ${t.name} are`, links: near.map((x) => ({ label: x.name, href: `/areas/${x.slug}/` })) });
+}
+
+const cm = commSlug ? communityBySlug[commSlug] : undefined;
+if (cm) {
+  const tw = townBySlug[cm.parent];
+  const own = reviews.filter((r) => (cm.reviewDetails ?? []).includes(r.detail));
+  if (own.length) lines.push({ k: 'Reviews', n: big(own.length) ? String(own.length) : undefined, text: big(own.length) ? `${own.length} reviews name ${cm.name} itself.` : `${cm.name} customers have reviewed us by name.` });
+  if (tw?.reviewArea) {
+    const pool = reviews.filter((r) => r.area === tw.reviewArea);
+    const mix = mixOf(pool).slice(0, 2);
+    if (big(pool.length)) lines.push({ k: `${tw.name} reviews`, n: String(pool.length), text: `${pool.length} reviews come from ${tw.name} as a whole${mix.length ? `, and ${mix[0].name.toLowerCase()} is the service they name most${mix[1] ? `, then ${mix[1].name.toLowerCase()}` : ''}` : ''}.` });
+    else if (mix.length) lines.push({ k: `${tw.name} reviews`, text: `${tw.name} customers have reviewed us for ${list(mix.map((m) => m.name.toLowerCase()))}.` });
+    const crew = crewIn(pool).slice(0, 2);
+    if (crew.length) lines.push({ k: 'Crew', text: `Around ${tw.name}, customers most often name ${list(crew.map((c) => c.n))} from our crew.` });
+  }
+  const sibs = tw ? childrenOf(tw.slug).filter((c) => c.slug !== cm.slug) : [];
+  if (sibs.length) lines.push({ k: 'Neighbors with pages', text: `Other ${tw!.name} neighborhoods with their own page:`, links: sibs.slice(0, 6).map((c) => ({ label: c.name, href: communityHref(c) })) });
+  const ls = tw ? localServices.filter((l) => l.town === tw.slug) : [];
+  if (ls.length) lines.push({ k: `${tw!.name} service pages`, text: `For ${cm.name} homes, the ${tw!.name} pages for`, links: ls.map((l) => ({ label: (serviceBySlug[l.service]?.name ?? l.service).toLowerCase(), href: `/services/${l.service}/${tw!.slug}/` })) });
+}
+
+const g = service && !combo ? serviceGroups.find((x) => x.slug === service) : undefined;
+if (g) {
+  /* Same pool as the page's own reviewsForService(s.reviewTags), so the count matches the page. No site total: it would sit next to "400+". */
+  const pool = reviewsFor(g.slug);
+  const nm = g.name.toLowerCase();
+  if (big(pool.length)) lines.push({ k: 'Reviews', n: String(pool.length), text: `${pool.length} reviews name ${nm} in the customer’s own words.` });
+  const areas = Object.entries(pool.reduce<Record<string, number>>((m, r) => (towns.some((x) => x.reviewArea === r.area) ? ((m[r.area] = (m[r.area] ?? 0) + 1), m) : m), {})).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (areas.length) lines.push({ k: 'Where they live', n: big(areas[0][1]) ? String(areas[0][1]) : undefined, text: `Of those that name a town, most come from ${list(areas.map(([a, c]) => withN(a, c)))}.` });
+  const other = mixOf(pool).filter((m) => m.slug !== service && big(m.count)).slice(0, 2);
+  if (other.length) lines.push({ k: 'Booked with it', n: String(other[0].count), text: `${other.map((m, i) => `${m.count} ${i === 0 ? 'of those reviews ' : ''}also name ${m.name.toLowerCase()}`).join(', and ')}.` });
+  const cl = crewLine(crewIn(pool).slice(0, 3), 'of those reviews'); if (cl) lines.push(cl);
+  const ls = localServices.filter((l) => l.service === service);
+  if (ls.length) lines.push({ k: 'Town pages', n: String(ls.length), text: `${g.name} has its own page for`, links: ls.map((l) => ({ label: townBySlug[l.town]?.name ?? l.town, href: `/services/${service}/${l.town}/` })) });
+}
+---
+{lines.length > 1 && (
+  <LxSection {...shell} mfold={mfold && !!shell.title}>
+    {variant === 'prose' && (
+      <div class="pd-prose">{lines.map((l) => <p>{l.text}{l.links && <> {l.links.map((x, i) => <>{i > 0 && (i === l.links!.length - 1 ? ' and ' : ', ')}<a href={x.href}>{x.label}</a></>)}.</>}</p>)}</div>
+    )}
+    {variant === 'facts' && (
+      <dl class="pd-facts">{lines.map((l) => <div><dt>{l.k}</dt><dd>{l.text}{l.links && <> {l.links.map((x, i) => <>{i > 0 && ', '}<a href={x.href}>{x.label}</a></>)}.</>}</dd></div>)}</dl>
+    )}
+    {variant === 'split' && (
+      <ul class="pd-split" role="list">{lines.map((l) => {
+        /* A line that opens with its number shows the number big and the rest as its caption; others show their label, so no number prints twice. */
+        const lead = l.n && l.text.startsWith(`${l.n} `);
+        return <li><span class:list={['pd-n', !lead && 'is-k']}>{lead ? l.n : l.k}</span><p>{lead ? l.text.slice(l.n!.length + 1) : l.text}{l.links && <> {l.links.map((x, i) => <>{i > 0 && ', '}<a href={x.href}>{x.label}</a></>)}.</>}</p></li>;
+      })}</ul>
+    )}
+  </LxSection>
+)}
+<style>
+  .pd-prose { max-width: 760px; display: grid; gap: .8rem; }
+  .pd-prose p { font-size: 1.14rem; line-height: 1.65; color: var(--ink); margin: 0; }
+  .pd-prose p:first-child { font-size: var(--step-1); line-height: 1.45; color: var(--navy); font-weight: 600; }
+  :global(.pd-prose a), :global(.pd-facts a), :global(.pd-split a) { color: var(--blue-700); font-weight: 700; }
+  .pd-facts { margin: 0; display: grid; border-top: 3px solid var(--navy); }
+  .pd-facts div { display: grid; gap: .25rem 2rem; padding: .9rem 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 760px) { .pd-facts div { grid-template-columns: 14rem 1fr; } }
+  .pd-facts dt { font-weight: 800; color: var(--navy); }
+  .pd-facts dd { margin: 0; font-size: 1.06rem; line-height: 1.55; color: var(--ink); }
+  .pd-split { margin: 0; padding: 0; list-style: none; display: grid; gap: .9rem; }
+  @media (min-width: 900px) { .pd-split { grid-template-columns: 1fr 1fr; gap: 1rem 2.4rem; } }
+  .pd-split li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; align-items: start; }
+  .pd-n.is-k { font-family: var(--font-body); font-size: .98rem; font-weight: 800; color: var(--navy); line-height: 1.4; text-align: left; padding-top: .1rem; }
+  .pd-n { font-family: var(--font-display); font-weight: 900; font-size: 2rem; line-height: 1; color: var(--blue-700); text-align: left; }
+  .pd-split p { margin: 0; font-size: 1.06rem; line-height: 1.55; color: var(--ink); }
+</style>

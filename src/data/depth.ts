@@ -1083,7 +1083,7 @@ export const depth: Record<string, Depth> = {
     answer:
       'Yes, Wildcat Washers works with real estate agents, mostly on listing prep and pre-sale cleaning. Clean windows make a home look well kept, in person and in listing photos. And every real estate agent who’s hired us once has kept using us. We won’t claim a number for how much faster a home sells.',
     sections: [
-      { h: 'Before the photographer', p: 'Glass, frames, sills, tracks and screens all show in listing photos and at showings, so every window gets the full [5-in-1 Deep Clean](/services/window-cleaning/): cleaned by hand, tracks vacuumed out, screens reconditioned, and every pane double checked before we walk the job. [Getting your home ready to sell](/guides/getting-your-home-ready-to-sell/) covers the rest.' },
+      { h: 'Before the photographer', p: 'Glass, frames, sills, tracks and screens all show in listing photos and at showings, so every window gets the full [5-in-1 Deep Clean](/services/window-cleaning/). That means glass cleaned by hand, tracks vacuumed out, screens reconditioned, and every pane double checked before we walk the job. [Getting your home ready to sell](/guides/getting-your-home-ready-to-sell/) covers the rest.' },
       { h: 'Vacant listings', p: 'You don’t need to be there, and neither do your sellers. Plenty of our customers aren’t home, especially for exterior work. We keep payment on file and charge after the job.' },
       { h: 'Solar panels, driveways and screens too', p: 'If the listing needs more than glass, book it in the same visit. Several services at once saves us time and routing, and we pass that back: one visit costs less than several. That includes [driveways and garage floors](/services/pressure-washing/driveways-garage-floors/), [solar panel cleaning](/services/solar-panel-cleaning/) and [screen repair](/services/screen-repair/).' },
     ],
@@ -1216,11 +1216,11 @@ export const depth: Record<string, Depth> = {
     title: 'Medical and Dental Office Window Cleaning in Tucson',
     meta: 'Quiet, uniformed crews for medical and dental offices, clinics and veterinary hospitals. Scheduled around patients. (520) 525-0084.',
     answer:
-      'Wildcat Washers cleans windows for medical and professional offices with quiet, uniformed crews who understand a waiting room isn’t a worksite. We schedule before open, after close or on weekends, and provide certificates of insurance. Clinics, dental offices, imaging centers and veterinary hospitals are all in scope.',
+      'Wildcat Washers cleans windows for medical and dental offices. Our crews are quiet and in uniform, and they know a waiting room isn’t a worksite. We come before you open, after you close or on weekends. We can send a certificate of insurance first. We work for clinics, dental offices, imaging centers and veterinary hospitals.',
     sections: [
-      { h: 'Around patients', p: 'We work before open, after close or on weekends, seven days a week, and schedule around your appointments.' },
-      { h: 'Background-checked technicians', p: 'Every hire is background checked and trained before they ever work on a customer’s property. Licensed and fully insured, with certificates of insurance and standard compliance paperwork available.' },
-      { h: 'Every kind of practice', p: 'Medical plazas, multi-provider dental offices, urgent care, physical therapy, dialysis centers, labs and veterinary hospitals, plus [office buildings](/commercial/office-buildings/) and [senior living communities](/who-we-help/senior-living/).' },
+      { h: 'Around patients', p: 'We work seven days a week. Pick a time before you open, after you close or on a weekend, and we plan around your appointments.' },
+      { h: 'Background-checked technicians', p: 'Every hire is background checked and trained before working on a customer’s property. We are licensed and fully insured. Ask and we’ll send a certificate of insurance and the standard compliance paperwork.' },
+      { h: 'Every kind of practice', p: 'We clean medical plazas, dental offices, urgent care and physical therapy clinics. We also clean dialysis centers, labs and veterinary hospitals. [Office buildings](/commercial/office-buildings/) and [senior living communities](/who-we-help/senior-living/) have their own pages.' },
     ],
     faq: [196],
     related: ['/commercial/', '/commercial/office-buildings/', '/who-we-help/senior-living/'],
@@ -1835,7 +1835,7 @@ const round10Add: Record<string, { sections: DepthSection[]; quoted?: number[] }
   },
   '/areas/vail-az/': {
     sections: [
-      { h: 'Rincon Valley, all of it', p: 'Rincon Valley is the local name for Vail and the area east of Houghton at the foot of the Rincons, and we cover all of it: [Del Webb at Rocking K](/areas/vail-az/del-webb-at-rocking-k/), [Del Webb at Rancho del Lago](/areas/vail-az/del-webb-at-rancho-del-lago/), [Academy Village](/areas/vail-az/academy-village/), Rancho del Lago and the newer family subdivisions.' },
+      { h: 'Rincon Valley, all of it', p: 'Rincon Valley is the local name for Vail and the area east of Houghton at the foot of the Rincons. We cover all of it: [Del Webb at Rocking K](/areas/vail-az/del-webb-at-rocking-k/), [Del Webb at Rancho del Lago](/areas/vail-az/del-webb-at-rancho-del-lago/), [Academy Village](/areas/vail-az/academy-village/), Rancho del Lago and the newer family subdivisions.' },
       { h: 'Pets and a busy house', p: 'Our crews love animals and are careful and kind with them on every job. There’s nothing to prepare before we arrive, and anything we move goes back where it was.' },
     ],
   },

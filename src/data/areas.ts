@@ -414,6 +414,14 @@ export const towns: Town[] = [
     nearby: ['vail-az', 'tubac'],
   },
 ];
+/* The metro-wide hard water fact (A§4) is said in each town's own words, so town pages don't repeat one sentence. */
+const waterSaid = [
+  (n: string) => `${n}’s water is hard and mineral heavy. Dried on glass it leaves spots, and spots left long enough etch for good.`,
+  (n: string) => `The water in ${n} carries a lot of minerals. When it dries on a window it spots, and old spots etch into the glass permanently.`,
+  (n: string) => `Hard, mineral-heavy water is a fact of life in ${n}. It dries into spotting that turns to permanent etching if it sits.`,
+  (n: string) => `Water in ${n} is hard. Let it dry on glass and it spots; leave the spots and they etch permanently.`,
+];
+towns.forEach((t, i) => { if (t.slug !== 'tucson') t.conditions = t.conditions.map((x) => (x === metroConditions.water ? waterSaid[i % waterSaid.length](t.name) : x)); });
 
 /*
  * Community and HOA pages. Every sentence traces to Doc 3 (character, hierarchy,

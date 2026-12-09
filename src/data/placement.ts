@@ -38,10 +38,12 @@ const wants: Record<string, PhotoKind[]> = {
 /** Heroes are working or finished-glass shots (and the crew on town pages), never split comparisons. */
 const heroKinds: Record<string, PhotoKind[]> = {
   town: ['window-action', 'window-result', 'team', 'screens'],
-  community: ['window-action', 'window-result'],
+  community: ['window-action', 'window-result', 'team'],
 };
 /* No crop of these keeps a head in frame at hero size (review thread, mobile pass 1). */
 const notHero = (k: string) => weakHero.has(k) || /^before-after|split$/.test(k) || k.startsWith('award-') || k === 'tech-slider-squeegee'
+  /* Photos of one particular job or event (the fire station, the chamber) don't open place pages. */
+  || /fire-station|firefighters|chamber/.test(k)
   /* Only ~570px wide: sharp in gallery tiles, soft as a hero on phones. */
   || k === 'tech-squeegee-reflection-glass' || k === 'tech-squeegee-soapy-window-sky';
 
@@ -59,6 +61,17 @@ function hash(s: string): number {
 type Ask = { id: string; town: string; want: PhotoKind[]; heroWant: PhotoKind[]; size: number; avoid?: string[] };
 /** A photo's page budget across hero and gallery slots (static pages count too). */
 const CAP = 4;
+/** How many pages each photo opens. A photo leads at most LEAD pages while another fitting photo is free. */
+export const leadUses = new Map<string, number>(Object.entries({
+  /* Leads already taken by the hand-built, hub and landing pages (counted from the built site, round 8). */
+  'crew-chamber-of-commerce': 2, 'tech-arched-door-ladder': 2, 'two-techs-tall-glass': 5, 'tech-waterfed-pole-exterior': 1,
+  'tech-waterfed-pole-stucco': 1, 'two-techs-front-window': 2, 'clean-window-sunset-glow': 1, 'two-techs-interior-modern': 1,
+  'hero-crew-trucks-sky': 1, 'clean-patio-sliders': 1, 'clean-french-doors-golf-view': 1, 'clean-covered-patio': 1,
+  'tech-washing-screens': 1, 'tech-scrubbing-solar-flat-roof': 1, 'solar-panels-tile-roof-neighborhood': 1,
+  'solar-screens-front-elevation': 2, 'tech-squeegee-desert-window': 1, 'crew-firefighters-santa-rita': 1, 'team-on-truck-desert': 1,
+  'crew-yard-sign-patio': 1, 'tech-kneeling-window-detail': 1, 'clean-three-windows-reflection': 1, 'tech-cleaning-solar-commercial-roof': 1,
+}));
+const LEAD = 3;
 
 function choose(ask: Ask, slot: 'hero' | 'gallery', onPage: Set<string>): string | undefined {
   const kinds = slot === 'hero' ? ask.heroWant : ask.want;
@@ -68,16 +81,18 @@ function choose(ask: Ask, slot: 'hero' | 'gallery', onPage: Set<string>): string
     const local = photoTown[k] === ask.town ? 12 : 0;
     const fit = rank < 0 ? -100 : 6 - rank;
     const used = sceneUses.get(sceneOf(k)) ?? 0;
-    return local + fit - 7 * used + (hash(ask.id + slot + k) % 1000) / 1000;
+    const led = slot === 'hero' ? leadUses.get(k) ?? 0 : 0;
+    return local + fit - 7 * used - 9 * led + (hash(ask.id + slot + k) % 1000) / 1000;
   };
   const open = usable.filter((k) => !onPage.has(sceneOf(k)) && (slot === 'gallery' || !notHero(k)) && kinds.includes(photoKind[k]));
   const underCap = open.filter((k) => (sceneUses.get(sceneOf(k)) ?? 0) < CAP);
   /* A hero always gets a photo; a gallery would rather be shorter than repeat a photo again. */
   /* A hero never shows a photo tagged to a different town when a local or metro-wide shot fits,
      even if that shot is past its budget. */
+  const fresh = (k: string) => (leadUses.get(k) ?? 0) < LEAD;
   const home = (k: string) => !photoTown[k] || photoTown[k] === ask.town;
   const pool = slot === 'gallery' ? underCap
-    : [underCap.filter(home), open.filter(home), underCap, open].find((l) => l.length) ?? [];
+    : [underCap.filter(home).filter(fresh), open.filter(home).filter(fresh), open.filter(fresh), underCap.filter(home), open.filter(home), underCap, open].find((l) => l.length) ?? [];
   return pool.sort((a, b) => score(b) - score(a) || a.localeCompare(b))[0];
 }
 
@@ -91,6 +106,7 @@ function place(ask: Ask): Placement {
     return k;
   };
   const hero = take(choose(ask, 'hero', onPage))!;
+  leadUses.set(hero, (leadUses.get(hero) ?? 0) + 1);
   const gallery: string[] = [];
   for (let i = 0; i < ask.size; i++) {
     const k = take(choose(ask, 'gallery', onPage));

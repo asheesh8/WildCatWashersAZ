@@ -1,0 +1,38 @@
+---
+/**
+ * Questions and answers. Pass `ns` (Doc 6 FAQ numbers, withheld ones throw) or `items`. No FAQPage schema here;
+ * the page owner decides schema (faqOwner.ts). Answers support [label](/path/) links.
+ * variant: accordion (details/summary) · columns (two columns, all open) · open (ruled Q then A, single column)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import DepthText from '../DepthText.astro';
+import { faqList } from '@/data/faq';
+import type { Shell } from './shell';
+export interface Props extends Shell { ns?: number[]; items?: { q: string; a: string }[]; openFirst?: boolean; variant?: 'accordion' | 'columns' | 'open' }
+const { ns, items, openFirst = false, variant = 'accordion', ...shell } = Astro.props;
+const list = items ?? (ns ? faqList(ns).map((f) => ({ q: f.q, a: f.a })) : []);
+---
+<LxSection {...shell}>
+  {variant === 'accordion' ? (
+    <div class="fq-acc">{list.map((f, i) => <details open={openFirst && i === 0}><summary><span>{f.q}</span><LxIcon name="plus" size={22} class="fq-ic" /></summary><p><DepthText text={f.a} /></p></details>)}</div>
+  ) : (
+    <dl class:list={['fq', `fq-${variant}`]}>{list.map((f) => <div><dt>{f.q}</dt><dd><DepthText text={f.a} /></dd></div>)}</dl>
+  )}
+</LxSection>
+<style>
+  .fq-acc { display: grid; border-top: 1px solid var(--line-strong); }
+  details { border-bottom: 1px solid var(--line-strong); }
+  summary { list-style: none; display: flex; justify-content: space-between; gap: 1rem; align-items: center; cursor: pointer; padding: 1.1rem .2rem; min-height: 56px; font-weight: 800; color: var(--navy); font-size: 1.14rem; line-height: 1.35; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(.fq-ic) { flex: none; color: var(--blue-700); transition: transform .2s var(--ease); }
+  details[open] summary :global(.fq-ic) { transform: rotate(45deg); }
+  details p { padding: 0 .2rem 1.2rem; color: var(--ink-2); font-size: 1.08rem; line-height: 1.6; max-width: 70ch; }
+  .fq { margin: 0; display: grid; gap: 1.4rem 2.5rem; }
+  dt { font-weight: 800; color: var(--navy); font-size: 1.14rem; line-height: 1.35; }
+  dd { margin: .35rem 0 0; color: var(--ink-2); font-size: 1.06rem; line-height: 1.6; }
+  .fq-columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+  .fq-open { gap: 0; border-top: 2px solid var(--navy); }
+  .fq-open > div { padding: 1.2rem 0; border-bottom: 1px solid var(--line-strong); }
+  .fq-acc :global(a), .fq :global(a) { font-weight: 700; color: var(--blue-700); }
+</style>

@@ -1,0 +1,71 @@
+---
+/**
+ * Section shell for every lib component: background tone, width, padding and an optional head
+ * (eyebrow, title, intro) in one of three alignments. Content goes in the default slot.
+ * `bare` renders only the inner content, so a component can sit inside someone else's section.
+ */
+export type Tone = 'white' | 'mist' | 'sky' | 'blue' | 'line' | 'navy';
+export interface Props {
+  tone?: Tone; width?: 'wide' | 'narrow' | 'text'; pad?: 'normal' | 'tight' | 'flush';
+  eyebrow?: string; title?: string; intro?: string; align?: 'left' | 'center' | 'split';
+  level?: 2 | 3; id?: string; bare?: boolean; class?: string; label?: string; mfold?: boolean;
+}
+const { tone = 'white', width = 'wide', pad = 'tight', eyebrow, title, intro, align = 'left', level = 2, id, bare = false, class: cls, label, mfold = false } = Astro.props;
+const H = level === 3 ? 'h3' : 'h2';
+const hasHead = !!(eyebrow || title || intro);
+---
+{bare ? (
+  <div class:list={['lxs-bare', cls]} id={id}>
+    {hasHead && <div class="lxs-head is-left">{eyebrow && <p class="eyebrow">{eyebrow}</p>}{title && <H class:list={[level === 3 ? 'h3' : 'h2', 'lxs-title']}>{title}</H>}{intro && <p class="lxs-intro">{intro}</p>}</div>}
+    <slot />
+  </div>
+) : (
+  <section class:list={['lxs', `lxs-${tone}`, `lxs-pad-${pad}`, cls]} id={id} aria-label={!title ? label : undefined} data-mfold={mfold && title ? '' : undefined}>
+    <div class:list={['lxs-wrap', `lxs-w-${width}`, align === 'split' && hasHead && 'is-split']}>
+      {hasHead && (
+        <div class:list={['lxs-head', `is-${align}`]}>
+          {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+          {title && <H class:list={[level === 3 ? 'h3' : 'h2', 'lxs-title']}>{title}</H>}
+          {intro && <p class="lxs-intro">{intro}</p>}
+        </div>
+      )}
+      <div class="lxs-body"><slot /></div>
+    </div>
+  </section>
+)}
+<style>
+  .lxs { position: relative; }
+  .lxs-white { background: #fff; }
+  .lxs-mist { background: var(--mist); }
+  .lxs-sky { background: var(--blue-50); }
+  .lxs-blue { background: var(--blue-100); }
+  .lxs-line { background: #fff; border-top: 1px solid var(--line); }
+  .lxs-navy { background: var(--navy); color: #fff; }
+  .lxs-navy .lxs-title { color: #fff; }
+  .lxs-navy .lxs-intro { color: rgb(255 255 255 / 82%); }
+  .lxs-pad-normal { padding-block: var(--section); }
+  .lxs-pad-tight { padding-block: clamp(2.4rem, 1.8rem + 3vw, 4.8rem); }
+  .lxs-pad-flush { padding-block: 0; }
+  .lxs-wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; display: grid; gap: clamp(1.2rem, 1rem + 1.4vw, 2.2rem); }
+  .lxs-w-narrow { width: min(100% - 2 * var(--gutter), 980px); }
+  .lxs-w-text { width: min(100% - 2 * var(--gutter), 760px); }
+  .lxs-head { display: grid; gap: .7rem; }
+  .lxs-head.is-center { text-align: center; justify-items: center; }
+  .lxs-head.is-center .lxs-intro { margin-inline: auto; }
+  .lxs-title { color: var(--navy); }
+  .lxs-intro { font-size: var(--step-0); line-height: 1.55; color: var(--ink-2); max-width: 60ch; }
+  @media (min-width: 1000px) {
+    .is-split { grid-template-columns: minmax(0, .85fr) minmax(0, 1.65fr); align-items: start; column-gap: clamp(2rem, 4vw, 4.5rem); }
+    .is-split .lxs-head { position: sticky; top: 120px; }
+  }
+  .lxs-bare { display: grid; gap: 1.1rem; }
+  .lxs-body { min-width: 0; }
+  /* Folded on phones (data-mfold): the heading is a toggle, not a section opener, so it shrinks and the
+     eyebrow hides. Three folds in a row then read as a light list instead of three big headings. */
+  @media (max-width: 759px) {
+    :global(.js) .lxs[data-mfold]:not(.mf-open) .lxs-title { font-size: clamp(1.15rem, 1rem + 1vw, 1.4rem); line-height: 1.2; letter-spacing: 0; }
+    :global(.js) .lxs[data-mfold]:not(.mf-open) .eyebrow { display: none; }
+    :global(.js) .lxs[data-mfold]:not(.mf-open) .lxs-wrap { gap: 0; }
+    :global(.js) .lxs[data-mfold]:not(.mf-open) + .lxs[data-mfold]:not(.mf-open) { border-top: 1px solid var(--line); }
+  }
+</style>

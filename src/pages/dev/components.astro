@@ -1,0 +1,139 @@
+---
+/**
+ * Component library catalog (dev only: noindex, out of the sitemap). Every lib component in every
+ * variant, with real data, so design can pick sections by eye. Delete or keep; no page links here.
+ */
+import Base from '@/layouts/Base.astro';
+import AnswerFirst from '@/components/lib/AnswerFirst.astro';
+import QuickFacts from '@/components/lib/QuickFacts.astro';
+import ServiceMix from '@/components/lib/ServiceMix.astro';
+import ReviewFacts from '@/components/lib/ReviewFacts.astro';
+import LocalReviews from '@/components/lib/LocalReviews.astro';
+import ReviewSpotlight from '@/components/lib/ReviewSpotlight.astro';
+import ConditionCards from '@/components/lib/ConditionCards.astro';
+import SeasonStrip from '@/components/lib/SeasonStrip.astro';
+import PlaceIndex from '@/components/lib/PlaceIndex.astro';
+import DiffersNote from '@/components/lib/DiffersNote.astro';
+import JobStory from '@/components/lib/JobStory.astro';
+import PhotoNote from '@/components/lib/PhotoNote.astro';
+import PhotoPair from '@/components/lib/PhotoPair.astro';
+import BeforeAfter from '@/components/lib/BeforeAfter.astro';
+import NearbyPlaces from '@/components/lib/NearbyPlaces.astro';
+import LocalTie from '@/components/lib/LocalTie.astro';
+import HoaNote from '@/components/lib/HoaNote.astro';
+import SnowbirdPlan from '@/components/lib/SnowbirdPlan.astro';
+import { townBySlug, communities } from '@/data/areas';
+import { review } from '@/data/reviews';
+const gv = townBySlug['green-valley'];
+const canoa = communities[0];
+const quail = communities[1];
+const Tag = ({ n }: { n: string }) => n;
+---
+<Base title="Component library" description="Internal component catalog." noindex hideCta>
+  <div class="cat-intro wrap"><h1 class="h2">Component library · batch 1</h1><p>Answer and local-evidence sections. Each block below is labelled <code>Component / variant</code>.</p></div>
+
+  <p class="cat-tag wrap">AnswerFirst / card</p>
+  <AnswerFirst question="Who cleans windows in Green Valley?" answer="Wildcat Washers cleans windows across Green Valley, from Canoa Ranch to Quail Creek, inside and out with the 5-in-1 Deep Clean. Most customers here book three cleanings a year. See [how the Wildcat Club works](/wildcat-club/)." updated="December 2026" />
+  <p class="cat-tag wrap">AnswerFirst / rule (tone sky)</p>
+  <AnswerFirst tone="sky" answer="Yes. We clean solar panels in Green Valley with a soft brush and mild soap, never harsh chemicals, which protects the panels and your warranty." more={["Mine dust and hard water film panels faster in the southern metro, so most arrays here need more than one clean a year."]} variant="rule" />
+  <p class="cat-tag wrap">AnswerFirst / split</p>
+  <AnswerFirst title="The short answer" answer="Book a clean right after monsoon season, again around the holidays, and once in spring. That spacing stops mineral buildup before it can etch the glass." variant="split" facts={[{ label: 'Best months', value: 'Oct, Dec, Apr' }, { label: 'Visits a year', value: 'Three' }, { label: 'Why', value: 'Dust and hard water' }]} />
+
+  <p class="cat-tag wrap">QuickFacts / table</p>
+  <QuickFacts place="Green Valley" caption="Wildcat Washers in Green Valley" width="narrow" />
+  <p class="cat-tag wrap">QuickFacts / grid (tone mist)</p>
+  <QuickFacts tone="mist" place="Oro Valley" variant="grid" />
+  <p class="cat-tag wrap">QuickFacts / strip</p>
+  <QuickFacts variant="strip" rows={[{ label: 'Phone', value: '(520) 525-0084', href: 'tel:+15205250084' }, { label: 'Open', value: '7 days a week' }, { label: 'Guarantee', value: '14-Day Spotless' }, { label: 'Pay', value: 'When you’re happy' }]} />
+
+  <p class="cat-tag wrap">ServiceMix / bars</p>
+  <ServiceMix area="Green Valley" place="Green Valley" />
+  <p class="cat-tag wrap">ServiceMix / chips (tone sky)</p>
+  <ServiceMix area="Oro Valley" place="Oro Valley" variant="chips" tone="sky" />
+  <p class="cat-tag wrap">ServiceMix / sentence</p>
+  <ServiceMix area="Green Valley" place="Green Valley" variant="sentence" title="By the numbers" />
+
+  <p class="cat-tag wrap">ReviewFacts / inline · tiles · badge</p>
+  <ReviewFacts area="Green Valley" place="Green Valley" />
+  <ReviewFacts area="SaddleBrooke" place="SaddleBrooke" variant="tiles" tone="mist" />
+  <div class="wrap" style="padding-block:1rem"><ReviewFacts area="Oro Valley" place="Oro Valley" variant="badge" /></div>
+
+  <p class="cat-tag wrap">LocalReviews / columns</p>
+  <LocalReviews area="Green Valley" count={6} title="What Green Valley neighbors say" seed={3} />
+  <p class="cat-tag wrap">LocalReviews / list (narrow)</p>
+  <LocalReviews area="Oro Valley" count={3} variant="list" width="text" title="From Oro Valley" />
+  <p class="cat-tag wrap">LocalReviews / rail (tone sky)</p>
+  <LocalReviews area="Green Valley" count={8} variant="rail" tone="sky" seed={11} title="Swipe through reviews" />
+  <p class="cat-tag wrap">LocalReviews / lead</p>
+  <LocalReviews area="SaddleBrooke" count={3} variant="lead" title="SaddleBrooke, in their words" />
+
+  <p class="cat-tag wrap">ReviewSpotlight / side · card · quiet</p>
+  <ReviewSpotlight review={review(108)} />
+  <ReviewSpotlight review={review(236)} variant="card" tone="sky" />
+  <ReviewSpotlight review={review(2)} variant="quiet" width="text" />
+
+  <p class="cat-tag wrap">ConditionCards / cards · list · numbered · split</p>
+  <ConditionCards items={gv.conditions} title="What Green Valley glass deals with" />
+  <ConditionCards items={gv.conditions} variant="list" tone="mist" width="narrow" />
+  <ConditionCards items={gv.conditions} variant="numbered" title="Three things that matter here" align="split" />
+  <ConditionCards items={gv.conditions} variant="split" tone="sky" />
+
+  <p class="cat-tag wrap">SeasonStrip / strip · list · compact</p>
+  <SeasonStrip title="When Tucson glass gets dirtiest" marks={[{ from: 6, to: 9, label: 'Monsoon dust', kind: 'dust' }, { from: 3, to: 4, label: 'Spring pollen', kind: 'pollen' }, { from: 10, to: 12, label: 'Snowbirds arrive', kind: 'arrive' }, { from: 10, to: 10, label: 'Best clean', kind: 'clean' }]} />
+  <SeasonStrip variant="list" tone="mist" width="narrow" />
+  <SeasonStrip variant="compact" />
+
+  <p class="cat-tag wrap">PlaceIndex / columns · chips · ruled · cards</p>
+  <PlaceIndex items={gv.sections.map((s) => ({ name: s.name, body: s.body }))} title="Green Valley neighborhoods we clean" />
+  <PlaceIndex items={gv.sections.map((s) => ({ name: s.name }))} variant="chips" tone="sky" />
+  <PlaceIndex items={gv.sections.map((s) => ({ name: s.name, body: s.body }))} variant="ruled" />
+  <PlaceIndex items={gv.sections.map((s) => ({ name: s.name, body: s.body }))} variant="cards" tone="mist" />
+
+  <p class="cat-tag wrap">DiffersNote / callout · split · line</p>
+  <DiffersNote text={canoa.differs} />
+  <DiffersNote text={canoa.differs} variant="split" place={canoa.name} sibling={{ name: quail.name, text: quail.differs }} />
+  <DiffersNote text={canoa.differs} variant="line" title="How Canoa Ranch is different" />
+
+  <p class="cat-tag wrap">JobStory / photo-left · stacked · card (copy here is illustrative only)</p>
+  <JobStory place="Green Valley" heading="Hard-water spots on west-facing glass" problem="Sprinkler spray had dried on the lower panes for months." work="Full 5-in-1 clean with hard water removal included." result="Glass clear enough that the customer called it new." photo="clean-glass-wall-golf-course" review={review(108)} />
+  <JobStory place="SaddleBrooke" heading="Mountain-view glass" problem="Open-desert dust on every side." work="Inside and out, frames, sills, tracks and screens." photo="clean-window-mountain-view" variant="stacked" tone="mist" />
+  <JobStory place="Oro Valley" heading="Solar panels after monsoon" problem="Dust film across the array." work="Brush and mild soap, before and after photos." result="Customer saw the difference in their app." variant="card" />
+
+  <p class="cat-tag wrap">PhotoNote / side · below · inset</p>
+  <PhotoNote k="crew-firefighters-santa-rita" heading="Wash It Forward, Green Valley" note="Our first Wash It Forward clean was the Santa Rita Fire Department." />
+  <PhotoNote k="clean-window-mountain-view" note="Single-story homes, big glass, and dust from every direction." variant="below" tone="mist" />
+  <PhotoNote k="clean-french-doors-golf-view" heading="Golf-course glass" note="Wide French doors onto the fairway pick up irrigation spray." variant="inset" />
+
+  <p class="cat-tag wrap">PhotoPair / even · lead</p>
+  <PhotoPair a={{ k: 'clean-patio-sliders', label: 'The sliders' }} b={{ k: 'clean-arizona-room-glass', label: 'The Arizona room next door' }} />
+  <PhotoPair a={{ k: 'clean-glass-wall-golf-course', label: 'The whole wall' }} b={{ k: 'clean-window-bougainvillea', label: 'A detail' }} variant="lead" tone="mist" />
+
+  <p class="cat-tag wrap">BeforeAfter / slider · toggle · split (demo pair only; use real pairs from Cooper)</p>
+  <BeforeAfter before="before-after-patio-1" after="before-after-patio-2" caption="Demo only: these two photos are not the same patio." />
+  <BeforeAfter before="before-after-patio-1" after="before-after-patio-2" variant="toggle" tone="mist" />
+  <BeforeAfter before="before-after-patio-1" after="before-after-patio-2" variant="split" />
+
+  <p class="cat-tag wrap">NearbyPlaces / cards · list · inline</p>
+  <NearbyPlaces slugs={gv.nearby} title="Nearby" notes={{ sahuarita: 'Same mine dust, ten minutes north', tubac: 'South along I-19' }} />
+  <NearbyPlaces slugs={gv.nearby} variant="list" width="narrow" tone="mist" />
+  <NearbyPlaces slugs={['oro-valley', 'marana', 'catalina-foothills']} variant="inline" />
+
+  <p class="cat-tag wrap">LocalTie / card · ribbon · stamp</p>
+  <LocalTie kicker="Local award" text="Green Valley News and Sahuarita Sun readers named us Best Window Cleaners in the 2025 AZ-19 Readers’ Picks." photo="award-az19-winner-2025" href="/awards/" linkLabel="See our awards" />
+  <LocalTie kicker="Wash It Forward" text="Our first Wash It Forward was the Santa Rita Fire Department." variant="ribbon" />
+  <LocalTie kicker="Readers’ Choice 2026" text="Arizona Daily Star readers voted us the Winner for Best Window Cleaning in Greater Tucson." variant="stamp" icon="award" tone="sky" />
+
+  <p class="cat-tag wrap">HoaNote / callout · checklist · inline</p>
+  <HoaNote place="Quail Creek" />
+  <HoaNote place="SaddleBrooke Two" variant="checklist" tone="mist" />
+  <HoaNote variant="inline" />
+
+  <p class="cat-tag wrap">SnowbirdPlan / steps · timeline · letter</p>
+  <SnowbirdPlan title="Away for the summer? Come home to clean windows" place="Green Valley" />
+  <SnowbirdPlan variant="timeline" width="narrow" tone="mist" />
+  <SnowbirdPlan variant="letter" place="SaddleBrooke" tone="sky" />
+</Base>
+<style>
+  .cat-intro { padding-block: 2rem 1rem; display: grid; gap: .5rem; }
+  .cat-tag { margin-top: 2.2rem; font: 700 .95rem/1 ui-monospace, monospace; color: #b3142f; background: #fff3f5; padding: .5rem .8rem; border-radius: 8px; border: 1px dashed #d91e3d; }
+</style>

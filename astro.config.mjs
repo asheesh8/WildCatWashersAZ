@@ -9,7 +9,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/thank-you') && !pendingUrls.some((u) => page.endsWith(u)),
+      filter: (page) => !page.includes('/thank-you') && !page.includes('/dev/') && !pendingUrls.some((u) => page.endsWith(u)),
       changefreq: 'weekly',
       lastmod: new Date(),
     }),

@@ -2,8 +2,8 @@
 /** One real review set large: the words are the design. Exact text, name as published, place and platform. */
 import type { Review } from '@/data/reviews';
 import { displayName, placeLabel } from '@/data/reviews';
-export interface Props { review: Review; tone?: 'blue' | 'plain' | 'mist'; heading?: string; max?: number }
-const { review: r, tone = 'blue', heading, max = 340 } = Astro.props;
+export interface Props { review: Review; tone?: 'blue' | 'plain' | 'mist'; heading?: string; max?: number; /** Format look: a full band, a centred card, or heading beside the quote. */ look?: 'banner' | 'card' | 'side' }
+const { review: r, tone = 'blue', heading, max = 340, look = 'banner' } = Astro.props;
 /* Long reviews are cut at a sentence end and marked, never reworded. */
 let text = r.text;
 if (text.length > max) {
@@ -13,7 +13,7 @@ if (text.length > max) {
 }
 const place = placeLabel(r);
 ---
-<section class:list={['pq', `pq-${tone}`]}>
+<section class:list={['pq', `pq-${tone}`, look !== 'banner' && `pq-k-${look}`]} data-look={look}>
   <div class="wrap pq-wrap">
     {heading && <h2 class="h3 pq-h">{heading}</h2>}
     <figure>
@@ -43,4 +43,20 @@ const place = placeLabel(r);
   .pq-blue figcaption { color: var(--navy); }
   figcaption strong { font-family: var(--font-display); font-weight: 850; color: var(--navy); }
   figcaption strong + span::before, figcaption span + span::before { content: '\00a0\00a0·\00a0 '; opacity: .6; }
+  /* card: the quote on a white card, centred, with a large mark */
+  .pq-k-card { background: var(--mist); }
+  .pq-k-card.pq-blue { background: var(--blue-100); }
+  .pq-k-card .pq-wrap { max-width: 860px; text-align: center; justify-items: center; background: #fff; border-radius: var(--radius-lg); padding: clamp(1.6rem, 1.2rem + 2.4vw, 3.2rem); box-shadow: var(--shadow); position: relative; width: min(100% - 2 * var(--gutter), 860px); }
+  .pq-k-card .pq-wrap::before { content: '“'; position: absolute; left: 50%; top: -2.2rem; translate: -50% 0; width: 4.4rem; height: 4.4rem; border-radius: 50%; background: var(--blue); color: var(--navy); font-family: var(--font-display); font-weight: 900; font-size: 3.6rem; line-height: 1.35; }
+  .pq-k-card figure { justify-items: center; }
+  .pq-k-card blockquote p { font-size: clamp(1.3rem, 1.05rem + 1.1vw, 1.85rem); }
+  .pq-k-card .pq-stars { color: var(--gold); }
+  .pq-k-card figcaption, .pq-k-card figcaption strong { color: var(--ink-2); }
+  /* side: heading and name on the left, words on the right */
+  @media (min-width: 900px) {
+    .pq-k-side .pq-wrap { max-width: var(--max); grid-template-columns: minmax(0, .7fr) minmax(0, 1.6fr); gap: 3rem; align-items: start; }
+    .pq-k-side .pq-h { border-top: 3px solid var(--navy); padding-top: .9rem; }
+    .pq-k-side figure { border-left: 4px solid currentColor; padding-left: clamp(1.4rem, 3vw, 2.6rem); }
+    .pq-k-side:not(:has(.pq-h)) .pq-wrap { grid-template-columns: minmax(0, 1fr); max-width: 980px; }
+  }
 </style>

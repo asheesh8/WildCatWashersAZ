@@ -1,3 +1,4 @@
+import { hashSeed } from '@/data/reviews';
 /**
  * Local proof for area pages. Reviews are never relocated (Doc 4 §13): a page
  * shows its own place's reviews first, then clearly-labeled reviews from the
@@ -25,10 +26,25 @@ function metroReviews(slug: string) {
   return reviewsByArea(area);
 }
 
+const metroUsed = new Set<number>();
+const metroTaken = new Map<string, Review[]>();
+
 export function townReviews(t: Town, count = 6, seed = 0): ReviewSet {
   const local = t.reviewArea ? reviewsByArea(t.reviewArea) : [];
   const shown = pick(local, count, { seed });
-  const more = shown.length < count ? pick(metroReviews(t.slug), count - shown.length, { seed }) : [];
+  /* Metro fill: at most four, and each town takes ones no other town hub has taken (cached per town so repeat calls agree). */
+  let more: Review[] = [];
+  if (shown.length < count) {
+    const key = `${t.slug}:${count}`;
+    if (!metroTaken.has(key)) {
+      const pool = metroReviews(t.slug);
+      const free = pool.filter((r) => !metroUsed.has(r.n));
+      const got = pick(free.length >= 3 ? free : pool, Math.min(3, count - shown.length), { seed });
+      if (count <= 6) got.forEach((r) => metroUsed.add(r.n));
+      metroTaken.set(key, got);
+    }
+    more = metroTaken.get(key)!;
+  }
   return {
     local: shown, localLabel: `From ${t.name} customers`,
     more, moreLabel: 'From customers across the metro',
@@ -49,7 +65,10 @@ export function communityReviews(c: Community, count = 6, seed = 0): ReviewSet {
   const pool = parent.reviewArea ? reviewsByArea(parent.reviewArea).filter((r) => !own.includes(r)) : metroReviews(parent.slug);
   /* Siblings pass different seeds, and a parent-town review fills in on at most one
      community page, so the same neighbor's words don't repeat across a whole cluster. */
-  const fresh = pool.filter((r) => !borrowed.has(r.n));
+  /* The parent town's hub page keeps its own six. */
+  const onHub = new Set(parent.reviewArea ? townReviews(parent, 6, hashSeed(parent.slug)).local.map((r) => r.n) : []);
+  const fresh0 = pool.filter((r) => !borrowed.has(r.n));
+  const fresh = fresh0.filter((r) => !onHub.has(r.n)).length >= 3 ? fresh0.filter((r) => !onHub.has(r.n)) : fresh0;
   const more = shown.length < 3 ? pick(fresh, 3, { seed: seed * 3 + 1 }) : [];
   more.forEach((r) => borrowed.add(r.n));
   return {
@@ -114,10 +133,17 @@ export function withProof(set: ReviewSet, proof: Review[], isLocal: (r: Review) 
 }
 
 /** Metro-wide fill for service-by-town pages: each review fills in on one page only while fresh ones remain. */
-const metroUsed = new Set<number>();
 export function metroFill(pool: Review[], count: number, seed: number): Review[] {
   const fresh = pool.filter((r) => !metroUsed.has(r.n));
   const chosen = pick(fresh.length >= count ? fresh : pool, count, { seed });
   chosen.forEach((r) => metroUsed.add(r.n));
   return chosen;
+}
+
+/** Reviews each town hub shows as its own six; other page families pick around them where they can. */
+import { towns as allTowns } from '@/data/areas';
+let hubSet: Set<number> | undefined;
+export function onTownHubs() {
+  hubSet ??= new Set(allTowns.flatMap((t) => (t.reviewArea ? townReviews(t, 6, hashSeed(t.slug)).local.map((r) => r.n) : [])));
+  return hubSet;
 }

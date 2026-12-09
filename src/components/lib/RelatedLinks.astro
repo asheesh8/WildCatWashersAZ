@@ -1,0 +1,41 @@
+---
+/**
+ * Links to related pages with a reason to click (not a keyword list). Items {title, href, note?, kicker?}.
+ * variant: cards (title + note cards) · list (ruled rows with arrows) · inline (sentence of links)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import { pendingUrls } from '@/data/areas';
+import type { Shell } from './shell';
+export interface Props extends Shell { items: { title: string; href: string; note?: string; kicker?: string }[]; lead?: string; variant?: 'cards' | 'list' | 'inline' }
+const { items: raw, lead = 'Related:', variant = 'cards', ...shell } = Astro.props;
+const pend = new Set(pendingUrls);
+const items = raw.filter((i) => !pend.has(i.href));
+---
+{items.length > 0 && (
+  <LxSection {...shell}>
+    {variant === 'inline' ? (
+      <p class="rl-in">{lead} {items.map((it, i) => <>{i > 0 && ' · '}<a href={it.href}>{it.title}</a></>)}</p>
+    ) : (
+      <ul class:list={['rl', `rl-${variant}`]} role="list">{items.map((it) => (
+        <li><a href={it.href}>{it.kicker && <span class="rl-k">{it.kicker}</span>}<span class="rl-t">{it.title}</span>{it.note && <span class="rl-n">{it.note}</span>}<LxIcon name="arrow" size={20} class="rl-ar" /></a></li>
+      ))}</ul>
+    )}
+  </LxSection>
+)}
+<style>
+  .rl { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .rl a { display: grid; gap: .25rem; text-decoration: none; color: inherit; position: relative; padding-right: 2rem; }
+  .rl-k { font-size: .88rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--blue-700); }
+  .rl-t { font-weight: 800; color: var(--navy); font-size: 1.14rem; line-height: 1.3; }
+  .rl-n { color: var(--ink-2); font-size: 1.02rem; }
+  .rl :global(.rl-ar) { position: absolute; right: .4rem; top: 50%; translate: 0 -50%; color: var(--blue-700); transition: transform .2s var(--ease); }
+  .rl a:hover :global(.rl-ar) { transform: translateX(4px); }
+  .rl-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .rl-cards a { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 2.6rem 1.1rem 1.2rem; height: 100%; }
+  .rl-cards a:hover { border-color: var(--blue); }
+  .rl-list { gap: 0; border-top: 1px solid var(--line-strong); }
+  .rl-list a { padding: 1rem 2.4rem 1rem .2rem; border-bottom: 1px solid var(--line-strong); }
+  .rl-in { font-size: 1.08rem; color: var(--ink-2); }
+  .rl-in a { font-weight: 750; color: var(--blue-700); }
+</style>

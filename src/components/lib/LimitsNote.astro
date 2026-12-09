@@ -1,0 +1,32 @@
+---
+/**
+ * What we don't do, said plainly (service.limits). Honest limits build trust and stop wrong-fit calls.
+ * variant: callout (soft box) · list (ruled list under a heading) · inline (one muted line)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import { serviceBySlug } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell { service?: string; items?: string[]; variant?: 'callout' | 'list' | 'inline' }
+const { service, items, variant = 'callout', ...shell } = Astro.props;
+const list = items ?? (service ? [...serviceBySlug[service].limits] : []);
+---
+{list.length > 0 && (
+  <LxSection {...shell}>
+    {variant === 'inline' ? <p class="ln-inline">{list.join(' ')}</p> : (
+      <div class:list={['ln', `ln-${variant}`]}>
+        {variant === 'callout' && <p class="ln-k"><LxIcon name="info" size={22} /> Good to know</p>}
+        <ul role="list">{list.map((l) => <li>{l}</li>)}</ul>
+      </div>
+    )}
+  </LxSection>
+)}
+<style>
+  .ln-callout { background: var(--mist); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.3rem; display: grid; gap: .5rem; }
+  .ln-k { display: flex; gap: .5rem; align-items: center; font-weight: 800; color: var(--navy); }
+  ul { margin: 0; padding-left: 1.3rem; display: grid; gap: .5rem; }
+  li { color: var(--ink-2); font-size: 1.06rem; line-height: 1.55; }
+  .ln-list ul { list-style: none; padding: 0; border-top: 1px solid var(--line-strong); }
+  .ln-list li { padding: .8rem 0; border-bottom: 1px solid var(--line-strong); }
+  .ln-inline { font-size: 1rem; color: var(--ink-3); max-width: 75ch; }
+</style>

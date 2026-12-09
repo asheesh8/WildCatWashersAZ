@@ -6,6 +6,8 @@
  * short summary with a link to the service hub, not a copy of it.
  */
 import Base from '@/layouts/Base.astro';
+import Hero from '@/components/f/Hero.astro';
+import { formatFor } from '@/lib/format';
 import HeroField from '@/components/r/HeroField.astro';
 import Filmstrip from '@/components/r/Filmstrip.astro';
 import PullQuote from '@/components/r/PullQuote.astro';
@@ -15,12 +17,13 @@ import ReviewSetBlock from '@/components/ReviewSetBlock.astro';
 import FaqList from '@/components/FaqList.astro';
 import Icon from '@/components/Icon.astro';
 import { serviceBySlug, serviceHref, company, telHref } from '@/data/business';
-import { townBySlug, childrenOf, townHref, communityHref, type Town } from '@/data/areas';
+import { towns, townBySlug, childrenOf, townHref, communityHref, type Town } from '@/data/areas';
 import { localServices, type LocalService } from '@/data/localServices';
 import { reviewsForService, pick, hashSeed } from '@/data/reviews';
 import { planFor } from '@/data/plan';
 import { townReviews, withProof, metroFill, type ReviewSet } from '@/lib/local';
 import DepthSections from './DepthSections.astro';
+import PlaceDigest from './lib/PlaceDigest.astro';
 import { depth, depthFor, withDepthFaqs, proofReviews, keptOut } from '@/data/depth';
 import { faqSchema, serviceSchema } from '@/lib/schema';
 import { fitTitle, fitDescription } from '@/lib/seo';
@@ -45,7 +48,10 @@ const onWindowPage = new Set(
     ? base.local.filter((r) => r.services.some((x) => windowTags.includes(x))).slice(0, 6).map((r) => r.n)
     : [],
 );
-const localForService = base.local.filter((r) => r.services.some((x) => tags.includes(x)) && !onWindowPage.has(r.n));
+/* The town hub shows the first six of this list; this page leads with the others, so the hub's reviews stay the hub's. */
+const onHub = new Set(base.local.slice(0, 6).map((r) => r.n));
+const localForService0 = base.local.filter((r) => r.services.some((x) => tags.includes(x)) && !onWindowPage.has(r.n));
+const localForService = [...localForService0.filter((r) => !onHub.has(r.n)), ...localForService0.filter((r) => onHub.has(r.n))];
 const d = depthFor(url);
 /* Metro fill never borrows a review another page features as its local proof. */
 const proofElsewhere = new Set(Object.entries(depth).filter(([u]) => u !== url).flatMap(([, v]) => v.proof ?? []));
@@ -57,9 +63,12 @@ const proofLede = az19
   : localCount >= 5
   ? `${localCount} ${t.name} customers have left five-star reviews for our ${s.name.toLowerCase()}. Every job is quoted up front, and you don’t pay until you’re happy.`
   : `${s.name} in ${t.name} from a local team with 400+ five-star reviews. Every job is quoted up front, and you don’t pay until you’re happy.`;
+/* Metro fill never borrows a review tagged to a different town; it uses area-wide and unplaced ones. */
+const otherTownAreas = new Set(towns.map((x) => x.reviewArea).filter((a) => a && a !== t.reviewArea));
+const metroPool = reviewsForService(tags).filter((r) => !proofElsewhere.has(r.n) && !otherTownAreas.has(r.area));
 const baseSet: ReviewSet = localForService.length
   ? { ...base, local: localForService.slice(0, 6), localLabel: `${s.name} reviews from ${t.name}`, more: [], count: localForService.length }
-  : { local: [], localLabel: '', more: metroFill(reviewsForService(tags).filter((r) => !proofElsewhere.has(r.n)), 3, hashSeed(url)), moreLabel: `${s.name} reviews from across the metro`, count: 0 };
+  : { local: [], localLabel: '', more: metroFill(metroPool.length >= 3 ? metroPool : reviewsForService(tags).filter((r) => !proofElsewhere.has(r.n)), 3, hashSeed(url)), moreLabel: `${s.name} reviews from across the metro`, count: 0 };
 /* A review featured on this town's window page isn't repeated here in full. */
 const windowProof = new Set(s.slug === 'window-cleaning' ? [] : depth[`/services/window-cleaning/${t.slug}/`]?.proof ?? []);
 const set = withProof(baseSet, proofReviews(d).filter((r) => !windowProof.has(r.n)), (r) => r.area === t.reviewArea, 6, keptOut(d));
@@ -76,7 +85,8 @@ const placed = serviceTownPhotos(s.slug, t.slug, s.image);
 const foreign = (k: string) => Boolean(photoTown[k]) && photoTown[k] !== t.slug;
 const homeHero = (kinds: string[]) => allKeys.filter((k) => kinds.includes(photoKind[k]) && !weakHero.has(k) && !/^before-after|split$|^award-/.test(k)
   && !placed.gallery.some((g) => sceneOf(g) === sceneOf(k)) && (photoTown[k] === t.slug)).sort((a, b) => hashSeed(url + a) - hashSeed(url + b))[0];
-const swap = foreign(placed.hero) ? (placed.gallery.find((g) => !foreign(g) && !weakHero.has(g)) ?? homeHero(['window-result', 'window-action'])) : undefined;
+/* Window pages only: a solar, screen or pressure page must lead with that work, and captions no longer name the other town. */
+const swap = s.slug === 'window-cleaning' && foreign(placed.hero) ? (placed.gallery.find((g) => !foreign(g) && !weakHero.has(g)) ?? homeHero(['window-result', 'window-action'])) : undefined;
 const photos = swap ? { hero: swap, gallery: [placed.hero, ...placed.gallery.filter((g) => g !== swap)] } : placed;
 const photo = photos.hero;
 const kids = childrenOf(t.slug);
@@ -109,6 +119,14 @@ const facts = [
 const keepPhone = (s: string) => s.replace(/\(520\) 525-0084/g, '(520)\u00a0525-\u20600084');
 const featured = set.local.find((r) => r.text.length >= 90 && r.text.length <= 320);
 const restSet = featured ? { ...set, local: set.local.filter((r) => r.n !== featured.n) } : set;
+/* Format (src/lib/format.ts): this page's own hero, section looks and running order. */
+const fmt = formatFor(url, 'service-town');
+const f = fmt.picks;
+const heroVoice = f.hero === 'voice' && featured;
+/* Solar panel cleaning in Marana matched two solar screen pages block for block, so its middle runs the other way. */
+const middle = url === '/services/solar-panel-cleaning/marana/' ? f.order.split('-').reverse() : f.order.split('-');
+const heroPhotos = [photo, ...photos.gallery.filter((g) => !foreign(g) && !weakHero.has(g))].slice(0, 2);
+const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} customers say`, `${s.name} reviews from ${t.name}`, `From customers in ${t.name}`]) : say(url, 'rev-h', [`${s.name} reviews from across Greater Tucson`, `What Tucson-area customers say about our ${s.name.toLowerCase()}`, `${s.name} reviews from around the metro`]);
 ---
 <Base
   title={title}
@@ -118,15 +136,18 @@ const restSet = featured ? { ...set, local: set.local.filter((r) => r.n !== feat
   ctaService={s.slug}
   ctaArea={t.slug}
   ctaPlace={short}
+  format={fmt.id}
 >
-  <HeroField title={h1} lede={keepPhone(d?.answer ?? proofLede)} crumbs={crumbs} photo={photo} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}&area=${t.slug}`} facts={facts} factsTitle={`${s.name} in ${t.name}`} flip={vary(url, 2, 'hero') === 1} />
-  <TrustRow tone={vary(url, 2, 'trow') ? 'navy' : 'light'} />
+  {f.hero === 'field'
+    ? <HeroField title={h1} lede={keepPhone(d?.answer ?? proofLede)} crumbs={crumbs} photo={photo} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}&area=${t.slug}`} facts={facts} factsTitle={`${s.name} in ${t.name}`} flip={vary(url, 2, 'hero') === 1} />
+    : <Hero look={f.hero} tk={(['dash', 'band', 'lined'] as const)[vary(url, 3, 'tk')]} title={h1} lede={keepPhone(d?.answer ?? proofLede)} crumbs={crumbs} photos={heroPhotos} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}&area=${t.slug}`} facts={facts} factsTitle={`${s.name} in ${t.name}`} review={featured} flip={vary(url, 2, 'hero') === 1} track="service-town-hero" size="xl" />}
+  <TrustRow tone={f.trust} />
 
   <section class="section">
-    <div class="wrap local">
+    <div class:list={['wrap local', `is-${f.local}`]} data-look={f.local}>
       <div class="local-copy">
         <h2 class="h2">{d?.heading ?? ls.angle.title}</h2>
-        {d?.sections ? <DepthSections sections={d.sections} variant="inline" /> : ls.angle.body.map((p, i) => <p class:list={[i === 0 && 'lede']}>{p}</p>)}
+        {d?.sections ? <DepthSections sections={d.sections} variant="inline" look={f.local === 'aside-band' ? f.depth : f.depth === 'pairs' ? 'inline' : f.depth} /> : ls.angle.body.map((p, i) => <p class:list={[i === 0 && 'lede']}>{p}</p>)}
       </div>
       <aside class="svc reveal">
         <h3 class="h3">{say(url, 'basics-h', [`${s.name}: the basics`, `${s.name} at a glance`, `About our ${s.name.toLowerCase()}`])}</h3>
@@ -140,15 +161,19 @@ const restSet = featured ? { ...set, local: set.local.filter((r) => r.n !== feat
     </div>
   </section>
 
-  {featured && <PullQuote review={featured} heading={`${/^[AEIOU]/.test(t.name) ? "An" : "A"} ${t.name} customer`} tone={vary(url, 2, 'pq') ? 'blue' : 'mist'} />}
+  {middle.map((k) => k === 'pq' ? (
+    featured && !heroVoice && <PullQuote review={featured} heading={`${/^[AEIOU]/.test(t.name) ? "An" : "A"} ${t.name} customer`} tone={vary(url, 2, 'pq') ? 'blue' : 'mist'} look={f.pq} />
+  ) : k === 'film' ? (
+    <Filmstrip keys={photos.gallery} title={say(url, 'film-h', [`More ${s.name.toLowerCase()} jobs`, `Recent ${s.name.toLowerCase()} work`, 'From our recent jobs'])} avoid={f.hero === 'duo' ? heroPhotos : [photo]} max={3} />
+  ) : (
+    <ReviewSetBlock set={restSet} title={revTitle} look={f.rev} />
+  ))}
 
-  <Filmstrip keys={photos.gallery} title={say(url, 'film-h', [`More ${s.name.toLowerCase()} jobs`, `Recent ${s.name.toLowerCase()} work`, 'From our recent jobs'])} avoid={[photo]} max={3} />
-
-  <ReviewSetBlock set={restSet} title={set.count ? say(url, 'rev-h', [`What ${t.name} customers say`, `${s.name} reviews from ${t.name}`, `From customers in ${t.name}`]) : say(url, 'rev-h', [`${s.name} reviews from across Greater Tucson`, `What Tucson-area customers say about our ${s.name.toLowerCase()}`, `${s.name} reviews from around the metro`])} />
+  <PlaceDigest town={t.slug} service={s.slug} title={`${s.name} in ${t.name}, by our own numbers`} level={3} variant={(['prose', 'facts', 'split'] as const)[vary(url, 3, 'digest')]} tone="mist" pad="tight" />
 
   {/* One questions block on the page: this town's answers, then the guides and shared answers as links. */}
   {placeFaqs.length > 0 ? (
-    <FaqList items={placeFaqs} links={faqLinks} title={d?.faq ? `${s.name} in ${t.name}: questions` : `Serving ${t.name}`} phoneClosed mfold>
+    <FaqList items={placeFaqs} links={faqLinks} title={d?.faq ? `${s.name} in ${t.name}: questions` : `Serving ${t.name}`} phoneClosed mfold look={f.faq}>
       {ansItems.length > 0 && (
         <div class="ans-in">
           <h3 class="h3">Straight answers for {t.name} owners</h3>
@@ -189,6 +214,14 @@ const restSet = featured ? { ...set, local: set.local.filter((r) => r.n !== feat
 <style>
   .local { display: grid; gap: clamp(1.6rem, 1rem + 3vw, 3.5rem); }
   @media (min-width: 1000px) { .local { grid-template-columns: 1.3fr 1fr; align-items: start; } }
+  /* Format: the basics card sits right, left, or across the top as a band. */
+  @media (min-width: 1000px) {
+    .local.is-aside-left { grid-template-columns: 1fr 1.3fr; }
+    .local.is-aside-left > .svc { order: -1; }
+    .local.is-aside-band { grid-template-columns: minmax(0, 1fr); }
+    .local.is-aside-band > .svc { order: -1; position: static; border-top: 0; background: var(--blue-50); border-radius: var(--radius-lg); padding: 1.4rem 1.6rem; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 1rem 2rem; }
+    .local.is-aside-band > .svc ul { display: none; }
+  }
   .local-copy { --stack-gap: 1.1rem; display: grid; gap: 1.1rem; }
   .local-copy p:not(.eyebrow):not(.lede) { font-size: 1.12rem; color: var(--ink-2); }
   .svc { --stack-gap: .8rem; border-top: 3px solid var(--navy); padding: 1.2rem 0 0; display: grid; gap: .8rem; align-content: start; }

@@ -537,6 +537,8 @@ a:hover .photo img, a.photo:hover img { transform: scale(1.04); }
 }
 
 /* Phone section fold (Base.astro, data-mfold): the heading is the toggle. */
+/* A fold wrapped around a library section: the wrapper carries the fold's padding, the section inside gives its own up. */
+@media (max-width: 759px) { .js .mf-wrap[data-mfold]:not(.mf-open) > section { padding-block: 0 !important; background: none !important; } .js .mf-wrap[data-mfold]:not(.mf-open) { padding-inline: 0; } }
 .mfold-t { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: .8rem; width: 100%; min-height: 48px; cursor: pointer; font: inherit; color: inherit; text-align: left; }
 /* A long place name (SaddleBrooke) wraps instead of pushing the page sideways on 320px phones. */
 .mfold-t { overflow-wrap: anywhere; hyphens: auto; }
@@ -601,3 +603,17 @@ main > section.section:not([class*='bg-'], .pq, .promise-sec, :has(.rgrid, .rcar
   main > .bg-mist.section-tight, main > .is-mfold, main > [data-mfold] { background-image: none; }
   main > .bg-mist.is-mfold, main > .bg-mist[data-mfold] { background: var(--mist); }
 }
+
+/* Print: no fixed bars on every page, backgrounds kept so white text on blue and navy
+   bands still prints, plain "sweep" headings (the clipped sheen prints badly), and no
+   unrevealed fade-ins. */
+@media print {
+  .sticky-bar, .site-header.is-floating { position: static !important; }
+  .sticky-bar, .turf-toggle, .swipe-ctrl { display: none !important; }
+  body { padding-top: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sweep, .sweep * { background: none !important; -webkit-text-fill-color: currentColor !important; }
+  .js .reveal { opacity: 1 !important; transform: none !important; }
+}
+/* Phones: place and service names that are links get a full-height tap target. */
+@media (max-width: 759px) { .mf-wrap dt a, a.sm-name { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (max-width: 759px) { .sa-line a, .sa-rule a { display: inline-flex; align-items: center; min-height: 44px; } }

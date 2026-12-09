@@ -9,18 +9,32 @@ import Photo from './Photo.astro';
 import { reviews, displayName, placeLabel, hashSeed } from '@/data/reviews';
 import { vary } from '@/lib/vary';
 import { company } from '@/data/business';
-export interface Props { url: string; area?: string; avoid?: number[]; tone?: 'plain' | 'mist' }
-const { url, area, avoid = [], tone = 'plain' } = Astro.props;
+export interface Props { url: string; area?: string; avoid?: number[]; tone?: 'plain' | 'mist'; /** Photos already on the page: the crew photo is never one of them. */ avoidPhotos?: string[] }
+const { url, area, avoid = [], tone = 'plain', avoidPhotos = [] } = Astro.props;
 
 const [lead1, lead2] = company.crewLeaders;
-const facts = [
-  'You’ll see a uniformed technician in a polo, suit pants, black Oxford shoes and a matching hat, arriving in a marked Wildcat Washers truck.',
-  'Every technician is background-checked before they are hired.',
-  'Nobody works on a customer’s home until they have finished training, shadowed experienced technicians and done ride-alongs.',
-  `Our crew leaders, ${lead1} and ${lead2}, have each been with us for more than a year.`,
-  'Cooper and Jose, who started the company in 2024, are mostly off the trucks now but still step in when needed.',
-  'We keep the team small on purpose. We’d rather be the best than the biggest.',
+/* Each fact has a few wordings (same facts, Doc 2 §3–5); the page's URL picks one, so the block isn't word-for-word on every page. */
+const factSets = [
+  ['You’ll see a uniformed technician in a polo, suit pants, black Oxford shoes and a matching hat, arriving in a marked Wildcat Washers truck.',
+   'The technician at your door wears our uniform: polo, suit pants, black Oxford shoes and a matching hat. The truck outside is marked Wildcat Washers.',
+   'Look for the marked Wildcat Washers truck. Whoever steps out is in uniform, from the matching hat and polo down to suit pants and black Oxford shoes.'],
+  ['Every technician is background-checked before they are hired.',
+   'We run a background check on every technician before we hire them.',
+   'Nobody joins the crew without passing a background check first.'],
+  ['Nobody works on a customer’s home until they have finished training, shadowed experienced technicians and done ride-alongs.',
+   'New technicians finish training, shadow experienced ones and do ride-alongs before they work on a customer’s home.',
+   'Before a new hire touches a customer’s home, they train, ride along and shadow technicians who have done this for a while.'],
+  [`Our crew leaders, ${lead1} and ${lead2}, have each been with us for more than a year.`,
+   `${lead1} and ${lead2} lead our crews. Each has been with us for more than a year.`,
+   `The crews are led by ${lead1} and ${lead2}, both with us for over a year.`],
+  ['Cooper and Jose, who started the company in 2024, are mostly off the trucks now but still step in when needed.',
+   'Cooper and Jose started the company in 2024. They are mostly off the trucks these days, and they still step in when a job needs them.',
+   'The company was started in 2024 by Cooper and Jose, who still step in on jobs when needed.'],
+  ['We keep the team small on purpose. We’d rather be the best than the biggest.',
+   'The team is small on purpose: we would rather be the best than the biggest.',
+   'We’ve kept the crew small by choice. Being the best matters more to us than being the biggest.'],
 ];
+const facts = factSets.map((set, i) => set[hashSeed(`${i}wording${url}`) % set.length]);
 /* A seeded shuffle per page, so neighbors rarely share the same three lines. */
 const picked = facts
   .map((f, i) => ({ f, k: hashSeed(`${i}who${url}`) }))
@@ -37,7 +51,9 @@ const from = local.length ? local : pool.filter((r) => r.area === 'Location not 
 const quote = from.length ? from[hashSeed(url + 'who') % from.length] : undefined;
 
 const photos = ['crew-yard-sign-arched-window', 'crew-yard-sign-patio', 'team-on-truck-desert', 'two-techs-front-window', 'award-az19-winner-2025'];
-const photo = photos[vary(url, photos.length, 'who-ph')];
+const start = vary(url, photos.length, 'who-ph');
+const rotated = [...photos.slice(start), ...photos.slice(0, start)];
+const photo = rotated.find((k) => !avoidPhotos.includes(k)) ?? rotated[0];
 /* Audience and commercial readers manage a building or a community, not just a house. */
 const property = /^\/(who-we-help|commercial)\//.test(url);
 const headings = property ? ['Who comes to your door', 'Who you’ll meet', 'Who shows up on site'] : ['Who comes to your door', 'Who you’ll meet', 'Who shows up at your house'];

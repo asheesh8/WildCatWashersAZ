@@ -5,21 +5,53 @@ import Icon from '@/components/Icon.astro';
 import { landingsUnder } from '@/data/landing';
 import { planFor } from '@/data/plan';
 const crumbs = [{ name: 'Who we help', href: '/who-we-help/' }];
-const list = [...landingsUnder('/who-we-help/'), ...landingsUnder('/commercial/')];
+const first = (t: string) => t.split(/(?<=[.!?])\s+(?=[A-Z])/)[0];
+/* Each page's own lede is long; the index says what the page covers in one short line. */
+const plain: Record<string, string> = {
+  '/who-we-help/real-estate-agents/': 'Clean glass before the listing photos and showings. Inside and out, with hard water spots buffed off.',
+  '/who-we-help/property-managers/': 'Rental turnovers, vacation rentals and regular upkeep. Several properties can run on one schedule with one contact.',
+  '/who-we-help/painting-contractors/': 'We do the pre-paint wash, so you don’t haul the gear. Stucco, block walls, trim, fences and gates, washed ahead of your crew.',
+  '/who-we-help/builders-new-construction/': 'Builder dust and residue cleared before handover. We also pressure wash walls, walkways and driveways.',
+  '/who-we-help/hoas-communities/': 'Clubhouses, common areas, pools and rec centers on a schedule. Walkways and entries can be pressure washed too.',
+  '/who-we-help/senior-living/': 'Careful, quiet window cleaning for senior communities. We work around residents’ routines, early, late or on weekends.',
+  '/who-we-help/snowbirds-seasonal-residents/': 'Clean windows timed to the day you arrive. Share your travel dates and we schedule ahead. Nobody has to be home.',
+  '/commercial/storefronts-retail/': 'Clear storefront glass, entry doors and display windows. We come before open, after close or on weekends.',
+  '/commercial/office-buildings/': 'Business parks, professional offices and co-working spaces. We work before the workday, after hours or on weekends.',
+  '/commercial/medical-dental/': 'Cleaned around patient hours. Before patients arrive, once the doors close, or on a Saturday.',
+  '/commercial/restaurants-hospitality/': 'Scheduled before service or after close. Cafés, breweries, hotels, resorts and event venues can book any day.',
+  '/commercial/country-clubs-golf/': 'Clubhouse glass kept clear for members. Pro shops, dining rooms and fitness areas, cleaned before the first tee time.',
+  '/commercial/multifamily-apartments/': 'Leasing offices, clubhouses, pools and unit exteriors. One complex or a whole portfolio, on one schedule.',
+  '/commercial/commercial-solar/': 'Rooftop arrays, ground mounts and large installations. Cleaned by hand with deionized water. No harsh chemicals or stiff brushes.',
+  '/commercial/schools-churches-civic/': 'Scheduled around classes, services and events. Schools, daycares, churches, libraries and municipal buildings.',
+};
+const card = (l: { url: string; lede: string }) => ({ url: l.url, h1: planFor(l.url)!.h1, line: plain[l.url] ?? first(l.lede) });
+const groups = [
+  { title: 'People we work with', intro: 'Homeowners first, then the people who look after homes for a living.', items: landingsUnder('/who-we-help/').map(card) },
+  { title: 'Buildings and businesses', intro: 'Storefronts, offices, clubs and anything else with glass the public sees.', items: landingsUnder('/commercial/').map(card) },
+];
 ---
-<Base title="Who We Help: Homes, HOAs and Businesses | Wildcat Washers" description="Homeowners, snowbirds, HOAs, property managers, real estate agents, builders, painters and businesses across Greater Tucson. See how we work with each." breadcrumbs={crumbs}>
-  <PageHero eyebrow="Homes, communities and businesses" title="Who We Help" lede="Most of our work is for homeowners. We also work with the people and properties around them, and each one gets its own page below." crumbs={crumbs} rating={false} image="crew-yard-sign-patio" />
-  <section class="section-tight">
-    <div class="wrap">
-      <ul class="topics" role="list">
-        {list.map((l) => <li><a href={l.url}><strong>{planFor(l.url)!.h1}</strong><Icon name="arrow" size={20} /></a></li>)}
-      </ul>
-    </div>
-  </section>
+<Base title="Who We Help: Homes, HOAs and Businesses | Wildcat Washers" description="Homeowners, snowbirds, HOAs, property managers, real estate agents, builders, painters and businesses across Greater Tucson. See how we work with each." breadcrumbs={crumbs} format="CORE-06">
+  <PageHero title="Who We Help" lede="Most of our work is for homeowners. We also work with the people and properties around them, and each one gets its own page below." crumbs={crumbs} rating={false} image="crew-yard-sign-patio" />
+  {groups.map((g, i) => (
+    <section class:list={['section-tight', i === 1 && 'bg-mist']}>
+      <div class="wrap grp">
+        <div class="grp-head"><h2 class="h2">{g.title}</h2><p>{g.intro}</p></div>
+        <ul class="topics" role="list">
+          {g.items.map((l) => <li><a href={l.url}><strong>{l.h1}</strong><span>{l.line}</span><Icon name="arrow" size={20} /></a></li>)}
+        </ul>
+      </div>
+    </section>
+  ))}
 </Base>
 <style>
   .topics { list-style: none; padding: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
-  .topics a { display: flex; justify-content: space-between; gap: 1rem; align-items: center; min-height: 64px; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; background: #fff; box-shadow: var(--shadow-xs); }
+  .grp { display: grid; gap: 1.4rem; }
+  .grp-head { display: grid; gap: .5rem; max-width: 46rem; }
+  .grp-head p { font-size: 1.15rem; color: var(--ink-2); }
+  .topics span { color: var(--ink-2); font-size: 1.05rem; line-height: 1.45; grid-column: 1; }
+  .topics a :global(svg) { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  @media (max-width: 699px) { .topics span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
+  .topics a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; align-items: start; height: 100%; min-height: 64px; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; background: #fff; box-shadow: var(--shadow-xs); }
   @media (max-width: 699px) { .topics { gap: .6rem; } .topics a { min-height: 56px; padding: .8rem 1.1rem; } .topics strong { font-size: 1.08rem; } }
   .topics strong { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: var(--navy); }
   .topics :global(svg) { flex: none; color: var(--blue-700); }

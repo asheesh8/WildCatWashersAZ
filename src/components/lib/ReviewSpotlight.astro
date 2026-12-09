@@ -1,0 +1,41 @@
+---
+/**
+ * One review given room, with what was done and where. Exact text; long text cut at a sentence end.
+ * variant: side (quote left, who/where/what right) · card (centred card) · quiet (open text, thin rule; sits inside prose)
+ */
+import LxSection from './LxSection.astro';
+import { displayName, placeLabel, serviceLabels, type Review } from '@/data/reviews';
+import { trim, type Shell } from './shell';
+export interface Props extends Shell { review: Review; max?: number; note?: string; variant?: 'side' | 'card' | 'quiet' }
+const { review: r, max = 420, note, variant = 'side', ...shell } = Astro.props;
+const text = trim(r.text, max);
+const place = placeLabel(r);
+---
+<LxSection {...shell}>
+  <figure class:list={['rs', `rs-${variant}`]}>
+    <blockquote><p>“{text}”</p></blockquote>
+    <figcaption>
+      <span class="stars" role="img" aria-label="Five stars">★★★★★</span>
+      <strong>{displayName(r)}</strong>
+      {place && <span>{place}</span>}
+      <span>{r.platform}</span>
+      {serviceLabels(r).length > 0 && <span class="rs-svc">{serviceLabels(r).join(' · ')}</span>}
+      {note && <span class="rs-note">{note}</span>}
+    </figcaption>
+  </figure>
+</LxSection>
+<style>
+  .rs { margin: 0; display: grid; gap: 1.2rem; }
+  blockquote { margin: 0; }
+  blockquote p { font-family: var(--font-display); font-weight: 700; color: var(--navy); font-size: clamp(1.3rem, 1.05rem + 1.2vw, 2rem); line-height: 1.35; text-wrap: pretty; }
+  figcaption { display: grid; gap: .15rem; font-size: 1.04rem; color: var(--ink-2); align-content: start; }
+  figcaption strong { font-size: 1.15rem; color: var(--navy); }
+  .rs-svc { color: var(--blue-700); font-weight: 700; }
+  .rs-note { margin-top: .5rem; color: var(--ink-3); font-size: 1rem; }
+  @media (min-width: 900px) { .rs-side { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 3rem; } .rs-side figcaption { border-left: 3px solid var(--blue); padding-left: 1.3rem; } }
+  .rs-card { background: #fff; border-radius: var(--radius-lg); padding: clamp(1.4rem, 1rem + 2.5vw, 3rem); box-shadow: var(--shadow); text-align: center; justify-items: center; max-width: 900px; margin-inline: auto; }
+  .rs-card figcaption { justify-items: center; }
+  .rs-quiet { border-left: 4px solid var(--blue); padding-left: 1.3rem; gap: .7rem; }
+  .rs-quiet blockquote p { font-family: var(--font-body); font-weight: 500; font-size: 1.22rem; color: var(--ink); line-height: 1.6; }
+  .rs-quiet figcaption { display: flex; flex-wrap: wrap; gap: .2rem .8rem; align-items: center; }
+</style>

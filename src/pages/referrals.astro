@@ -1,10 +1,73 @@
 ---
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
-import { offers } from '@/data/business';
+import StepsRail from '@/components/r/StepsRail.astro';
+import Icon from '@/components/Icon.astro';
+import { offers, company, telHref } from '@/data/business';
 import { h1For } from '@/data/plan';
 const crumbs = [{ name: 'Refer a neighbor', href: '/referrals/' }];
+/* The program's own terms (business.ts offers.referral), set out as the order things happen in. */
+const steps = [
+  'We finish your job. About two hours after we’re done, you get a text and an email with your personal referral link.',
+  'Share the link with a neighbor, friend or family member. Text it, email it, or post it in your neighborhood group.',
+  'They book through the link before their service. That is how we know they came from you.',
+  'Both discounts apply. Their $25 comes off their first visit, and your $50 comes off your next one.',
+];
 ---
-<Base title="Refer a Neighbor: Give $25, Get $50 | Wildcat Washers" description="Refer a friend or neighbor to Wildcat Washers. They get $25 off their first service and you get $50 off your next one." breadcrumbs={crumbs}>
+<Base title="Refer a Neighbor: Give $25, Get $50 | Wildcat Washers" description="Refer a friend or neighbor to Wildcat Washers. They get $25 off their first service and you get $50 off your next one." breadcrumbs={crumbs} format="CORE-13">
   <PageHero eyebrow="Referral program" title={h1For('/referrals/', 'Refer a Neighbor')} lede={`${offers.referral.headline}. ${offers.referral.body}`} crumbs={crumbs} image="clean-patio-sliders" />
+  <section class="section-tight">
+    <div class="wrap split">
+      <div class="tile is-you"><p class="who">You get</p><p class="amt">$50</p><p class="what">off your next service</p></div>
+      <div class="tile"><p class="who">Your neighbor gets</p><p class="amt">$25</p><p class="what">off their first service</p></div>
+    </div>
+  </section>
+  <StepsRail title="How a referral works" steps={steps} tone="mist" />
+  <section class="section-tight">
+    <div class="wrap rule-grid">
+      <div class="rule-card">
+        <h2 class="h3">The one rule that matters</h2>
+        <p>A referral has to come through the link <strong>before</strong> the new customer’s first service. We can’t add it after the job is done.</p>
+        <p>Not sure whether a friend used your link? Have them call <a href={telHref}>{company.phone}</a> before they book and we’ll sort it out.</p>
+      </div>
+      <div class="why">
+        <h2 class="h3">Why referrals are how we grow</h2>
+        <p>Most of our new customers hear about us from someone next door. About a third of our reviews, 137 of them, were left on Nextdoor, the app where neighbors recommend businesses to each other. That’s also why we were named a Nextdoor Neighborhood Fave in 2025. When you send a friend our way, you both save. Customers tell the story themselves.</p>
+        <blockquote>“Jose did my neighbor and now he did me.”</blockquote>
+        <blockquote>“They had already washed some of our neighbors windows.”</blockquote>
+        <p class="src">From two of our five-star reviews. <a href="/reviews/">Read them all</a>.</p>
+        <p>Every job either of you books is covered by the <a href="/guarantee/">14-Day Spotless Guarantee</a>.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section-tight bg-mist">
+    <div class="wrap-narrow center"><p class="lede" style="margin-inline:auto">Already a customer? Look for the text two hours after your next clean. New here? Ask the friend who sent you for their link.</p></div>
+  </section>
+  <section class="section-tight">
+    <div class="wrap">
+      <h2 class="h3" style="margin-bottom:1rem">While you’re here</h2>
+      <ul class="chips" role="list">
+        <li><a href="/wildcat-club/"><Icon name="arrow" size={18} />The Wildcat Club</a></li>
+        <li><a href="/guarantee/"><Icon name="arrow" size={18} />Our guarantees</a></li>
+        <li><a href="/reviews/"><Icon name="arrow" size={18} />What neighbors say</a></li>
+      </ul>
+    </div>
+  </section>
 </Base>
+<style>
+  .rule-grid { display: grid; gap: 1.6rem; align-items: start; }
+  @media (min-width: 1000px) { .rule-grid { grid-template-columns: .9fr 1.1fr; gap: 3.5rem; } }
+  .rule-card { background: #fff; border: 2px solid var(--navy); border-left: 10px solid var(--blue); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .8rem; }
+  .rule-card p, .why p { font-size: 1.14rem; line-height: 1.6; }
+  .why { display: grid; gap: .9rem; }
+  .why blockquote { font-family: var(--font-display); font-weight: 800; font-size: var(--step-1); line-height: 1.3; color: var(--navy); border-left: 4px solid var(--blue); padding-left: 1rem; }
+  .why .src { font-size: 1rem; color: var(--ink-2); }
+  .split { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); max-width: 56rem; }
+  .tile { border-radius: var(--radius-lg); padding: clamp(1.4rem, 1rem + 2vw, 2.4rem); background: var(--blue-50); display: grid; gap: .2rem; }
+  .tile.is-you { background: var(--navy); color: #fff; }
+  .who { font-weight: 800; font-size: 1.1rem; }
+  .amt { font-family: var(--font-display); font-weight: 900; font-size: clamp(3.4rem, 2.4rem + 5vw, 6rem); line-height: .95; color: var(--navy); font-variation-settings: 'wdth' 112; }
+  .is-you .amt { color: var(--blue); }
+  .what { font-size: 1.15rem; }
+  @media (max-width: 599px) { .split { grid-template-columns: 1fr 1fr; gap: .6rem; } .tile { padding: 1rem; } .who, .what { font-size: 1rem; } }
+</style>

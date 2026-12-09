@@ -1,0 +1,38 @@
+---
+/**
+ * What's included, as checks. Pass `service` (slug) to use service.included, or `items`.
+ * variant: checks (two-column check list) · grid (cards with title + body) · numbered (ruled numbered rows)
+ */
+import LxSection from './LxSection.astro';
+import LxIcon from './LxIcon.astro';
+import DepthText from '../DepthText.astro';
+import { serviceBySlug } from '@/data/business';
+import type { Shell } from './shell';
+export interface Props extends Shell { service?: string; items?: { title: string; body?: string }[]; variant?: 'checks' | 'grid' | 'numbered' }
+const { service, items, variant = 'checks', ...shell } = Astro.props;
+const list = items ?? (service ? [...serviceBySlug[service].included] : []);
+---
+<LxSection {...shell}>
+  <ul class:list={['il', `il-${variant}`]} role="list">
+    {list.map((it, i) => (
+      <li>
+        {variant === 'numbered' ? <span class="il-n">{i + 1}</span> : <span class="il-c"><LxIcon name="check" size={variant === 'grid' ? 22 : 20} /></span>}
+        <div><strong>{it.title}</strong>{it.body && <p><DepthText text={it.body} /></p>}</div>
+      </li>
+    ))}
+  </ul>
+</LxSection>
+<style>
+  .il { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem 2rem; }
+  .il li { display: flex; gap: .8rem; align-items: flex-start; }
+  strong { font-weight: 800; color: var(--navy); font-size: 1.12rem; display: block; line-height: 1.3; }
+  p { margin-top: .25rem; color: var(--ink-2); font-size: 1.04rem; line-height: 1.5; }
+  .il-c { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: var(--navy); display: grid; place-items: center; }
+  .il-checks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .il-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+  .il-grid li { flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem; box-shadow: var(--shadow-xs); }
+  .il-grid .il-c { border-radius: 12px; width: 42px; height: 42px; background: var(--blue-100); }
+  .il-numbered { gap: 0; border-top: 2px solid var(--navy); }
+  .il-numbered li { padding: 1rem 0; border-bottom: 1px solid var(--line-strong); gap: 1.2rem; }
+  .il-n { flex: none; font-family: var(--font-display); font-weight: 850; font-size: 1.8rem; color: var(--blue-600); width: 2.4rem; line-height: 1; }
+</style>

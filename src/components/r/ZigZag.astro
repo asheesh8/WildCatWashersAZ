@@ -2,15 +2,16 @@
 /** Alternating photo / text rows. Each photo keeps its own shape; rows swap sides. */
 import Photo from './Photo.astro';
 import Icon from '../Icon.astro';
-export interface Props { title: string; intro?: string; rows: { title: string; body: string; photo?: string; href?: string; linkLabel?: string; /** A caption in place of the photo's own (town) caption. */ caption?: string }[]; tone?: 'plain' | 'mist'; startRight?: boolean }
-const { title, intro, rows, tone = 'plain', startRight = false } = Astro.props;
+export interface Props { title: string; intro?: string; rows: { title: string; body: string; photo?: string; href?: string; linkLabel?: string; /** A caption in place of the photo's own (town) caption. */ caption?: string }[]; tone?: 'plain' | 'mist'; startRight?: boolean; /** Format look: alternating rows, a row of cards, or a compact list. */ /** Phones: rows past this number wait behind a button. */ mmax?: number; look?: 'zigzag' | 'cards' | 'list' }
+const { title, intro, rows, tone = 'plain', startRight = false, look = 'zigzag', mmax } = Astro.props;
+const extra = mmax && rows.length > mmax ? rows.length - mmax : 0;
 ---
-<section class:list={['section zz', tone === 'mist' && 'bg-mist']}>
+<section class:list={['section zz', tone === 'mist' && 'bg-mist', look !== 'zigzag' && `zz-k-${look}`]} data-look={look}>
   <div class="wrap">
     <div class="zz-head"><h2 class="h2">{title}</h2>{intro && <p class="zz-intro">{intro}</p>}</div>
     <ul class="zz-list" role="list">
       {rows.map((r, i) => (
-        <li class:list={['zz-row', (i % 2 === 1) !== startRight && 'is-flip', !r.photo && 'no-photo']}>
+        <li class:list={['zz-row', (i % 2 === 1) !== startRight && 'is-flip', !r.photo && 'no-photo', extra > 0 && i >= (mmax ?? 0) && 'zz-extra']}>
           {r.photo && <Photo k={r.photo} shapes={[1, 4 / 3]} caption={r.caption ?? true} sizes="(min-width: 900px) 34vw, 88px" class="zz-ph" />}
           <div class="zz-copy">
             <h3 class="zz-t">{r.href ? <a href={r.href}>{r.title}</a> : r.title}</h3>
@@ -20,9 +21,18 @@ const { title, intro, rows, tone = 'plain', startRight = false } = Astro.props;
         </li>
       ))}
     </ul>
+    {extra > 0 && <button type="button" class="zz-toggle" aria-expanded="false">Show {extra} more</button>}
   </div>
 </section>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.zz-toggle').forEach((b) => b.addEventListener('click', () => { b.closest('.zz')?.classList.add('is-open'); b.hidden = true; }));
+</script>
 <style>
+  .zz-toggle { display: none; }
+  @media (max-width: 759px) {
+    :global(.js) .zz:not(.is-open) .zz-extra { display: none; }
+    :global(.js) .zz-toggle:not([hidden]) { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 1.2rem; padding: .7rem 1rem; border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--navy); font-weight: 700; font-size: 1.05rem; }
+  }
   .zz-head { display: grid; gap: .8rem; margin-bottom: clamp(1.4rem, 1rem + 2vw, 3rem); max-width: 50rem; }
   .zz-intro { font-size: 1.15rem; color: var(--ink-2); }
   .zz-list { list-style: none; padding: 0; display: grid; gap: clamp(1.8rem, 1rem + 3vw, 4rem); }
@@ -53,5 +63,26 @@ const { title, intro, rows, tone = 'plain', startRight = false } = Astro.props;
     .zz-t { font-size: 1.3rem; }
     .zz-copy p { font-size: 1.06rem; line-height: 1.5; }
     .zz-copy .text-link { display: none; }
+  }
+  @media (min-width: 900px) {
+    /* cards: photo on top, three across */
+    .zz-k-cards .zz-list { border-top: 0; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.4rem; }
+    .zz-k-cards .zz-row, .zz-k-cards .zz-row.is-flip { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 0 0 1.4rem; align-content: start; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-xs); }
+    .zz-k-cards .zz-row.is-flip :global(.zz-ph) { order: 0; }
+    .zz-k-cards .zz-row :global(.ph-frame) { aspect-ratio: 4 / 3 !important; border-radius: 0; }
+    .zz-k-cards .zz-row :global(figcaption) { display: none; }
+    .zz-k-cards .zz-copy { padding-inline: 1.3rem; }
+    .zz-k-cards .zz-row.no-photo { padding-top: 1.4rem; border-top: 6px solid var(--blue); }
+    .zz-k-cards .zz-t { font-size: 1.55rem; }
+    .zz-k-cards .zz-copy p { font-size: 1.08rem; }
+    /* list: small photo, name, line and link on one ruled row */
+    .zz-k-list .zz-row, .zz-k-list .zz-row.is-flip { grid-template-columns: 132px minmax(0, 1fr); gap: 1.8rem; padding-block: 1.2rem; }
+    .zz-k-list .zz-row.is-flip :global(.zz-ph) { order: 0; }
+    .zz-k-list .zz-row :global(.ph-frame) { aspect-ratio: 1 !important; }
+    .zz-k-list .zz-row :global(figcaption) { display: none; }
+    .zz-k-list .zz-row.no-photo { grid-template-columns: minmax(0, 1fr); }
+    .zz-k-list .zz-copy { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) auto; align-items: center; gap: 1rem 2rem; justify-items: stretch; }
+    .zz-k-list .zz-t { font-size: 1.5rem; }
+    .zz-k-list .zz-copy p { font-size: 1.1rem; }
   }
 </style>
