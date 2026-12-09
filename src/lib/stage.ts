@@ -1,32 +1,43 @@
 /**
  * Hero staging for place pages (towns, communities, service-in-town pages).
  * The format engine picks a hero look per page; staging sits on top of it so that pages
- * of one family do not open the same way at any width: some swap to the two full-width
- * looks (cover, ring), and every page takes its own mix of background, title mark,
- * button colour and (on phones and tablets) whether the photo or the title comes first.
- * Driven by the page's position in its family, so neighbours always differ.
+ * of one family do not open the same way at any width. Each page takes its own mix of
+ * background, title mark and button colour from its position in the family, and the
+ * hero plan (src/data/hero-plan.json, keyed by URL) names the opening itself: which
+ * look, whether the photo or the title comes first on phones, and the ground it sits on.
+ * The plan is worked out against the look-alike check so no two sibling pages share an
+ * arrangement at desktop, laptop or phone width.
  */
+import plan from '@/data/hero-plan.json';
+export type StageLook = 'cover' | 'ring' | 'full' | 'type' | 'strip' | 'tall' | 'duo' | 'sky' | 'ticket' | 'voice' | 'band' | 'pane' | 'own';
 export type Stage = {
-  look?: 'cover' | 'ring';
-  bg: 'own' | 'white' | 'flat' | 'range' | 'split';
+  look?: Exclude<StageLook, 'own'>;
+  /** The family's own hero component (place, postcard, field) stays. */
+  own?: boolean;
+  /** The hero plan (or a measuring build) named this page's opening. */
+  planned?: boolean;
+  bg: 'own' | 'white' | 'flat' | 'range' | 'split' | 'sky';
   mark: 'hl' | 'none' | 'under' | 'tab';
   btn: 'navy' | 'blue';
   lead: boolean;
 };
-const BG = ['own', 'white', 'flat', 'range', 'split'] as const;
+type Plan = { look?: StageLook; lead?: boolean; g?: 'light' | 'half' | 'sky' };
+const BG = ['own', 'white', 'flat', 'range'] as const;
 const MARK = ['hl', 'none', 'under', 'tab'] as const;
-const SWAP: Record<string, (i: number) => Stage['look']> = {
-  town: (i) => (i % 5 === 1 ? 'cover' : i % 5 === 3 ? 'ring' : undefined),
-  community: (i) => (i % 4 === 1 ? 'cover' : i % 4 === 3 ? 'ring' : undefined),
-  'service-town': (i) => (i % 4 === 2 ? 'cover' : i % 4 === 0 ? 'ring' : undefined),
-};
-export function stageFor(kind: 'town' | 'community' | 'service-town', i: number): Stage {
+/* Measuring builds: HERO_FORCE="look:lead" gives every place page the same opening. */
+const force = (import.meta.env.HERO_FORCE ?? process.env.HERO_FORCE ?? '') as string;
+export function stageFor(kind: 'town' | 'community' | 'service-town', i: number, url?: string): Stage {
   const k = kind === 'town' ? 0 : kind === 'community' ? 2 : 4;
+  let p: Plan = (url && (plan as Record<string, Plan>)[url]) || {};
+  if (force) { const [l, ld] = force.split(':'); p = { look: l as StageLook, lead: ld === '1', g: 'light' }; }
+  const bg = p.g === 'sky' ? 'sky' : p.g === 'half' ? 'split' : BG[(i * 2 + k) % BG.length];
   return {
-    look: SWAP[kind](i),
-    bg: BG[(i * 2 + k) % BG.length],
+    look: p.look && p.look !== 'own' ? p.look : undefined,
+    own: p.look === 'own',
+    planned: Boolean(p.look),
+    bg,
     mark: MARK[(i + k) % MARK.length],
     btn: i % 3 === 1 ? 'blue' : 'navy',
-    lead: i % 3 === 2,
+    lead: p.lead ?? i % 3 === 2,
   };
 }

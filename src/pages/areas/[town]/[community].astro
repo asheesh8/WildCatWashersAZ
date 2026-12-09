@@ -79,7 +79,7 @@ let sameOpen = false;
 let otherLook = '';
 for (const [xi, x] of communities.entries()) {
   const px = communityPhotos(x);
-  const look = stageFor('community', xi).look ?? formatFor(communityHref(x), 'community').picks.hero;
+  const look = stageFor('community', xi, communityHref(x)).look ?? formatFor(communityHref(x), 'community').picks.hero;
   const taken = (k: string) => inTown.has(`${x.parent}.${sceneOf(k)}`) || byLook.has(`${look}.${sceneOf(k)}`);
   const free = [px.hero, ...px.gallery].find((k) => !taken(k));
   const pick = free ?? px.hero;
@@ -156,11 +156,12 @@ const thinLines = d || set.count > 0 ? [] : [
 const thinLook = (['prose', 'list', 'cards'] as const)[vary(url, 3, 'thin')];
 const fmt = formatFor(url, 'community');
 /* With no second photo to lead with, the later sibling changes the shape around the shared photo instead. */
-const f = sameOpen && !leadNext ? { ...fmt.picks, hero: ['tall', 'sky', 'band'].includes(otherLook) ? 'ticket' : 'tall' } : fmt.picks;
-const st0 = stageFor('community', communities.findIndex((x) => x.slug === c.slug && x.town === c.town));
+const f = sameOpen && !leadNext && !(stageFor('community', 0, url).planned && !stageFor('community', 0, url).own) ? { ...fmt.picks, hero: ['tall', 'sky', 'band'].includes(otherLook) ? 'ticket' : 'tall' } : fmt.picks;
+const st0 = stageFor('community', communities.findIndex((x) => x.slug === c.slug && x.town === c.town), url);
 /* A staged shape gives way when it would repeat a sibling's opening photo in the same shape. */
-const st = sameOpen && !leadNext ? { ...st0, look: undefined } : st0;
-const heroVoice = !st.look && f.hero === 'voice' && featured;
+const st = sameOpen && !leadNext && !st0.planned ? { ...st0, look: undefined } : st0;
+const hk: string = st.look ?? f.hero;
+const heroVoice = hk === 'voice' && featured;
 const middle = alt === 'a' || alt === 'c' ? f.order.split('-').reverse() : f.order.split('-');
 const listNames = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
 const ticket = [
@@ -184,9 +185,9 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
   noindex={c.pending}
   format={fmt.id}
 >
-  {!st.look && f.hero === 'postcard'
+  {(st.own || !st.look) && f.hero === 'postcard'
     ? <HeroPostcard title={h1} lede={keepPhone(d?.answer ?? c.lead)} crumbs={crumbs} photo={hero} place={c.name} town={townName} kind={kindLabel} ctaHref={`/quote/?area=${town.slug}`} flip={flipHero} />
-    : <Hero look={st.look ?? f.hero} alt={(f.hero === 'postcard' ? 'tall' : f.hero) as any} stage={st} place={c.name} tk={(['dash', 'band', 'lined'] as const)[vary(url, 3, 'tk')]} title={h1} eyebrow={`${kindLabel} in ${townName}`} lede={keepPhone(d?.answer ?? c.lead)} crumbs={crumbs} photos={[hero, ...photos.gallery.slice(0, f.hero === 'sky' ? 2 : 1)]} ctaHref={`/quote/?area=${town.slug}`} review={featured} facts={ticket} factsTitle={`${c.name} at our desk`} flip={flipHero} track="community-hero" />}
+    : <Hero look={st.look ?? f.hero} alt={(f.hero === 'postcard' ? 'tall' : f.hero) as any} stage={st} place={c.name} tk={(['dash', 'band', 'lined'] as const)[vary(url, 3, 'tk')]} title={h1} eyebrow={`${kindLabel} in ${townName}`} lede={keepPhone(d?.answer ?? c.lead)} crumbs={crumbs} photos={[hero, ...photos.gallery.slice(0, ['sky', 'strip'].includes(hk) ? 2 : 1)]} ctaHref={`/quote/?area=${town.slug}`} review={featured} facts={ticket} factsTitle={`${c.name} at our desk`} flip={flipHero} track="community-hero" />}
   <TrustRow tone={f.trust} />
 
   <section class="section">
@@ -226,7 +227,7 @@ const description = d?.meta ?? fitDescription(`${c.name}, ${townName}: ${c.lead.
     )
   ) : (
     <><ServiceMix details={c.reviewDetails} reviews={c.reviewDetails ? undefined : set.local} place={c.name} variant={f.mix} tone="sky" width="narrow" />
-    <Filmstrip keys={photos.gallery} title={filmTitle} max={3} avoid={f.hero === 'postcard' ? [] : photos.gallery.slice(0, f.hero === 'sky' ? 2 : ['duo', 'band'].includes(f.hero) ? 1 : 0)} /></>
+    <Filmstrip keys={photos.gallery} title={filmTitle} max={3} avoid={hk === 'postcard' ? [] : photos.gallery.slice(0, ['sky', 'strip'].includes(hk) ? 2 : ['duo', 'band'].includes(hk) ? 1 : 0)} /></>
   ))}
 
   {/* Pages whose format sets the note below the intro carry it here, after the middle sections, so the page's second screen differs from its siblings. */}

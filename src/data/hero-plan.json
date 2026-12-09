@@ -1,0 +1,402 @@
+{
+ "/areas/casas-adobes/": {
+  "look": "strip",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/la-paloma/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/pima-canyon/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/sabino-canyon/": {
+  "look": "band",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/sabino-mountain/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/sin-vacas/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/skyline-bel-air-estates/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/skyline-country-club/": {
+  "look": "ring",
+  "lead": false,
+  "g": "half"
+ },
+ "/areas/catalina-foothills/ventana-canyon/": {
+  "look": "strip",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/catalina/": {
+  "look": "ticket",
+  "lead": false,
+  "g": "half"
+ },
+ "/areas/corona-de-tucson/": {
+  "look": "own",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/green-valley/canoa-ranch/": {
+  "look": "strip",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/green-valley/colonia-de-los-alamos/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/green-valley/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/green-valley/las-campanas/": {
+  "look": "pane",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/green-valley/legends/": {
+  "look": "band",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/green-valley/links-at-santa-rita-springs/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/green-valley/quail-creek/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/green-valley/springs-at-canoa/": {
+  "look": "sky",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/green-valley/torres-blancas/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/marana/canyon-pass/": {
+  "look": "duo",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/marana/continental-ranch/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/marana/continental-reserve/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/marana/del-webb-at-dove-mountain/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/marana/dove-mountain/": {
+  "look": "strip",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/marana/": {
+  "look": "sky",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/marana/sunflower-at-continental-ranch/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/marana/the-highlands-at-dove-mountain/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/oro-valley/canada-hills/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/oro-valley/": {
+  "look": "voice",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/oro-valley/la-reserve/": {
+  "look": "duo",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/oro-valley/oro-valley-country-club/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/oro-valley/rancho-vistoso/": {
+  "look": "voice",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/oro-valley/stone-canyon/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/oro-valley/sun-city-oro-valley/": {
+  "look": "strip",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/oro-valley/vistoso-village/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/saddlebrooke/": {
+  "look": "voice",
+  "lead": false,
+  "g": "half"
+ },
+ "/areas/saddlebrooke/saddlebrooke-one/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/saddlebrooke/saddlebrooke-ranch/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/saddlebrooke/saddlebrooke-two/": {
+  "look": "strip",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/saddlebrooke/the-preserve-at-saddlebrooke/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/sahuarita/": {
+  "look": "duo",
+  "lead": true,
+  "g": "half"
+ },
+ "/areas/sahuarita/madera-highlands/": {
+  "look": "ticket",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/sahuarita/rancho-resort/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/sahuarita/rancho-sahuarita/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/sahuarita/sonora-at-rancho-sahuarita/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/sonoita/": {
+  "look": "tall",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/tanque-verde/forty-niner-country-club-estates/": {
+  "look": "duo",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/tanque-verde/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/tanque-verde/indian-ridge-estates/": {
+  "look": "tall",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/tanque-verde/tucson-country-club-estates/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/tanque-verde/vactor-ranch/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/tubac/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/tucson/": {
+  "look": "ring",
+  "lead": false,
+  "g": "sky"
+ },
+ "/areas/tucson/rita-ranch/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/tucson/sam-hughes/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/tucson/tucson-estates/": {
+  "look": "voice",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/vail-az/academy-village/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/vail-az/del-webb-at-rancho-del-lago/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/vail-az/del-webb-at-rocking-k/": {
+  "look": "strip",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/vail-az/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/vail-az/rancho-del-lago/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/pressure-washing/green-valley/": {
+  "look": "voice",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-panel-cleaning/green-valley/": {
+  "look": "ring",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-panel-cleaning/marana/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-panel-cleaning/oro-valley/": {
+  "look": "own",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-panel-cleaning/sahuarita/": {
+  "look": "sky",
+  "lead": true,
+  "g": "light"
+ },
+ "/services/solar-screens/catalina-foothills/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-screens/green-valley/": {
+  "look": "duo",
+  "lead": false,
+  "g": "half"
+ },
+ "/services/solar-screens/oro-valley/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/services/window-cleaning/casas-adobes/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/window-cleaning/catalina-foothills/": {
+  "look": "band",
+  "lead": true,
+  "g": "light"
+ },
+ "/services/window-cleaning/green-valley/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/window-cleaning/marana/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/window-cleaning/oro-valley/": {
+  "look": "ring",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/window-cleaning/saddlebrooke/": {
+  "look": "tall",
+  "lead": false,
+  "g": "half"
+ },
+ "/services/window-cleaning/sahuarita/": {
+  "look": "voice",
+  "lead": false,
+  "g": "half"
+ },
+ "/services/window-cleaning/tanque-verde/": {
+  "look": "pane",
+  "lead": false,
+  "g": "sky"
+ },
+ "/services/window-cleaning/vail-az/": {
+  "look": "strip",
+  "lead": true,
+  "g": "light"
+ }
+}

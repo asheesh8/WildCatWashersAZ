@@ -27,7 +27,7 @@ const r = (k: string) => Math.min(1.5, Math.max(0.72, ratioOf(k)));
   <div class="wrap hp-top">
     <Breadcrumbs items={crumbs} />
     <h1 class="hp-h1">
-      {at >= 0 ? (<><span class="hp-pre">{before}</span> <span class="hp-name">{place}</span>{after && <span class="hp-pre">{/^[,:;.!?]/.test(after) ? '' : ' '}{after}</span>}</>) : <span class="hp-name is-full">{title}</span>}
+      {at >= 0 ? (<><span class="hp-pre">{before}</span> <span class="hp-name">{place}{/^[,:;.!?]/.test(after) ? after[0] : ''}</span>{after.replace(/^[,:;.!?]\s*/, '') && <span class="hp-pre"> {after.replace(/^[,:;.!?]\s*/, '')}</span>}</>) : <span class="hp-name is-full">{title}</span>}
     </h1>
     <p class="hp-proof"><span class="stars" aria-hidden="true">★★★★★</span> {proof.reviews} five-star reviews</p>
   </div>
