@@ -314,9 +314,29 @@
   "lead": false,
   "g": "light"
  },
+ "/services/pressure-washing/arizona-rooms/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/services/pressure-washing/driveways-garage-floors/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
  "/services/pressure-washing/green-valley/": {
   "look": "voice",
   "lead": false,
+  "g": "light"
+ },
+ "/services/pressure-washing/patios-pool-decks/": {
+  "look": "strip",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/pressure-washing/pre-paint-prep/": {
+  "look": "tall",
+  "lead": true,
   "g": "light"
  },
  "/services/solar-panel-cleaning/green-valley/": {
@@ -352,6 +372,11 @@
  "/services/solar-screens/oro-valley/": {
   "look": "pane",
   "lead": true,
+  "g": "light"
+ },
+ "/services/solar-screens/repair-rescreening/": {
+  "look": "sky",
+  "lead": false,
   "g": "light"
  },
  "/services/window-cleaning/casas-adobes/": {
@@ -397,6 +422,81 @@
  "/services/window-cleaning/vail-az/": {
   "look": "strip",
   "lead": true,
+  "g": "light"
+ },
+ "/commercial/commercial-solar/": {
+  "look": "ticket",
+  "lead": false,
+  "g": "light"
+ },
+ "/commercial/country-clubs-golf/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/commercial/medical-dental/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/commercial/multifamily-apartments/": {
+  "look": "strip",
+  "lead": false,
+  "g": "light"
+ },
+ "/commercial/office-buildings/": {
+  "look": "ring",
+  "lead": false,
+  "g": "half"
+ },
+ "/commercial/restaurants-hospitality/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/commercial/schools-churches-civic/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/commercial/storefronts-retail/": {
+  "look": "sky",
+  "lead": true,
+  "g": "half"
+ },
+ "/who-we-help/builders-new-construction/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/who-we-help/hoas-communities/": {
+  "look": "own",
+  "lead": true,
+  "g": "light"
+ },
+ "/who-we-help/painting-contractors/": {
+  "look": "strip",
+  "lead": false,
+  "g": "light"
+ },
+ "/who-we-help/property-managers/": {
+  "look": "tall",
+  "lead": false,
+  "g": "half"
+ },
+ "/who-we-help/real-estate-agents/": {
+  "look": "duo",
+  "lead": false,
+  "g": "light"
+ },
+ "/who-we-help/senior-living/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/who-we-help/snowbirds-seasonal-residents/": {
+  "look": "full",
+  "lead": false,
   "g": "light"
  }
 }

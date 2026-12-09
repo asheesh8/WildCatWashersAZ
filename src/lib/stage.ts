@@ -26,8 +26,8 @@ const BG = ['own', 'white', 'flat', 'range'] as const;
 const MARK = ['hl', 'none', 'under', 'tab'] as const;
 /* Measuring builds: HERO_FORCE="look:lead" gives every place page the same opening. */
 const force = (import.meta.env.HERO_FORCE ?? process.env.HERO_FORCE ?? '') as string;
-export function stageFor(kind: 'town' | 'community' | 'service-town', i: number, url?: string): Stage {
-  const k = kind === 'town' ? 0 : kind === 'community' ? 2 : 4;
+export function stageFor(kind: 'town' | 'community' | 'service-town' | 'landing', i: number, url?: string): Stage {
+  const k = kind === 'town' ? 0 : kind === 'community' ? 2 : kind === 'landing' ? 1 : 4;
   let p: Plan = (url && (plan as Record<string, Plan>)[url]) || {};
   if (force) { const [l, ld] = force.split(':'); p = { look: l as StageLook, lead: ld === '1', g: 'light' }; }
   const bg = p.g === 'sky' ? 'sky' : p.g === 'half' ? 'split' : BG[(i * 2 + k) % BG.length];
