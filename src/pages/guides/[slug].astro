@@ -117,7 +117,7 @@ const article = {
   <div class="read-bar" aria-hidden="true"></div>
   {first.hero === 'article'
     ? <HeroArticle title={row.h1} answer={answer} crumbs={crumbs} kind={kind} updated={{ iso: modified, label: updatedLabel }} minutes={isGuide ? minutes : undefined} ans={first.ans} tint={first.tint} align={f.lead === 'photo' ? 'center' : 'left'} />
-    : <Hero look={first.hero} title={row.h1} eyebrow={kind} answer={answer} meta={metaLine} crumbs={crumbs} photos={heroPhoto ? [heroPhoto] : []} cta={false} facts={ticket} factsTitle="What this answer covers" flip={vary(url, 2, 'hero') === 1} track="guide-hero" ans={first.ans} tint={first.tint} photoFirst={f.lead === 'photo' && Boolean(heroPhoto)} />}
+    : <Hero look={first.hero as any} title={row.h1} eyebrow={kind} answer={answer} meta={metaLine} crumbs={crumbs} photos={heroPhoto ? [heroPhoto] : []} cta={false} facts={ticket} factsTitle="What this answer covers" flip={vary(url, 2, 'hero') === 1} track="guide-hero" ans={first.ans} tint={first.tint} photoFirst={(first.stage ? first.stage.lead : f.lead === 'photo') && Boolean(heroPhoto)} stage={first.stage ? { bg: first.stage.bg === 'sky' || first.stage.bg === 'split' ? first.stage.bg : 'own', mark: 'none', btn: 'navy', lead: false, v: first.stage.v } : undefined} alt="tall" />}
 
   <article class:list={['section-tight art', toc && 'has-toc', f.secs === 'cards' && 'bg-mist']} data-toc={toc ? f.toc : 'none'} data-secs={f.secs} data-do={f.do}>
     <div class:list={[tocSide ? 'wrap art-grid' : rail ? 'wrap art-rail' : 'wrap-narrow', 'body', toc && `toc-${f.toc}`]} data-rail={rail ? 'do' : undefined}>

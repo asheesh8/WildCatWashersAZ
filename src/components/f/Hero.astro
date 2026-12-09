@@ -63,7 +63,7 @@ export interface Props {
   /** Phones: the picture comes before the answer. */
   photoFirst?: boolean;
   /** Place pages: staging on top of the look (src/lib/stage.ts). */
-  stage?: { bg?: 'own' | 'white' | 'flat' | 'range' | 'split' | 'sky'; mark?: 'hl' | 'none' | 'under' | 'tab'; btn?: 'navy' | 'blue'; lead?: boolean };
+  stage?: { bg?: 'own' | 'white' | 'flat' | 'range' | 'split' | 'sky'; mark?: 'hl' | 'none' | 'under' | 'tab'; btn?: 'navy' | 'blue'; lead?: boolean; v?: number };
   /** The place name inside the title, for the title mark. */
   place?: string;
   /** The look to use when a staged look can't be built from this page's photos. */
@@ -103,7 +103,7 @@ if (quote.length > 260) {
 }
 const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
 ---
-<section class:list={['fh', `fh-${look}`, flip && 'is-flip', answer && 'has-answer', answer && ans !== 'card' && `fh-a-${ans}`, tint !== 'own' && `fh-t-${tint}`, photoFirst && 'is-photo-first', stage?.bg && stage.bg !== 'own' && `sbg-${stage.bg}`, stage?.lead && 'is-lead']} data-hero={look} data-ans={answer ? ans : undefined} data-tint={tint} data-stage={stage ? `${stage.bg}-${stage.mark}-${stage.btn}-${stage.lead ? 'photo' : 'title'}` : undefined}>
+<section class:list={['fh', `fh-${look}`, flip && 'is-flip', answer && 'has-answer', answer && ans !== 'card' && `fh-a-${ans}`, tint !== 'own' && `fh-t-${tint}`, photoFirst && 'is-photo-first', stage?.bg && stage.bg !== 'own' && `sbg-${stage.bg}`, stage?.lead && 'is-lead', answer && stage?.v === 1 && ['tall', 'ring', 'duo', 'pane'].includes(look) && 'av-under', answer && stage?.v === 2 && look === 'tall' && 'av-mid']} data-hero={look} data-ans={answer ? ans : undefined} data-tint={tint} data-stage={stage ? `${stage.bg}-${stage.mark}-${stage.btn}-${stage.lead ? 'photo' : 'title'}` : undefined}>
   {look === 'cover' && (
     <div class="fh-cover-photo">
       <Photo k={shots[0]} ratio={3.2} eager look="bare" sizes="100vw" widths={[640, 900, 1280, 1600, 1920]} />
@@ -151,7 +151,9 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
     )}
     {look === 'tall' && (
       <div class="fh-media fh-block">
-        <Photo k={shots[0]} shapes={[0.8, 0.9, 1]} eager sizes="(min-width: 1000px) 34vw, 92vw" widths={[400, 600, 800, 1000]} caption />
+        {answer && stage?.v === 2
+          ? <Photo k={shots[0]} ratio={3.2} eager sizes="(min-width: 1000px) min(1240px, 96vw), 92vw" widths={[640, 900, 1280, 1600, 1920]} caption />
+          : <Photo k={shots[0]} shapes={[0.8, 0.9, 1]} eager sizes="(min-width: 1000px) 34vw, 92vw" widths={[400, 600, 800, 1000]} caption />}
       </div>
     )}
     {look === 'type' && (
@@ -400,6 +402,48 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
   section.fh.fh-cover.sbg-white .fh-grid { box-shadow: none; border: 1px solid var(--line); border-top: 6px solid var(--navy); }
   .fh-tab { display: inline-flex; align-items: center; gap: .4rem; background: var(--navy); color: #fff; font-weight: 800; font-size: 1rem; padding: .35rem .95rem .35rem .7rem; border-radius: 999px; }
   .fh-tab :global(svg) { color: var(--blue); }
+
+  /* Answer pages, second setting: headline beside the photo, the answer across the full width under both. */
+  @media (min-width: 1000px) {
+    .av-under .fh-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, .5fr); grid-template-rows: auto auto 1fr auto auto; column-gap: clamp(2rem, 4vw, 4rem); row-gap: .9rem; align-items: start; }
+    .av-under .fh-copy { display: contents; }
+    .av-under .fh-copy > :global(*) { grid-column: 1; }
+    .av-under .fh-media { grid-column: 2; grid-row: 1 / 4; align-self: center; order: 0 !important; width: 100%; max-width: 300px; justify-self: end; }
+    .av-under .fh-copy > .fh-answer { grid-column: 1 / -1; grid-row: 4; max-width: none; }
+    .av-under .fh-copy > .fh-meta { grid-column: 1 / -1; grid-row: 5; }
+    .av-under .fh-copy > :global(.htitle) { max-width: 26ch; }
+  }
+  @media (max-width: 999px) {
+    .av-under:not(.is-photo-first) .fh-grid { display: grid; grid-template-columns: minmax(0, 1fr) 31%; column-gap: .9rem; align-items: center; }
+    .av-under:not(.is-photo-first) .fh-grid > .fh-copy > :global(*) { grid-column: 1 / -1; }
+    .av-under:not(.is-photo-first) .fh-grid > .fh-copy > .fh-eyebrow { grid-column: 1; grid-row: 2; }
+    .av-under:not(.is-photo-first) .fh-grid > .fh-copy > :global(.htitle) { grid-column: 1; grid-row: 3; }
+    .av-under:not(.is-photo-first) .fh-media { grid-column: 2; grid-row: 2 / 4; width: 100%; padding: 0; order: 0; }
+    .av-under:not(.is-photo-first) .fh-media :global(.ph-frame) { aspect-ratio: 1 !important; }
+    .av-under:not(.is-photo-first) .fh-sill, .av-under:not(.is-photo-first) .fh-media :global(figcaption), .av-under:not(.is-photo-first) .fh-pair :global(.fh-p2) { display: none; }
+    .av-under:not(.is-photo-first) .fh-block::before { inset: 8px -6px -6px 8px; }
+    .av-under:not(.is-photo-first) .fh-sash { border-width: 6px; border-bottom-width: 6px; border-radius: 10px; }
+    .av-under:not(.is-photo-first) .fh-rings :global(.fh-r1 .ph-frame) { border-width: 5px; outline-width: 4px; }
+    .av-under:not(.is-photo-first) .fh-pair { padding: 0; }
+  }
+
+  /* Answer pages, third setting: the photo as one strip across. */
+  .av-mid .fh-block { width: 100% !important; max-width: none; padding: 0; justify-self: stretch; align-self: stretch; }
+  .av-mid .fh-block::before { display: none; }
+  .av-mid .fh-block :global(.ph-frame) { aspect-ratio: auto !important; height: clamp(104px, 17vw, 230px); border-radius: var(--radius-lg); }
+  @media (min-width: 1000px) {
+    .av-mid .fh-grid { grid-template-columns: minmax(0, 1fr) !important; row-gap: 1.3rem; }
+    .av-mid .fh-copy { display: contents; }
+    .av-mid .fh-copy > :global(.crumbs) { order: -2; }
+    .av-mid .fh-media { order: -1 !important; }
+    .av-mid .fh-answer { max-width: none; }
+    .av-mid .fh-copy :global(.htitle) { max-width: 30ch; }
+  }
+  @media (max-width: 999px) {
+    .av-mid .fh-media { order: 1 !important; }
+    .av-mid .fh-grid > .fh-copy > .fh-answer { order: 2 !important; }
+    .av-mid .fh-grid > .fh-copy > .fh-meta { order: 3 !important; }
+  }
 
   /* Answer settings and opening tints (format axes for guides). */
   .fh-a-navy .fh-answer { background: var(--navy); border-color: var(--navy); }

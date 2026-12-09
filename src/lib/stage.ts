@@ -20,16 +20,18 @@ export type Stage = {
   mark: 'hl' | 'none' | 'under' | 'tab';
   btn: 'navy' | 'blue';
   lead: boolean;
+  /** Answer pages: 1 sets the answer under the headline and photo (a thumbnail beside the headline on phones); 2 runs the photo as a strip across (above the headline on wide screens, under it on phones). */
+  v?: number;
 };
-type Plan = { look?: StageLook; lead?: boolean; g?: 'light' | 'half' | 'sky' };
+type Plan = { look?: StageLook; lead?: boolean; g?: 'light' | 'half' | 'sky'; v?: number };
 const BG = ['own', 'white', 'flat', 'range'] as const;
 const MARK = ['hl', 'none', 'under', 'tab'] as const;
 /* Measuring builds: HERO_FORCE="look:lead" gives every place page the same opening. */
 const force = (import.meta.env.HERO_FORCE ?? process.env.HERO_FORCE ?? '') as string;
-export function stageFor(kind: 'town' | 'community' | 'service-town' | 'landing' | 'core' | 'hub', i: number, url?: string): Stage {
+export function stageFor(kind: 'town' | 'community' | 'service-town' | 'landing' | 'core' | 'hub' | 'guide', i: number, url?: string): Stage {
   const k = kind === 'town' ? 0 : kind === 'community' ? 2 : kind === 'landing' ? 1 : kind === 'core' ? 3 : kind === 'hub' ? 5 : 4;
   let p: Plan = (url && (plan as Record<string, Plan>)[url]) || {};
-  if (force && (kind !== 'core' || force.split(':')[2] === 'core')) { const [l, ld] = force.split(':'); p = { look: l as StageLook, lead: ld === '1', g: 'light' }; }
+  if (force && (kind !== 'core' || force.split(':')[2] === 'core')) { const [l, ld] = force.split(':'); p = { look: l as StageLook, lead: ld === '1', g: (force.split(':')[4] || 'light') as Plan['g'], v: Number(force.split(':')[3] || 0) }; }
   const bg = p.g === 'sky' ? 'sky' : p.g === 'half' ? 'split' : BG[(i * 2 + k) % BG.length];
   return {
     look: p.look && p.look !== 'own' ? p.look : undefined,
@@ -39,5 +41,6 @@ export function stageFor(kind: 'town' | 'community' | 'service-town' | 'landing'
     mark: MARK[(i + k) % MARK.length],
     btn: i % 3 === 1 ? 'blue' : 'navy',
     lead: p.lead ?? i % 3 === 2,
+    v: p.v ?? 0,
   };
 }
