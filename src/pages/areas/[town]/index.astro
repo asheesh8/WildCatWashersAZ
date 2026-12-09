@@ -16,6 +16,7 @@ import PlaceDigest from '@/components/lib/PlaceDigest.astro';
 import Directory from '@/components/r/Directory.astro';
 import PullQuote from '@/components/r/PullQuote.astro';
 import { vary, say } from '@/lib/vary';
+import { stageFor } from '@/lib/stage';
 import TrustRow from '@/components/TrustRow.astro';
 import ReviewSetBlock from '@/components/ReviewSetBlock.astro';
 import FaqList from '@/components/FaqList.astro';
@@ -107,7 +108,8 @@ const diyItems = [...diyGuides, ...askedElsewhere.filter((f) => !diyGuides.some(
 /* Format (src/lib/format.ts): this town's own hero, section looks and running order. */
 const fmt = formatFor(url, 'town');
 const f = fmt.picks;
-const heroVoice = f.hero === 'voice' && featured;
+const st = stageFor('town', towns.findIndex((x) => x.slug === t.slug));
+const heroVoice = !st.look && f.hero === 'voice' && featured;
 const alsoHoa = vary(url, 3, 'alsohoa');
 /* Sonoita came out with Catalina's run of sections, so its middle runs the other way. */
 const middle = t.slug === 'sonoita' ? f.order.split('-').reverse() : f.order.split('-');
@@ -124,9 +126,9 @@ const revTitle = set.count ? say(url, 'rev-h', [`What ${t.name} neighbors say`, 
   ctaPlace={t.slug === 'vail-az' ? t.name : t.name.replace(/ AZ$/, '')}
   format={fmt.id}
 >
-  {f.hero === 'place'
+  {!st.look && f.hero === 'place'
     ? <HeroPlace title={title} place={t.name} lede={keepPhone(d?.answer ?? t.intro)} crumbs={crumbs} photos={strip} ctaHref={`/quote/?area=${t.slug}`} />
-    : <Hero look={f.hero} title={title} lede={keepPhone(d?.answer ?? t.intro)} crumbs={crumbs} photos={strip} ctaHref={`/quote/?area=${t.slug}`} review={featured} flip={vary(url, 2, 'hero') === 1} track="town-hero" size="xl" />}
+    : <Hero look={st.look ?? f.hero} alt={(f.hero === 'place' ? 'tall' : f.hero) as any} stage={st} place={t.name} title={title} lede={keepPhone(d?.answer ?? t.intro)} crumbs={crumbs} photos={strip} ctaHref={`/quote/?area=${t.slug}`} review={featured} flip={vary(url, 2, 'hero') === 1} track="town-hero" size="xl" />}
   <TrustRow tone={f.trust} />
 
   {d?.sections && <DepthSections sections={d.sections} look={f.depth} heading={d.heading ?? `${t.name}, up close`} intro={d.answer ? t.intro : undefined} mfold />}

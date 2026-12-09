@@ -1,13 +1,15 @@
 ---
 /** The H1, sized by length: short titles stay bold uppercase headlines, long or
     question titles read as sentences so they fit in four lines on a phone. */
-export interface Props { title: string; class?: string; size?: 'xl' | 'lg' | 'md' }
-const { title, class: cls, size = 'lg' } = Astro.props;
+export interface Props { title: string; class?: string; size?: 'xl' | 'lg' | 'md'; /** A place name inside the title to mark. */ place?: string; mark?: 'hl' | 'under' | 'none' | 'tab' }
+const { title, class: cls, size = 'lg', place, mark = 'none' } = Astro.props;
+const at = place && mark === 'hl' ? title.indexOf(place) : -1;
+const parts: { t: string; m?: boolean }[] = at >= 0 ? [{ t: title.slice(0, at) }, { t: place!, m: true }, { t: title.slice(at + place!.length) }] : [{ t: title }];
 const long = title.trim().split(/\s+/).length > 5 || title.trim().endsWith('?');
 /* A single long word (SaddleBrooke) in uppercase is wider than a small phone at full size. */
 const bigWord = Math.max(...title.split(/\s+/).map((w) => w.length)) >= 11;
 ---
-<h1 class:list={['htitle', `ht-${size}`, long && 'is-long', bigWord && 'has-big-word', cls]}>{title.split(/(5-in-1)/).map((p) => (p === '5-in-1' ? <span class="nowrap">{p}</span> : p))}<slot /></h1>
+<h1 class:list={['htitle', `ht-${size}`, long && 'is-long', bigWord && 'has-big-word', mark === 'under' && 'ht-under', cls]}>{parts.map((x) => x.m ? <span class="hmark">{x.t}</span> : x.t.split(/(5-in-1)/).map((p) => (p === '5-in-1' ? <span class="nowrap">{p}</span> : p)))}<slot /></h1>
 <style>
   .htitle { font-family: var(--font-display); font-weight: 900; color: var(--navy); line-height: 1; letter-spacing: -0.015em; text-transform: uppercase; font-variation-settings: 'wdth' 110; overflow-wrap: break-word; max-width: 20ch; }
   .ht-lg { font-size: clamp(2rem, 1.35rem + 2.6vw, 3.4rem); }
@@ -19,4 +21,6 @@ const bigWord = Math.max(...title.split(/\s+/).map((w) => w.length)) >= 11;
   .ht-xl.is-long { font-size: clamp(1.85rem, 1.3rem + 2.5vw, 3.4rem); }
   .ht-md.is-long { font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.6rem); }
   .nowrap { white-space: nowrap; }
+  .hmark { color: var(--blue-700); }
+  .ht-under::after { content: ''; display: block; width: min(7rem, 40%); height: 8px; border-radius: 99px; background: var(--blue); margin-top: .55em; }
 </style>
