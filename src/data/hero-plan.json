@@ -498,5 +498,95 @@
   "look": "full",
   "lead": false,
   "g": "light"
+ },
+ "/about/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/guarantee/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/awards/": {
+  "look": "tall",
+  "lead": true,
+  "g": "half"
+ },
+ "/wash-it-forward/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/how-it-works/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/reviews/": {
+  "look": "band",
+  "lead": false,
+  "g": "half"
+ },
+ "/commercial/": {
+  "look": "pane",
+  "lead": false,
+  "g": "light"
+ },
+ "/wildcat-club/": {
+  "look": "duo",
+  "lead": false,
+  "g": "sky"
+ },
+ "/referrals/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/who-we-help/": {
+  "look": "ring",
+  "lead": false,
+  "g": "light"
+ },
+ "/faq/": {
+  "look": "sky",
+  "lead": false,
+  "g": "half"
+ },
+ "/guides/": {
+  "look": "type",
+  "lead": false,
+  "g": "half"
+ },
+ "/services/pressure-washing/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/screen-repair/": {
+  "look": "ticket",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-panel-cleaning/": {
+  "look": "ring",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-panel-pigeon-proofing/": {
+  "look": "band",
+  "lead": true,
+  "g": "light"
+ },
+ "/services/solar-screens/": {
+  "look": "sky",
+  "lead": true,
+  "g": "light"
+ },
+ "/services/window-cleaning/": {
+  "look": "duo",
+  "lead": false,
+  "g": "half"
  }
 }

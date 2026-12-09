@@ -6,6 +6,8 @@ import Icon from './Icon.astro';
 import LoopVideo from './LoopVideo.astro';
 import { img, altFor, hasImg, focusFor, cropFor, bandFor } from '@/data/media';
 import { company, cta, telHref, proof } from '@/data/business';
+import Hero from './f/Hero.astro';
+import { stageFor } from '@/lib/stage';
 export interface Props {
   eyebrow?: string;
   title: string;
@@ -21,6 +23,10 @@ export interface Props {
   trust?: boolean;
 }
 const { eyebrow, title, lede, crumbs = [], image, ctaLabel = cta.primary, ctaHref = cta.quoteHref, rating = true, video, trust = false } = Astro.props;
+/* The hero plan (src/lib/stage.ts) can give a hand-built page one of the format openings in place of this one. */
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const st = stageFor('core', path.length, path);
+const planned = Boolean(st.look) && !video && !Astro.slots.has('default');
 const photo = image && hasImg(image) ? img(image) : null;
 /* The photo is cropped at build time to the 4:3.3 frame (anchored on its focus),
    so the frame shows it whole on desktop. On phones the frame is a wider band;
@@ -46,6 +52,7 @@ const band = photo && image && bandFor(image)
 const bandSrcset = band.map((b, i) => `${b.src} ${[480, 640, 720, 800, 960][i]}w`).join(', ');
 const long = title.trim().split(/\s+/).length > 5 || title.trim().endsWith('?');
 ---
+{planned ? <Hero look={st.look!} alt="tall" stage={st} title={title} eyebrow={eyebrow} lede={lede} crumbs={crumbs} photos={image ? [image] : []} ctaLabel={ctaLabel} ctaHref={ctaHref} track="page-hero" size="xl" /> : (
 <section class:list={['phero', (photo || video) && 'has-photo', trust && 'has-trow']}>
   <div class="wrap phero-grid">
     <div class="phero-copy">
@@ -89,6 +96,7 @@ const long = title.trim().split(/\s+/).length > 5 || title.trim().endsWith('?');
     )}
   </div>
 </section>
+)}
 
 <style>
   .phero {
