@@ -110,7 +110,7 @@
   "g": "half"
  },
  "/areas/marana/continental-ranch/": {
-  "look": "type",
+  "look": "voice",
   "lead": false,
   "g": "light"
  },
@@ -180,8 +180,8 @@
   "g": "light"
  },
  "/areas/oro-valley/vistoso-village/": {
-  "look": "type",
-  "lead": false,
+  "look": "ring",
+  "lead": true,
   "g": "light"
  },
  "/areas/saddlebrooke/": {
@@ -592,40 +592,37 @@
  "/guides/are-pigeons-under-solar-panels-a-problem/": {
   "look": "tall",
   "lead": false,
-  "g": "light",
-  "v": 2
- },
- "/guides/are-window-cleaners-licensed-and-insured-arizona/": {
-  "look": "duo",
-  "lead": false,
-  "g": "light",
-  "v": 1
- },
- "/guides/best-time-of-year-to-clean-solar-panels/": {
-  "look": "cover",
-  "lead": false,
   "g": "light"
  },
- "/guides/best-time-of-year-to-clean-windows-tucson/": {
+ "/guides/are-window-cleaners-licensed-and-insured-arizona/": {
   "look": "ring",
   "lead": true,
   "g": "light"
  },
- "/guides/best-window-cleaning-company-tucson/": {
-  "look": "band",
+ "/guides/best-time-of-year-to-clean-solar-panels/": {
+  "look": "ticket",
   "lead": false,
-  "g": "sky"
+  "g": "light"
+ },
+ "/guides/best-time-of-year-to-clean-windows-tucson/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/best-window-cleaning-company-tucson/": {
+  "look": "tall",
+  "lead": true,
+  "g": "light"
  },
  "/guides/bird-droppings-on-solar-panels/": {
-  "look": "sky",
+  "look": "full",
   "lead": false,
-  "g": "sky"
+  "g": "light"
  },
  "/guides/can-hard-water-stains-be-removed-from-windows/": {
-  "look": "pane",
+  "look": "band",
   "lead": false,
-  "g": "light",
-  "v": 1
+  "g": "light"
  },
  "/guides/can-i-clean-my-own-solar-panels/": {
   "look": "tall",
@@ -633,15 +630,14 @@
   "g": "light"
  },
  "/guides/can-i-clean-my-own-windows/": {
-  "look": "pane",
+  "look": "type",
   "lead": false,
-  "g": "light",
-  "v": 1
+  "g": "sky"
  },
  "/guides/can-oil-and-rust-stains-be-removed-from-concrete/": {
   "look": "band",
   "lead": false,
-  "g": "light"
+  "g": "sky"
  },
  "/guides/can-pressure-washing-damage-stucco/": {
   "look": "band",
@@ -670,14 +666,15 @@
   "v": 2
  },
  "/guides/cleaning-divided-light-french-pane-windows/": {
-  "look": "sky",
-  "lead": true,
+  "look": "band",
+  "lead": false,
   "g": "sky"
  },
  "/guides/do-i-need-to-be-home-for-window-cleaning/": {
-  "look": "ring",
-  "lead": true,
-  "g": "light"
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
  },
  "/guides/do-i-tip-window-cleaners/": {
   "look": "ticket",
@@ -687,7 +684,7 @@
  "/guides/do-solar-screens-save-on-cooling-costs/": {
   "look": "band",
   "lead": false,
-  "g": "light"
+  "g": "sky"
  },
  "/guides/do-window-cleaners-charge-extra-for-screens-and-tracks/": {
   "look": "pane",
@@ -695,35 +692,36 @@
   "g": "sky"
  },
  "/guides/do-windows-get-dirtier-near-open-desert/": {
-  "look": "sky",
-  "lead": true,
-  "g": "sky"
- },
- "/guides/do-you-clean-skylights-and-high-windows/": {
-  "look": "full",
-  "lead": false,
-  "g": "light"
- },
- "/guides/does-cleaning-void-solar-warranty/": {
   "look": "band",
   "lead": false,
   "g": "light"
  },
- "/guides/does-pigeon-proofing-damage-roof-or-warranty/": {
-  "look": "pane",
-  "lead": false,
-  "g": "sky",
-  "v": 1
- },
- "/guides/does-rain-clean-solar-panels/": {
-  "look": "ring",
+ "/guides/do-you-clean-skylights-and-high-windows/": {
+  "look": "band",
   "lead": false,
   "g": "light"
  },
- "/guides/fogged-double-pane-window-can-it-be-cleaned/": {
+ "/guides/does-cleaning-void-solar-warranty/": {
   "look": "pane",
-  "lead": true,
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/does-pigeon-proofing-damage-roof-or-warranty/": {
+  "look": "ring",
+  "lead": false,
+  "g": "light",
+  "v": 1
+ },
+ "/guides/does-rain-clean-solar-panels/": {
+  "look": "ticket",
+  "lead": false,
   "g": "sky"
+ },
+ "/guides/fogged-double-pane-window-can-it-be-cleaned/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 1
  },
  "/guides/getting-your-home-ready-to-sell/": {
   "look": "band",
@@ -731,40 +729,41 @@
   "g": "sky"
  },
  "/guides/handyman-or-window-cleaning-company/": {
-  "look": "band",
-  "lead": false,
-  "g": "sky"
- },
- "/guides/hard-water-and-your-windows/": {
   "look": "full",
   "lead": false,
   "g": "light"
  },
+ "/guides/hard-water-and-your-windows/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
  "/guides/how-far-outside-tucson-do-you-travel/": {
-  "look": "duo",
+  "look": "ring",
   "lead": true,
   "g": "light"
  },
  "/guides/how-long-do-solar-screens-last/": {
   "look": "tall",
   "lead": false,
+  "g": "light"
+ },
+ "/guides/how-long-does-window-cleaning-take/": {
+  "look": "tall",
+  "lead": false,
   "g": "light",
   "v": 1
  },
- "/guides/how-long-does-window-cleaning-take/": {
-  "look": "ticket",
-  "lead": false,
-  "g": "light"
- },
  "/guides/how-much-do-solar-screens-cost/": {
   "look": "ring",
-  "lead": false,
+  "lead": true,
   "g": "light"
  },
  "/guides/how-much-does-pigeon-proofing-cost/": {
-  "look": "pane",
-  "lead": true,
-  "g": "sky"
+  "look": "tall",
+  "lead": false,
+  "g": "light",
+  "v": 2
  },
  "/guides/how-much-does-pressure-washing-cost-tucson/": {
   "look": "band",
@@ -779,122 +778,130 @@
  "/guides/how-much-does-window-cleaning-cost-tucson/": {
   "look": "pane",
   "lead": false,
-  "g": "sky"
+  "g": "light",
+  "v": 1
  },
  "/guides/how-much-output-do-dirty-solar-panels-lose/": {
-  "look": "ring",
+  "look": "tall",
   "lead": false,
   "g": "sky",
-  "v": 1
+  "v": 2
  },
  "/guides/how-often-clean-solar-panels-tucson/": {
   "look": "pane",
-  "lead": true,
-  "g": "sky"
- },
- "/guides/how-often-clean-windows-tucson/": {
-  "look": "band",
-  "lead": true,
-  "g": "sky"
- },
- "/guides/how-often-pressure-wash-driveway-arizona/": {
-  "look": "duo",
   "lead": false,
   "g": "sky",
   "v": 1
+ },
+ "/guides/how-often-clean-windows-tucson/": {
+  "look": "ring",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/how-often-pressure-wash-driveway-arizona/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
  },
  "/guides/how-soon-can-a-window-cleaner-come-out/": {
   "look": "tall",
   "lead": false,
-  "g": "light"
+  "g": "light",
+  "v": 1
  },
  "/guides/how-to-choose-a-window-cleaner/": {
-  "look": "cover",
-  "lead": false,
-  "g": "light"
- },
- "/guides/how-to-compare-window-cleaning-quotes/": {
-  "look": "type",
-  "lead": false,
-  "g": "light"
- },
- "/guides/how-to-get-pigeons-out-from-under-solar-panels/": {
-  "look": "full",
-  "lead": false,
-  "g": "light"
- },
- "/guides/how-to-keep-windows-clean-longer/": {
-  "look": "pane",
-  "lead": true,
-  "g": "light"
- },
- "/guides/how-to-prepare-for-window-cleaning/": {
-  "look": "tall",
-  "lead": false,
-  "g": "sky",
-  "v": 2
- },
- "/guides/how-to-stop-sprinklers-spotting-windows/": {
-  "look": "duo",
-  "lead": true,
-  "g": "light"
- },
- "/guides/is-a-pressure-washer-safe-on-windows/": {
-  "look": "tall",
-  "lead": false,
-  "g": "sky",
-  "v": 2
- },
- "/guides/is-dawn-or-vinegar-good-for-windows/": {
-  "look": "sky",
-  "lead": false,
-  "g": "light"
- },
- "/guides/is-hard-water-damage-on-glass-permanent/": {
-  "look": "sky",
-  "lead": false,
-  "g": "light"
- },
- "/guides/is-it-safe-to-let-window-cleaners-inside/": {
-  "look": "ring",
-  "lead": true,
-  "g": "light"
- },
- "/guides/is-pressure-washing-safe-for-desert-landscaping/": {
-  "look": "type",
-  "lead": false,
-  "g": "light"
- },
- "/guides/is-professional-window-cleaning-worth-it/": {
-  "look": "ticket",
-  "lead": false,
-  "g": "sky"
- },
- "/guides/is-solar-panel-cleaning-worth-it/": {
-  "look": "sky",
-  "lead": false,
-  "g": "light"
- },
- "/guides/mine-dust-solar-panels-green-valley-sahuarita/": {
-  "look": "cover",
-  "lead": false,
-  "g": "light"
- },
- "/guides/monsoon-season-home-exterior-guide/": {
   "look": "ring",
   "lead": false,
   "g": "light",
   "v": 1
  },
- "/guides/pet-nose-prints-on-sliding-glass-doors/": {
+ "/guides/how-to-compare-window-cleaning-quotes/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/how-to-get-pigeons-out-from-under-solar-panels/": {
   "look": "duo",
   "lead": true,
   "g": "light"
  },
- "/guides/pigeon-proofing-vs-pest-control/": {
+ "/guides/how-to-keep-windows-clean-longer/": {
+  "look": "pane",
+  "lead": false,
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/how-to-prepare-for-window-cleaning/": {
+  "look": "ring",
+  "lead": false,
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/how-to-stop-sprinklers-spotting-windows/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
+ },
+ "/guides/is-a-pressure-washer-safe-on-windows/": {
+  "look": "ticket",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/is-dawn-or-vinegar-good-for-windows/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/is-hard-water-damage-on-glass-permanent/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
+ },
+ "/guides/is-it-safe-to-let-window-cleaners-inside/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light",
+  "v": 2
+ },
+ "/guides/is-pressure-washing-safe-for-desert-landscaping/": {
+  "look": "ring",
+  "lead": true,
+  "g": "sky"
+ },
+ "/guides/is-professional-window-cleaning-worth-it/": {
   "look": "pane",
   "lead": true,
   "g": "sky"
+ },
+ "/guides/is-solar-panel-cleaning-worth-it/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/mine-dust-solar-panels-green-valley-sahuarita/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/monsoon-season-home-exterior-guide/": {
+  "look": "duo",
+  "lead": false,
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/pet-nose-prints-on-sliding-glass-doors/": {
+  "look": "band",
+  "lead": true,
+  "g": "light"
+ },
+ "/guides/pigeon-proofing-vs-pest-control/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light",
+  "v": 1
  },
  "/guides/pressure-washing-pavers-sand/": {
   "look": "duo",
@@ -902,77 +909,79 @@
   "g": "sky"
  },
  "/guides/pressure-washing-vs-soft-washing/": {
-  "look": "tall",
-  "lead": false,
-  "g": "sky",
-  "v": 2
+  "look": "band",
+  "lead": true,
+  "g": "sky"
  },
  "/guides/remove-solar-screens-before-window-cleaning/": {
   "look": "tall",
   "lead": false,
-  "g": "sky",
-  "v": 2
+  "g": "light",
+  "v": 1
  },
  "/guides/repair-or-replace-window-screen/": {
   "look": "type",
   "lead": false,
-  "g": "sky"
+  "g": "light"
  },
  "/guides/senior-and-veteran-discounts-window-cleaning/": {
-  "look": "tall",
-  "lead": false,
-  "g": "light",
-  "v": 2
+  "look": "band",
+  "lead": true,
+  "g": "sky"
  },
  "/guides/should-i-hose-off-my-windows/": {
-  "look": "band",
-  "lead": false,
-  "g": "sky"
+  "look": "duo",
+  "lead": true,
+  "g": "light"
  },
  "/guides/should-i-pigeon-proof-before-birds-arrive/": {
   "look": "sky",
   "lead": false,
-  "g": "light"
+  "g": "sky"
  },
  "/guides/solar-panel-care-arizona/": {
-  "look": "band",
+  "look": "tall",
   "lead": false,
-  "g": "sky"
+  "g": "light"
  },
  "/guides/solar-screen-buying-guide/": {
   "look": "duo",
   "lead": true,
-  "g": "sky"
+  "g": "light"
  },
  "/guides/solar-screens-80-vs-90/": {
   "look": "band",
   "lead": false,
-  "g": "light"
- },
- "/guides/solar-screens-vs-sun-screens/": {
-  "look": "duo",
-  "lead": true,
   "g": "sky"
  },
- "/guides/tucson-home-exterior-calendar/": {
-  "look": "pane",
+ "/guides/solar-screens-vs-sun-screens/": {
+  "look": "tall",
   "lead": false,
-  "g": "light"
+  "g": "light",
+  "v": 1
+ },
+ "/guides/tucson-home-exterior-calendar/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
  },
  "/guides/two-story-window-cleaning/": {
-  "look": "cover",
+  "look": "duo",
   "lead": false,
-  "g": "light"
+  "g": "sky",
+  "v": 1
  },
  "/guides/water-fed-pole-vs-hand-washing/": {
-  "look": "full",
+  "look": "band",
   "lead": false,
   "g": "light"
  },
  "/guides/what-causes-white-spots-on-windows-arizona/": {
-  "look": "type",
+  "look": "duo",
   "lead": false,
-  "g": "light"
+  "g": "sky",
+  "v": 1
  },
  "/guides/what-if-a-window-cleaner-breaks-something/": {
   "look": "tall",
@@ -981,14 +990,16 @@
   "v": 2
  },
  "/guides/what-if-it-rains-after-window-cleaning/": {
-  "look": "duo",
-  "lead": true,
-  "g": "light"
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
  },
  "/guides/what-water-to-clean-solar-panels/": {
-  "look": "type",
+  "look": "duo",
   "lead": false,
-  "g": "light"
+  "g": "sky",
+  "v": 1
  },
  "/guides/when-do-i-pay-for-window-cleaning/": {
   "look": "tall",
@@ -1005,51 +1016,51 @@
  "/guides/white-spots-on-solar-panels-after-rain/": {
   "look": "band",
   "lead": false,
-  "g": "light"
+  "g": "sky"
  },
  "/guides/why-0000-steel-wool-on-glass/": {
   "look": "band",
   "lead": false,
-  "g": "sky"
+  "g": "light"
  },
  "/guides/why-do-my-windows-streak/": {
-  "look": "cover",
+  "look": "sky",
   "lead": false,
   "g": "light"
  },
  "/guides/why-do-windows-get-dirty-again-so-fast/": {
-  "look": "ticket",
-  "lead": false,
-  "g": "sky"
- },
- "/guides/why-do-windows-look-worse-after-i-clean-them/": {
-  "look": "band",
+  "look": "cover",
   "lead": false,
   "g": "light"
  },
- "/guides/why-does-my-concrete-look-grey/": {
-  "look": "tall",
-  "lead": false,
-  "g": "sky",
-  "v": 2
+ "/guides/why-do-windows-look-worse-after-i-clean-them/": {
+  "look": "duo",
+  "lead": true,
+  "g": "sky"
  },
- "/guides/will-window-cleaning-damage-tint-or-low-e/": {
+ "/guides/why-does-my-concrete-look-grey/": {
   "look": "pane",
   "lead": false,
   "g": "sky"
  },
- "/guides/window-cleaning-cost-guide/": {
-  "look": "band",
+ "/guides/will-window-cleaning-damage-tint-or-low-e/": {
+  "look": "ring",
   "lead": false,
-  "g": "sky"
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/window-cleaning-cost-guide/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
  },
  "/guides/window-cleaning-vs-window-washing/": {
-  "look": "sky",
+  "look": "duo",
   "lead": true,
   "g": "sky"
  },
  "/guides/window-replacement-vs-cleaning-cost/": {
-  "look": "duo",
+  "look": "pane",
   "lead": true,
   "g": "sky"
  }
