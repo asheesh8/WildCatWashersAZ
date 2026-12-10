@@ -71,7 +71,9 @@ const allSecs = [...g.sections.map((x) => x.h), ...depthSections.map((x) => x.h)
 /* Format (src/lib/format.ts): this page's own hero, contents list, section style and closing order. */
 const fmt = formatFor(url, 'guide');
 /* The paver guide matched the driveway guide block for block, so its sections are numbered. */
-const f = g.slug === 'pressure-washing-pavers-sand' ? { ...fmt.picks, secs: 'numbered' } : fmt.picks;
+/* Other pairs that shared a running order take a different section style the same way. */
+const secsFor: Record<string, string> = { 'pressure-washing-pavers-sand': 'numbered', 'white-spots-on-solar-panels-after-rain': 'cards', 'how-to-prepare-for-window-cleaning': 'numbered' };
+const f = secsFor[g.slug] ? { ...fmt.picks, secs: secsFor[g.slug] } : fmt.picks;
 const toc = f.toc !== 'none' && allSecs.length >= 3;
 const tocSide = toc && f.toc !== 'top';
 /* With no contents list beside the article, the "what we do" box stands in a right rail on wide screens. */
@@ -117,7 +119,7 @@ const article = {
   <div class="read-bar" aria-hidden="true"></div>
   {first.hero === 'article'
     ? <HeroArticle title={row.h1} answer={answer} crumbs={crumbs} kind={kind} updated={{ iso: modified, label: updatedLabel }} minutes={isGuide ? minutes : undefined} ans={first.ans} tint={first.tint} align={f.lead === 'photo' ? 'center' : 'left'} />
-    : <Hero look={first.hero} title={row.h1} eyebrow={kind} answer={answer} meta={metaLine} crumbs={crumbs} photos={heroPhoto ? [heroPhoto] : []} cta={false} facts={ticket} factsTitle="What this answer covers" flip={vary(url, 2, 'hero') === 1} track="guide-hero" ans={first.ans} tint={first.tint} photoFirst={f.lead === 'photo' && Boolean(heroPhoto)} />}
+    : <Hero look={first.hero as any} title={row.h1} eyebrow={kind} answer={answer} meta={metaLine} crumbs={crumbs} photos={heroPhoto ? [heroPhoto] : []} cta={false} facts={ticket} factsTitle="What this answer covers" flip={vary(url, 2, 'hero') === 1} track="guide-hero" ans={first.ans} tint={first.tint} photoFirst={(first.stage ? first.stage.lead : f.lead === 'photo') && Boolean(heroPhoto)} stage={first.stage ? { bg: first.stage.bg === 'sky' || first.stage.bg === 'split' ? first.stage.bg : 'own', mark: 'none', btn: 'navy', lead: false, v: first.stage.v } : undefined} alt="tall" />}
 
   <article class:list={['section-tight art', toc && 'has-toc', f.secs === 'cards' && 'bg-mist']} data-toc={toc ? f.toc : 'none'} data-secs={f.secs} data-do={f.do}>
     <div class:list={[tocSide ? 'wrap art-grid' : rail ? 'wrap art-rail' : 'wrap-narrow', 'body', toc && `toc-${f.toc}`]} data-rail={rail ? 'do' : undefined}>

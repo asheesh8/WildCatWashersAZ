@@ -7,6 +7,7 @@ import PlaceDigest from '@/components/lib/PlaceDigest.astro';
 import ServiceTownNotes from '@/components/lib/ServiceTownNotes.astro';
 import { hashSeed } from '@/data/reviews';
 import { formatFor } from '@/lib/format';
+import { stageFor } from '@/lib/stage';
 import HeroSplit from '@/components/r/HeroSplit.astro';
 import Ledger from '@/components/r/Ledger.astro';
 import ZigZag from '@/components/r/ZigZag.astro';
@@ -84,6 +85,8 @@ const answers = guidePages.filter((p) => p.g.service === s.slug || (s.slug === '
 /* Format (src/lib/format.ts): this hub's own hero, section looks and running order. */
 const fmt = formatFor(url, 'hub');
 const f = fmt.picks;
+const st = stageFor('hub', url.length, url);
+const hk: string = st.look ?? f.hero;
 const middle = f.order.split('-');
 const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/${s.slug}/${t.slug}/`, name: t.name } : { href: townHref(t.slug), name: t.name }));
 ---
@@ -95,9 +98,9 @@ const areaLinks = towns.map((t) => (localTowns.has(t.slug) ? { href: `/services/
   ctaService={s.slug}
   format={fmt.id}
 >
-  {f.hero === 'split'
+  {hk === 'split'
     ? <HeroSplit title={title} lede={heroLede} crumbs={crumbs} photos={[s.image, second].filter(Boolean) as string[]} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}`} flip={vary(url, 2, 'hero') === 1} />
-    : <Hero look={f.hero} title={title} lede={heroLede} crumbs={crumbs} photos={[s.image, second].filter(Boolean) as string[]} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}`} flip={vary(url, 2, 'hero') === 1} track="service-hero" size="xl" />}
+    : <Hero look={hk as any} alt={(f.hero === 'split' ? 'tall' : f.hero) as any} stage={st} title={title} lede={heroLede} crumbs={crumbs} photos={[s.image, second].filter(Boolean) as string[]} ctaLabel={s.cta} ctaHref={`/quote/?service=${s.slug}`} flip={vary(url, 2, 'hero') === 1} track="service-hero" size="xl" />}
   <TrustRow tone={f.trust} />
 
   {isWindow ? (

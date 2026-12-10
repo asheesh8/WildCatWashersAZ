@@ -1,0 +1,1067 @@
+{
+ "/areas/casas-adobes/": {
+  "look": "strip",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/la-paloma/": {
+  "look": "sky",
+  "lead": false,
+  "g": "sky"
+ },
+ "/areas/catalina-foothills/pima-canyon/": {
+  "look": "duo",
+  "lead": false,
+  "g": "half"
+ },
+ "/areas/catalina-foothills/sabino-canyon/": {
+  "look": "band",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/sabino-mountain/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/sin-vacas/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/skyline-bel-air-estates/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/skyline-country-club/": {
+  "look": "ring",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/catalina-foothills/ventana-canyon/": {
+  "look": "strip",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/catalina/": {
+  "look": "ticket",
+  "lead": false,
+  "g": "half"
+ },
+ "/areas/corona-de-tucson/": {
+  "look": "own",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/green-valley/canoa-ranch/": {
+  "look": "strip",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/green-valley/colonia-de-los-alamos/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/green-valley/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/green-valley/las-campanas/": {
+  "look": "pane",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/green-valley/legends/": {
+  "look": "band",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/green-valley/links-at-santa-rita-springs/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/green-valley/quail-creek/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/green-valley/springs-at-canoa/": {
+  "look": "sky",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/green-valley/torres-blancas/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/marana/canyon-pass/": {
+  "look": "tall",
+  "lead": false,
+  "g": "half"
+ },
+ "/areas/marana/continental-ranch/": {
+  "look": "voice",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/marana/continental-reserve/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/marana/del-webb-at-dove-mountain/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/marana/dove-mountain/": {
+  "look": "strip",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/marana/": {
+  "look": "sky",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/marana/sunflower-at-continental-ranch/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/marana/the-highlands-at-dove-mountain/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/oro-valley/canada-hills/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/oro-valley/": {
+  "look": "voice",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/oro-valley/la-reserve/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/oro-valley/oro-valley-country-club/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/oro-valley/rancho-vistoso/": {
+  "look": "voice",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/oro-valley/stone-canyon/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/oro-valley/sun-city-oro-valley/": {
+  "look": "strip",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/oro-valley/vistoso-village/": {
+  "look": "ring",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/saddlebrooke/": {
+  "look": "voice",
+  "lead": false,
+  "g": "half"
+ },
+ "/areas/saddlebrooke/saddlebrooke-one/": {
+  "look": "tall",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/saddlebrooke/saddlebrooke-ranch/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/saddlebrooke/saddlebrooke-two/": {
+  "look": "strip",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/saddlebrooke/the-preserve-at-saddlebrooke/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/sahuarita/": {
+  "look": "duo",
+  "lead": true,
+  "g": "half"
+ },
+ "/areas/sahuarita/madera-highlands/": {
+  "look": "ticket",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/sahuarita/rancho-resort/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/sahuarita/rancho-sahuarita/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/sahuarita/sonora-at-rancho-sahuarita/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/sonoita/": {
+  "look": "tall",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/tanque-verde/forty-niner-country-club-estates/": {
+  "look": "duo",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/tanque-verde/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/tanque-verde/indian-ridge-estates/": {
+  "look": "tall",
+  "lead": false,
+  "g": "half"
+ },
+ "/areas/tanque-verde/tucson-country-club-estates/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/tanque-verde/vactor-ranch/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/tubac/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/tucson/": {
+  "look": "ring",
+  "lead": false,
+  "g": "sky"
+ },
+ "/areas/tucson/rita-ranch/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/tucson/sam-hughes/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/tucson/tucson-estates/": {
+  "look": "voice",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/vail-az/academy-village/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/vail-az/del-webb-at-rancho-del-lago/": {
+  "look": "tall",
+  "lead": false,
+  "g": "half"
+ },
+ "/areas/vail-az/del-webb-at-rocking-k/": {
+  "look": "strip",
+  "lead": true,
+  "g": "light"
+ },
+ "/areas/vail-az/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/areas/vail-az/rancho-del-lago/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/pressure-washing/arizona-rooms/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/services/pressure-washing/driveways-garage-floors/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/pressure-washing/green-valley/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/pressure-washing/patios-pool-decks/": {
+  "look": "strip",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/pressure-washing/pre-paint-prep/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-panel-cleaning/green-valley/": {
+  "look": "ring",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-panel-cleaning/marana/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-panel-cleaning/oro-valley/": {
+  "look": "tall",
+  "lead": false,
+  "g": "half"
+ },
+ "/services/solar-panel-cleaning/sahuarita/": {
+  "look": "pane",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-screens/catalina-foothills/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-screens/green-valley/": {
+  "look": "voice",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-screens/oro-valley/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-screens/repair-rescreening/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/window-cleaning/casas-adobes/": {
+  "look": "sky",
+  "lead": true,
+  "g": "light"
+ },
+ "/services/window-cleaning/catalina-foothills/": {
+  "look": "band",
+  "lead": true,
+  "g": "light"
+ },
+ "/services/window-cleaning/green-valley/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/window-cleaning/marana/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/window-cleaning/oro-valley/": {
+  "look": "ring",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/window-cleaning/saddlebrooke/": {
+  "look": "tall",
+  "lead": false,
+  "g": "half"
+ },
+ "/services/window-cleaning/sahuarita/": {
+  "look": "voice",
+  "lead": false,
+  "g": "half"
+ },
+ "/services/window-cleaning/tanque-verde/": {
+  "look": "pane",
+  "lead": false,
+  "g": "sky"
+ },
+ "/services/window-cleaning/vail-az/": {
+  "look": "strip",
+  "lead": true,
+  "g": "half"
+ },
+ "/commercial/commercial-solar/": {
+  "look": "duo",
+  "lead": false,
+  "g": "sky"
+ },
+ "/commercial/country-clubs-golf/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/commercial/medical-dental/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/commercial/multifamily-apartments/": {
+  "look": "strip",
+  "lead": false,
+  "g": "light"
+ },
+ "/commercial/office-buildings/": {
+  "look": "ring",
+  "lead": false,
+  "g": "half"
+ },
+ "/commercial/restaurants-hospitality/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/commercial/schools-churches-civic/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/commercial/storefronts-retail/": {
+  "look": "sky",
+  "lead": true,
+  "g": "half"
+ },
+ "/who-we-help/builders-new-construction/": {
+  "look": "pane",
+  "lead": true,
+  "g": "light"
+ },
+ "/who-we-help/hoas-communities/": {
+  "look": "own",
+  "lead": true,
+  "g": "light"
+ },
+ "/who-we-help/painting-contractors/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/who-we-help/property-managers/": {
+  "look": "tall",
+  "lead": false,
+  "g": "half"
+ },
+ "/who-we-help/real-estate-agents/": {
+  "look": "duo",
+  "lead": false,
+  "g": "light"
+ },
+ "/who-we-help/senior-living/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/who-we-help/snowbirds-seasonal-residents/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/about/": {
+  "look": "tall",
+  "lead": true,
+  "g": "light"
+ },
+ "/guarantee/": {
+  "look": "band",
+  "lead": false,
+  "g": "half"
+ },
+ "/awards/": {
+  "look": "tall",
+  "lead": true,
+  "g": "half"
+ },
+ "/wash-it-forward/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/how-it-works/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/reviews/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/commercial/": {
+  "look": "pane",
+  "lead": false,
+  "g": "light"
+ },
+ "/wildcat-club/": {
+  "look": "duo",
+  "lead": false,
+  "g": "sky"
+ },
+ "/referrals/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/who-we-help/": {
+  "look": "ring",
+  "lead": false,
+  "g": "light"
+ },
+ "/faq/": {
+  "look": "sky",
+  "lead": false,
+  "g": "half"
+ },
+ "/guides/": {
+  "look": "type",
+  "lead": false,
+  "g": "half"
+ },
+ "/services/pressure-washing/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/screen-repair/": {
+  "look": "ticket",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-panel-cleaning/": {
+  "look": "strip",
+  "lead": false,
+  "g": "light"
+ },
+ "/services/solar-panel-pigeon-proofing/": {
+  "look": "tall",
+  "lead": true,
+  "g": "light"
+ },
+ "/services/solar-screens/": {
+  "look": "sky",
+  "lead": true,
+  "g": "light"
+ },
+ "/services/window-cleaning/": {
+  "look": "duo",
+  "lead": false,
+  "g": "half"
+ },
+ "/guides/are-pigeons-under-solar-panels-a-problem/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/are-window-cleaners-licensed-and-insured-arizona/": {
+  "look": "ring",
+  "lead": true,
+  "g": "light"
+ },
+ "/guides/best-time-of-year-to-clean-solar-panels/": {
+  "look": "ticket",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/best-time-of-year-to-clean-windows-tucson/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/best-window-cleaning-company-tucson/": {
+  "look": "tall",
+  "lead": true,
+  "g": "light"
+ },
+ "/guides/bird-droppings-on-solar-panels/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/can-hard-water-stains-be-removed-from-windows/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/can-i-clean-my-own-solar-panels/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/can-i-clean-my-own-windows/": {
+  "look": "type",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/can-oil-and-rust-stains-be-removed-from-concrete/": {
+  "look": "band",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/can-pressure-washing-damage-stucco/": {
+  "look": "band",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/can-you-pressure-wash-a-pool-deck-safely/": {
+  "look": "duo",
+  "lead": true,
+  "g": "sky"
+ },
+ "/guides/can-you-pressure-wash-solar-panels/": {
+  "look": "band",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/can-you-see-out-of-solar-screens/": {
+  "look": "band",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/clean-windows-before-or-after-monsoon/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light",
+  "v": 2
+ },
+ "/guides/cleaning-divided-light-french-pane-windows/": {
+  "look": "band",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/do-i-need-to-be-home-for-window-cleaning/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
+ },
+ "/guides/do-i-tip-window-cleaners/": {
+  "look": "ticket",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/do-solar-screens-save-on-cooling-costs/": {
+  "look": "band",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/do-window-cleaners-charge-extra-for-screens-and-tracks/": {
+  "look": "pane",
+  "lead": true,
+  "g": "sky"
+ },
+ "/guides/do-windows-get-dirtier-near-open-desert/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/do-you-clean-skylights-and-high-windows/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/does-cleaning-void-solar-warranty/": {
+  "look": "pane",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/does-pigeon-proofing-damage-roof-or-warranty/": {
+  "look": "ring",
+  "lead": false,
+  "g": "light",
+  "v": 1
+ },
+ "/guides/does-rain-clean-solar-panels/": {
+  "look": "ticket",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/fogged-double-pane-window-can-it-be-cleaned/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/getting-your-home-ready-to-sell/": {
+  "look": "band",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/handyman-or-window-cleaning-company/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/hard-water-and-your-windows/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/how-far-outside-tucson-do-you-travel/": {
+  "look": "ring",
+  "lead": true,
+  "g": "light"
+ },
+ "/guides/how-long-do-solar-screens-last/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/how-long-does-window-cleaning-take/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light",
+  "v": 1
+ },
+ "/guides/how-much-do-solar-screens-cost/": {
+  "look": "ring",
+  "lead": true,
+  "g": "light"
+ },
+ "/guides/how-much-does-pigeon-proofing-cost/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light",
+  "v": 2
+ },
+ "/guides/how-much-does-pressure-washing-cost-tucson/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/how-much-does-solar-panel-cleaning-cost/": {
+  "look": "band",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/how-much-does-window-cleaning-cost-tucson/": {
+  "look": "pane",
+  "lead": false,
+  "g": "light",
+  "v": 1
+ },
+ "/guides/how-much-output-do-dirty-solar-panels-lose/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
+ },
+ "/guides/how-often-clean-solar-panels-tucson/": {
+  "look": "pane",
+  "lead": false,
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/how-often-clean-windows-tucson/": {
+  "look": "ring",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/how-often-pressure-wash-driveway-arizona/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
+ },
+ "/guides/how-soon-can-a-window-cleaner-come-out/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light",
+  "v": 1
+ },
+ "/guides/how-to-choose-a-window-cleaner/": {
+  "look": "ring",
+  "lead": false,
+  "g": "light",
+  "v": 1
+ },
+ "/guides/how-to-compare-window-cleaning-quotes/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/how-to-get-pigeons-out-from-under-solar-panels/": {
+  "look": "duo",
+  "lead": true,
+  "g": "light"
+ },
+ "/guides/how-to-keep-windows-clean-longer/": {
+  "look": "pane",
+  "lead": false,
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/how-to-prepare-for-window-cleaning/": {
+  "look": "ring",
+  "lead": false,
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/how-to-stop-sprinklers-spotting-windows/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
+ },
+ "/guides/is-a-pressure-washer-safe-on-windows/": {
+  "look": "ticket",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/is-dawn-or-vinegar-good-for-windows/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/is-hard-water-damage-on-glass-permanent/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
+ },
+ "/guides/is-it-safe-to-let-window-cleaners-inside/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light",
+  "v": 2
+ },
+ "/guides/is-pressure-washing-safe-for-desert-landscaping/": {
+  "look": "ring",
+  "lead": true,
+  "g": "sky"
+ },
+ "/guides/is-professional-window-cleaning-worth-it/": {
+  "look": "pane",
+  "lead": true,
+  "g": "sky"
+ },
+ "/guides/is-solar-panel-cleaning-worth-it/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/mine-dust-solar-panels-green-valley-sahuarita/": {
+  "look": "full",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/monsoon-season-home-exterior-guide/": {
+  "look": "duo",
+  "lead": false,
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/pet-nose-prints-on-sliding-glass-doors/": {
+  "look": "band",
+  "lead": true,
+  "g": "light"
+ },
+ "/guides/pigeon-proofing-vs-pest-control/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light",
+  "v": 1
+ },
+ "/guides/pressure-washing-pavers-sand/": {
+  "look": "duo",
+  "lead": true,
+  "g": "sky"
+ },
+ "/guides/pressure-washing-vs-soft-washing/": {
+  "look": "band",
+  "lead": true,
+  "g": "sky"
+ },
+ "/guides/remove-solar-screens-before-window-cleaning/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light",
+  "v": 1
+ },
+ "/guides/repair-or-replace-window-screen/": {
+  "look": "type",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/senior-and-veteran-discounts-window-cleaning/": {
+  "look": "band",
+  "lead": true,
+  "g": "sky"
+ },
+ "/guides/should-i-hose-off-my-windows/": {
+  "look": "duo",
+  "lead": true,
+  "g": "light"
+ },
+ "/guides/should-i-pigeon-proof-before-birds-arrive/": {
+  "look": "sky",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/solar-panel-care-arizona/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/solar-screen-buying-guide/": {
+  "look": "duo",
+  "lead": true,
+  "g": "light"
+ },
+ "/guides/solar-screens-80-vs-90/": {
+  "look": "band",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/solar-screens-vs-sun-screens/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light",
+  "v": 1
+ },
+ "/guides/tucson-home-exterior-calendar/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
+ },
+ "/guides/two-story-window-cleaning/": {
+  "look": "duo",
+  "lead": false,
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/water-fed-pole-vs-hand-washing/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/what-causes-white-spots-on-windows-arizona/": {
+  "look": "duo",
+  "lead": false,
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/what-if-a-window-cleaner-breaks-something/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
+ },
+ "/guides/what-if-it-rains-after-window-cleaning/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
+ },
+ "/guides/what-water-to-clean-solar-panels/": {
+  "look": "duo",
+  "lead": false,
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/when-do-i-pay-for-window-cleaning/": {
+  "look": "tall",
+  "lead": false,
+  "g": "light",
+  "v": 1
+ },
+ "/guides/which-windows-need-solar-screens/": {
+  "look": "tall",
+  "lead": false,
+  "g": "sky",
+  "v": 2
+ },
+ "/guides/white-spots-on-solar-panels-after-rain/": {
+  "look": "band",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/why-0000-steel-wool-on-glass/": {
+  "look": "band",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/why-do-my-windows-streak/": {
+  "look": "sky",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/why-do-windows-get-dirty-again-so-fast/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/why-do-windows-look-worse-after-i-clean-them/": {
+  "look": "duo",
+  "lead": true,
+  "g": "sky"
+ },
+ "/guides/why-does-my-concrete-look-grey/": {
+  "look": "pane",
+  "lead": false,
+  "g": "sky"
+ },
+ "/guides/will-window-cleaning-damage-tint-or-low-e/": {
+  "look": "ring",
+  "lead": false,
+  "g": "sky",
+  "v": 1
+ },
+ "/guides/window-cleaning-cost-guide/": {
+  "look": "cover",
+  "lead": false,
+  "g": "light"
+ },
+ "/guides/window-cleaning-vs-window-washing/": {
+  "look": "duo",
+  "lead": true,
+  "g": "sky"
+ },
+ "/guides/window-replacement-vs-cleaning-cost/": {
+  "look": "pane",
+  "lead": true,
+  "g": "sky"
+ }
+}

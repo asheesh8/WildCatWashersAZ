@@ -11,6 +11,11 @@
  *  sky     centred on a morning sky over the range, photos as round medallions
  *  ticket  no photo: a job ticket of facts that are true of this page
  *  voice   a customer's own words beside the headline
+ *  cover   one photo edge to edge across the top, the words on a white card that laps over it
+ *  ring    a round photo in a blue ring, on flat blue
+ *  full    one photo behind the whole opening, the words on a white card over it
+ *  type    no photo: a large centred headline over three true numbers
+ *  strip   headline and button on one line, a row of photos under them
  *
  * A look that needs something the page lacks falls back to one that doesn't (no
  * photo: sky; no review: ticket). Photos are swapped by key in media.ts, so a new
@@ -27,7 +32,7 @@ import { proof, company, telHref } from '@/data/business';
 import type { Review } from '@/data/reviews';
 import { displayName, placeLabel } from '@/data/reviews';
 
-export type HeroLook = 'pane' | 'band' | 'duo' | 'tall' | 'sky' | 'ticket' | 'voice';
+export type HeroLook = 'pane' | 'band' | 'duo' | 'tall' | 'sky' | 'ticket' | 'voice' | 'cover' | 'ring' | 'full' | 'type' | 'strip';
 export interface Props {
   look: HeroLook;
   title: string;
@@ -57,8 +62,14 @@ export interface Props {
   tk?: 'dash' | 'band' | 'lined';
   /** Phones: the picture comes before the answer. */
   photoFirst?: boolean;
+  /** Place pages: staging on top of the look (src/lib/stage.ts). */
+  stage?: { bg?: 'own' | 'white' | 'flat' | 'range' | 'split' | 'sky'; mark?: 'hl' | 'none' | 'under' | 'tab'; btn?: 'navy' | 'blue'; lead?: boolean; v?: number };
+  /** The place name inside the title, for the title mark. */
+  place?: string;
+  /** The look to use when a staged look can't be built from this page's photos. */
+  alt?: HeroLook;
 }
-const { title, crumbs, eyebrow, lede, answer, meta, photos = [], ctaHref, ctaLabel, cta = true, facts = [], factsTitle = 'Good to know', review, flip = false, track = 'format-hero', size = 'lg', ans = 'card', tint = 'own', photoFirst = false, tk = 'dash' } = Astro.props;
+const { title, crumbs, eyebrow, lede, answer, meta, photos = [], ctaHref, ctaLabel, cta = true, facts = [], factsTitle = 'Good to know', review, flip = false, track = 'format-hero', size = 'lg', ans = 'card', tint = 'own', photoFirst = false, tk = 'dash', stage, place, alt } = Astro.props;
 const shots = photos.filter((k) => k && hasImg(k));
 const baseFacts = [
   { term: 'How it’s quoted', body: 'Up front, by phone, in a few minutes.' },
@@ -68,7 +79,15 @@ const baseFacts = [
 const ticketFacts = (facts.length ? facts : baseFacts).slice(0, 4);
 let look: HeroLook = Astro.props.look;
 if (look === 'voice' && !review) look = 'ticket';
-if (['pane', 'band', 'duo', 'tall'].includes(look) && !shots.length) look = 'sky';
+/* cover needs a landscape photo to span the page; without one the page takes the ring. */
+if (look === 'cover' || look === 'full') {
+  const wide = shots.findIndex((k) => ratioOf(k) >= 1.25);
+  if (wide > 0) shots.unshift(...shots.splice(wide, 1));
+  else if (wide < 0) look = alt && !['cover', 'full', 'strip'].includes(alt) ? alt : 'tall';
+}
+if (look === 'strip' && shots.length < 2) look = alt && !['cover', 'full', 'strip'].includes(alt) ? alt : 'tall';
+if (look === 'voice' && !review) look = 'ticket';
+if (['pane', 'band', 'duo', 'tall', 'ring'].includes(look) && !shots.length) look = 'sky';
 /* band crops to a wide strip: it leads with a landscape photo, and a page with only upright ones gets the portrait look. */
 if (look === 'band') {
   const wide = shots.findIndex((k) => ratioOf(k) >= 1.25);
@@ -84,13 +103,22 @@ if (quote.length > 260) {
 }
 const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
 ---
-<section class:list={['fh', `fh-${look}`, flip && 'is-flip', answer && 'has-answer', answer && ans !== 'card' && `fh-a-${ans}`, tint !== 'own' && `fh-t-${tint}`, photoFirst && 'is-photo-first']} data-hero={look} data-ans={answer ? ans : undefined} data-tint={tint}>
+<section class:list={['fh', `fh-${look}`, flip && 'is-flip', answer && 'has-answer', answer && ans !== 'card' && `fh-a-${ans}`, tint !== 'own' && `fh-t-${tint}`, photoFirst && 'is-photo-first', stage?.bg && stage.bg !== 'own' && `sbg-${stage.bg}`, stage?.lead && 'is-lead', answer && stage?.v === 1 && ['tall', 'ring', 'duo', 'pane'].includes(look) && 'av-under', answer && stage?.v === 2 && look === 'tall' && 'av-mid']} data-hero={look} data-ans={answer ? ans : undefined} data-tint={tint} data-stage={stage ? `${stage.bg}-${stage.mark}-${stage.btn}-${stage.lead ? 'photo' : 'title'}` : undefined}>
+  {look === 'cover' && (
+    <div class="fh-cover-photo">
+      <Photo k={shots[0]} ratio={3.2} eager look="bare" sizes="100vw" widths={[640, 900, 1280, 1600, 1920]} />
+      {cap && <span class="fh-chip">{cap}</span>}
+    </div>
+  )}
+  {look === 'full' && (
+    <div class="fh-full-photo"><Photo k={shots[0]} ratio={1.6} eager look="bare" sizes="(max-width: 999px) 280vw, 100vw" widths={[640, 900, 1280, 1600, 1920]} /></div>
+  )}
   <div class="wrap fh-grid">
     <div class="fh-copy">
       <Breadcrumbs items={crumbs} />
-      {eyebrow && <p class="fh-eyebrow">{eyebrow}</p>}
-      <HeroTitle title={title} size={size} />
-      {cta && <HeroCta href={ctaHref} label={ctaLabel} track={track} />}
+      {eyebrow ? <p class="fh-eyebrow">{eyebrow}</p> : stage?.mark === 'tab' && place && <p class="fh-tab"><Icon name="pin" size={18} />{place}</p>}
+      <HeroTitle title={title} size={size} place={place} mark={stage?.mark} />
+      {cta && <HeroCta href={ctaHref} label={ctaLabel} track={track} tone={stage?.btn === 'blue' ? 'blue' : 'navy'} />}
       {answer ? (
         <div class="fh-answer">
           <span class="fh-ai" aria-hidden="true"><Icon name="droplet" size={22} /></span>
@@ -123,7 +151,26 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
     )}
     {look === 'tall' && (
       <div class="fh-media fh-block">
-        <Photo k={shots[0]} shapes={[0.8, 0.9, 1]} eager sizes="(min-width: 1000px) 34vw, 92vw" widths={[400, 600, 800, 1000]} caption />
+        {answer && stage?.v === 2
+          ? <Photo k={shots[0]} ratio={3.2} eager sizes="(min-width: 1000px) min(1240px, 96vw), 92vw" widths={[640, 900, 1280, 1600, 1920]} caption />
+          : <Photo k={shots[0]} shapes={[0.8, 0.9, 1]} eager sizes="(min-width: 1000px) 34vw, 92vw" widths={[400, 600, 800, 1000]} caption />}
+      </div>
+    )}
+    {look === 'type' && (
+      <ul class="fh-media fh-stats" role="list">
+        <li><strong>{proof.reviews}</strong><span>five-star reviews</span></li>
+        <li><strong>14-Day</strong><span>Spotless Guarantee</span></li>
+        <li><strong>7 days</strong><span>a week</span></li>
+      </ul>
+    )}
+    {look === 'strip' && (
+      <ul class:list={['fh-media fh-strip-row', shots.length === 2 && 'is-two']} role="list">
+        {shots.slice(0, 3).map((k, i) => <li><Photo k={k} ratio={1.35} eager={i < 2} look="bare" sizes={i === 0 ? "(min-width: 1000px) 48vw, 58vw" : "(min-width: 1000px) 32vw, 46vw"} widths={[300, 480, 640, 800, 1100]} /></li>)}
+      </ul>
+    )}
+    {look === 'ring' && (
+      <div class="fh-media fh-rings">
+        <Photo k={shots[0]} ratio={1} eager look="bare" class="fh-r1" sizes="(min-width: 1000px) 34vw, 70vw" widths={[400, 600, 800]} />
       </div>
     )}
     {look === 'sky' && shots.length > 0 && (
@@ -276,6 +323,128 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
   .fh-voice figcaption strong { font-family: var(--font-display); font-weight: 850; color: var(--navy); }
   .fh-voice figcaption strong + span::before, .fh-voice figcaption span + span::before { content: '\00a0\00a0·\00a0 '; opacity: .6; }
 
+
+  /* cover: a photo across the whole top, the words on a card that laps over it */
+  .fh-cover { background: var(--mist); padding-top: 0; }
+  .fh-cover-photo { position: relative; }
+  .fh-cover-photo :global(.ph-frame) { aspect-ratio: auto !important; height: clamp(210px, 30vw, 440px); }
+  .fh-cover-photo .fh-chip { left: auto; right: 1rem; bottom: auto; top: 1rem; }
+  .fh-cover .fh-grid { position: relative; margin-top: clamp(-5.5rem, -6vw, -2.2rem); background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: clamp(1.2rem, 1rem + 2vw, 2.6rem); border-top: 6px solid var(--blue); }
+  @media (min-width: 1000px) {
+    .fh-cover .fh-grid { grid-template-columns: minmax(0, 1fr); }
+    .fh-cover .fh-copy { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); column-gap: clamp(2rem, 5vw, 4.5rem); }
+    .fh-cover .fh-copy > :global(*) { grid-column: 1; }
+    .fh-cover .fh-copy > :global(.hlede), .fh-cover .fh-copy > :global(.hlede-more), .fh-cover .fh-copy > .fh-answer { grid-column: 2; }
+    .fh-cover .fh-copy > :global(.hlede) { grid-row: 1 / span 4; align-self: end; }
+  }
+
+  /* ring: round photos on flat blue */
+  .fh-ring { background: var(--blue-100); }
+  .fh-rings { position: relative; justify-self: center; width: min(100%, 430px); padding: 0 0 8% 0; }
+  .fh-rings :global(.fh-r1 .ph-frame) { border-radius: 50% !important; border: 10px solid #fff; outline: 6px solid var(--blue); box-shadow: var(--shadow-lg); }
+  .fh-rings::after { content: ''; position: absolute; right: 0; bottom: 2%; width: 26%; aspect-ratio: 1; border-radius: 50%; background: var(--blue); border: 7px solid #fff; box-shadow: var(--shadow); }
+  .fh-rings::before { content: ''; position: absolute; left: -6%; top: 4%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: var(--navy); }
+
+  /* full: the photo behind everything, the words on a card */
+  .fh-full { background: var(--navy); padding-block: clamp(2.6rem, 1.5rem + 5vw, 5.5rem); border-bottom: 0; }
+  .fh-full-photo { position: absolute; inset: 0; }
+  .fh-full-photo :global(.ph), .fh-full-photo :global(.ph-frame) { height: 100%; }
+  .fh-full-photo :global(.ph-frame) { aspect-ratio: auto !important; }
+  .fh-full .fh-grid { position: relative; grid-template-columns: minmax(0, 36rem); }
+  .fh-full.is-flip .fh-grid { justify-content: end; }
+  .fh-full .fh-copy { background: #fff; border-radius: var(--radius-lg); padding: clamp(1.2rem, 1rem + 1.6vw, 2.2rem); box-shadow: var(--shadow-lg); border-top: 6px solid var(--blue); }
+
+  /* type: the headline is the picture */
+  .fh-type { background: linear-gradient(180deg, #fff, var(--blue-50)); }
+  .fh-type .fh-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .fh-type .fh-copy { justify-items: center; text-align: center; max-width: 62rem; }
+  .fh-type .fh-copy :global(.htitle) { max-width: 22ch; font-size: clamp(2.3rem, 1.3rem + 4.4vw, 5rem); }
+  .fh-type .fh-copy :global(.htitle.is-long) { font-size: clamp(2rem, 1.3rem + 3.2vw, 4rem); max-width: 24ch; }
+  .fh-type .fh-copy :global(.htitle.ht-under)::after { margin-inline: auto; }
+  .fh-type .fh-copy :global(.hcta) { justify-content: center; }
+  .fh-type .fh-proof { display: none; }
+  .fh-type.is-flip .fh-media { order: 0; }
+  .fh-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 52rem); border-top: 3px solid var(--navy); }
+  .fh-stats li { display: grid; gap: .15rem; padding: 1rem .6rem 0; text-align: center; }
+  .fh-stats li + li { border-left: 1px solid var(--line-strong); }
+  .fh-stats strong { font-family: var(--font-display); font-weight: 900; font-size: clamp(1.5rem, 1rem + 2.4vw, 3rem); line-height: 1; color: var(--navy); }
+  .fh-stats span { font-weight: 700; font-size: clamp(.95rem, .9rem + .3vw, 1.1rem); color: var(--ink-2); line-height: 1.25; }
+
+  /* strip: headline and button on one line, photos in a row */
+  .fh-strip { background: var(--blue-50); }
+  .fh-strip-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: clamp(.5rem, 1vw, .9rem); }
+  .fh-strip-row.is-two { grid-template-columns: 1.5fr 1fr; }
+  .fh-strip-row :global(.ph-frame) { aspect-ratio: auto !important; height: clamp(150px, 21vw, 300px); border-radius: var(--radius) !important; }
+  @media (min-width: 1000px) {
+    .fh-strip .fh-grid { grid-template-columns: minmax(0, 1fr) auto; column-gap: 2.5rem; row-gap: 1.1rem; align-items: end; }
+    .fh-strip .fh-copy { display: contents; }
+    .fh-strip .fh-copy > :global(*) { grid-column: 1 / -1; order: 2; }
+    .fh-strip .fh-copy > :global(.crumbs), .fh-strip .fh-copy > .fh-eyebrow, .fh-strip .fh-copy > .fh-tab { order: 0; justify-self: start; }
+    .fh-strip .fh-copy > :global(.htitle) { grid-column: 1; order: 0; max-width: 26ch; }
+    .fh-strip .fh-copy > :global(.hcta) { grid-column: 2; order: 0; flex-direction: column; align-items: stretch; }
+    .fh-strip .fh-media { grid-column: 1 / -1; order: 1; }
+    .fh-strip .fh-copy > :global(.hlede) { max-width: 70rem; }
+    .fh-strip.is-flip .fh-media { order: 1; }
+  }
+
+  /* Staging for place pages: background, title tab, which comes first on small screens. */
+  section.fh.sbg-white { background: #fff; }
+  section.fh.sbg-flat { background: var(--blue-100); }
+  section.fh.sbg-range { background: var(--mist) url(/scene/rincon-white.svg) center bottom / max(100%, 1100px) clamp(50px, 8vw, 120px) no-repeat; padding-bottom: clamp(4rem, 3rem + 6vw, 7.5rem); border-bottom: 0; }
+  section.fh.sbg-range { background-color: var(--blue-100); }
+  section.fh.sbg-split { background: linear-gradient(180deg, var(--blue-200) 0 46%, #fff 46%); }
+  section.fh.sbg-sky { background: var(--blue-200); }
+  section.fh.sbg-sky .fh-eyebrow, section.fh.sbg-sky :global(.hmark) { color: var(--navy); }
+  section.fh.sbg-sky :global(.hmark) { text-decoration: underline; text-decoration-color: #fff; text-decoration-thickness: .12em; text-underline-offset: .12em; }
+  section.fh.fh-full.sbg-sky, section.fh.fh-full.sbg-split, section.fh.fh-full.sbg-white, section.fh.fh-full.sbg-flat, section.fh.fh-full.sbg-range { background: var(--navy); padding-bottom: clamp(2.6rem, 1.5rem + 5vw, 5.5rem); }
+  @media (min-width: 1000px) { section.fh.sbg-split { background: linear-gradient(100deg, #fff 0 52%, var(--blue-200) 52%); } section.fh.sbg-split.is-flip, section.fh.sbg-split.fh-tall:not(.is-flip) { background: linear-gradient(80deg, var(--blue-200) 0 48%, #fff 48%); } }
+  section.fh.fh-cover.sbg-white, section.fh.fh-cover.sbg-split { background: #fff; }
+  section.fh.fh-cover.sbg-white .fh-grid { box-shadow: none; border: 1px solid var(--line); border-top: 6px solid var(--navy); }
+  .fh-tab { display: inline-flex; align-items: center; gap: .4rem; background: var(--navy); color: #fff; font-weight: 800; font-size: 1rem; padding: .35rem .95rem .35rem .7rem; border-radius: 999px; }
+  .fh-tab :global(svg) { color: var(--blue); }
+
+  /* Answer pages, second setting: headline beside the photo, the answer across the full width under both. */
+  @media (min-width: 1000px) {
+    .av-under .fh-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, .5fr); grid-template-rows: auto auto 1fr auto auto; column-gap: clamp(2rem, 4vw, 4rem); row-gap: .9rem; align-items: start; }
+    .av-under .fh-copy { display: contents; }
+    .av-under .fh-copy > :global(*) { grid-column: 1; }
+    .av-under .fh-media { grid-column: 2; grid-row: 1 / 4; align-self: center; order: 0 !important; width: 100%; max-width: 300px; justify-self: end; }
+    .av-under .fh-copy > .fh-answer { grid-column: 1 / -1; grid-row: 4; max-width: none; }
+    .av-under .fh-copy > .fh-meta { grid-column: 1 / -1; grid-row: 5; }
+    .av-under .fh-copy > :global(.htitle) { max-width: 26ch; }
+  }
+  @media (max-width: 999px) {
+    .av-under:not(.is-photo-first) .fh-grid { display: grid; grid-template-columns: minmax(0, 1fr) 31%; column-gap: .9rem; align-items: center; }
+    .av-under:not(.is-photo-first) .fh-grid > .fh-copy > :global(*) { grid-column: 1 / -1; }
+    .av-under:not(.is-photo-first) .fh-grid > .fh-copy > .fh-eyebrow { grid-column: 1; grid-row: 2; }
+    .av-under:not(.is-photo-first) .fh-grid > .fh-copy > :global(.htitle) { grid-column: 1; grid-row: 3; }
+    .av-under:not(.is-photo-first) .fh-media { grid-column: 2; grid-row: 2 / 4; width: 100%; padding: 0; order: 0; }
+    .av-under:not(.is-photo-first) .fh-media :global(.ph-frame) { aspect-ratio: 1 !important; }
+    .av-under:not(.is-photo-first) .fh-sill, .av-under:not(.is-photo-first) .fh-media :global(figcaption), .av-under:not(.is-photo-first) .fh-pair :global(.fh-p2) { display: none; }
+    .av-under:not(.is-photo-first) .fh-block::before { inset: 8px -6px -6px 8px; }
+    .av-under:not(.is-photo-first) .fh-sash { border-width: 6px; border-bottom-width: 6px; border-radius: 10px; }
+    .av-under:not(.is-photo-first) .fh-rings :global(.fh-r1 .ph-frame) { border-width: 5px; outline-width: 4px; }
+    .av-under:not(.is-photo-first) .fh-pair { padding: 0; }
+  }
+
+  /* Answer pages, third setting: the photo as one strip across. */
+  .av-mid .fh-block { width: 100% !important; max-width: none; padding: 0; justify-self: stretch; align-self: stretch; }
+  .av-mid .fh-block::before { display: none; }
+  .av-mid .fh-block :global(.ph-frame) { aspect-ratio: auto !important; height: clamp(104px, 17vw, 230px); border-radius: var(--radius-lg); }
+  @media (min-width: 1000px) {
+    .av-mid .fh-grid { grid-template-columns: minmax(0, 1fr) !important; row-gap: 1.3rem; }
+    .av-mid .fh-copy { display: contents; }
+    .av-mid .fh-copy > :global(.crumbs) { order: -2; }
+    .av-mid .fh-media { order: -1 !important; }
+    .av-mid .fh-answer { max-width: none; }
+    .av-mid .fh-copy :global(.htitle) { max-width: 30ch; }
+  }
+  @media (max-width: 999px) {
+    .av-mid .fh-media { order: 1 !important; }
+    .av-mid .fh-grid > .fh-copy > .fh-answer { order: 2 !important; }
+    .av-mid .fh-grid > .fh-copy > .fh-meta { order: 3 !important; }
+  }
+
   /* Answer settings and opening tints (format axes for guides). */
   .fh-a-navy .fh-answer { background: var(--navy); border-color: var(--navy); }
   .fh-a-navy .fh-answer p { color: #fff; }
@@ -322,6 +491,21 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
     aside.fh-ticket { align-self: stretch; box-shadow: 6px 6px 0 var(--blue-100); }
     figure.fh-voice { align-self: stretch; }
     .fh-mark { font-size: 4.6rem; }
+    .fh-rings { width: min(64%, 280px); }
+    /* Staged place pages: some lead with the picture, then the title. */
+    .is-lead:not(.has-answer):not(.fh-cover) .fh-media { order: -1; }
+    .is-lead:not(.has-answer):not(.fh-cover) .fh-grid > .fh-copy > :global(.crumbs) { order: -2; }
+    .fh-grid > .fh-copy > .fh-tab { order: 0; align-self: flex-start; }
+    .fh-cover .fh-grid { margin-top: -2.4rem; }
+    .fh-full { padding-top: clamp(8rem, 34vw, 14rem); padding-bottom: 1.6rem; }
+    .fh-full .fh-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .fh-full .fh-copy { display: grid; }
+    .fh-type .fh-grid { align-items: center; }
+    .fh-type .fh-grid > .fh-copy > :global(*) { text-align: center; align-self: center; }
+    .fh-stats { align-self: stretch; width: auto; }
+    .fh-strip-row { align-self: stretch; grid-template-columns: 1.3fr 1fr; }
+    .fh-strip-row li:nth-child(3) { display: none; }
+    .fh-strip-row :global(.ph-frame) { height: clamp(130px, 36vw, 260px); }
   }
   @media (max-width: 759px) {
     .fh :global(.crumbs li:last-child) { display: none; }
