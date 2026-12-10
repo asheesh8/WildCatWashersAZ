@@ -1275,7 +1275,7 @@
     "notes": "Shirt 'Get A Free Quote' partly smudged where number was removed; website partly smeared. Moderate."
   },
   "tech-scrubbing-solar-flat-roof": {
-    "focus": "45% 40%",
+    "focus": "45% 22%",
     "safe": [
       0.0,
       0.1,
@@ -1320,7 +1320,7 @@
     "notes": "BAD EDIT: pink-grey blurred rectangle on shirt back (x~0.1-0.33,y~0.14-0.2) covers phone and part of 'Free Quote'/website. Crop or avoid showing shirt large."
   },
   "tech-solar-pole-clean": {
-    "focus": "35% 35%",
+    "focus": "35% 20%",
     "safe": [
       0.0,
       0.05,

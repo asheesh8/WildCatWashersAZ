@@ -165,7 +165,7 @@ const cap = shots[0] ? captionFor(shots[0], (Astro.locals as any).town) : '';
     )}
     {look === 'strip' && (
       <ul class:list={['fh-media fh-strip-row', shots.length === 2 && 'is-two']} role="list">
-        {shots.slice(0, 3).map((k, i) => <li><Photo k={k} ratio={1.35} eager={i < 2} look="bare" sizes="(min-width: 1000px) 32vw, 46vw" widths={[300, 480, 640, 800]} /></li>)}
+        {shots.slice(0, 3).map((k, i) => <li><Photo k={k} ratio={1.35} eager={i < 2} look="bare" sizes={i === 0 ? "(min-width: 1000px) 48vw, 58vw" : "(min-width: 1000px) 32vw, 46vw"} widths={[300, 480, 640, 800, 1100]} /></li>)}
       </ul>
     )}
     {look === 'ring' && (
