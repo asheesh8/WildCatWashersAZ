@@ -71,7 +71,9 @@ const allSecs = [...g.sections.map((x) => x.h), ...depthSections.map((x) => x.h)
 /* Format (src/lib/format.ts): this page's own hero, contents list, section style and closing order. */
 const fmt = formatFor(url, 'guide');
 /* The paver guide matched the driveway guide block for block, so its sections are numbered. */
-const f = g.slug === 'pressure-washing-pavers-sand' ? { ...fmt.picks, secs: 'numbered' } : fmt.picks;
+/* Other pairs that shared a running order take a different section style the same way. */
+const secsFor: Record<string, string> = { 'pressure-washing-pavers-sand': 'numbered', 'white-spots-on-solar-panels-after-rain': 'cards', 'how-to-prepare-for-window-cleaning': 'numbered' };
+const f = secsFor[g.slug] ? { ...fmt.picks, secs: secsFor[g.slug] } : fmt.picks;
 const toc = f.toc !== 'none' && allSecs.length >= 3;
 const tocSide = toc && f.toc !== 'top';
 /* With no contents list beside the article, the "what we do" box stands in a right rail on wide screens. */
